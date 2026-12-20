@@ -1454,6 +1454,13 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
 
     storeConfigBackup: (id, password) => configBackupOutcome(() => api.storeConfigBackup(id, password)),
 
+    listAgents: () => configBackupOutcome(() => api.listAgents()),
+    createAgentRegistrationToken: (validDays) => configBackupOutcome(() => api.createAgentRegistrationToken(validDays)),
+    downloadAgentInstaller: (token) => configBackupOutcome(() => api.downloadAgentInstaller(token)),
+    deleteAgent: (id) => configBackupOutcome(async () => {
+      await api.deleteAgent(id);
+      return null;
+    }),
     listInventoryBackups: (filter) => configBackupOutcome(() => api.listInventoryBackups(filter)),
     verifyInventoryBackup: (ref, password) => configBackupOutcome(() => api.verifyInventoryBackup(ref, password)),
     listInventoryBackupFiles: (ref, password) => configBackupOutcome(() => api.listInventoryBackupFiles(ref, password)),

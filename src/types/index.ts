@@ -2138,3 +2138,42 @@ export interface KeyReport {
 
 export type RebuildResult = { ok: true; report: RebuildReport } | { ok: false; message: string };
 export type KeyResult = { ok: true; report: KeyReport } | { ok: false; message: string };
+
+/* ------------------- Windows Client / Server: backup agents ------------------- */
+
+/** A fixed volume of a machine with a backup agent, as the agent last reported it. */
+export interface AgentVolume {
+  mountPoint: string;
+  label: string;
+  fileSystem: string;
+  sizeBytes: number | null;
+  freeBytes: number | null;
+}
+
+/** A Windows client or server whose backup agent signed up with the appliance. */
+export interface WindowsAgent {
+  id: string;
+  hostname: string;
+  domain: string;
+  osName: string;
+  osVersion: string;
+  osKind: "client" | "server" | "";
+  agentVersion: string;
+  address: string;
+  volumes: AgentVolume[];
+  registeredAt: string | null;
+  lastSeenAt: string | null;
+  status: "online" | "offline";
+}
+
+/** A fresh registration token, with what an installation needs. The token is
+ *  shown once: the appliance keeps only its digest. */
+export interface AgentRegistrationToken {
+  id: string;
+  token: string;
+  expiresAt: string;
+  serverUrl: string;
+  thumbprint: string | null;
+  installCommand: string;
+  installerAvailable: boolean;
+}

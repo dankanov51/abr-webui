@@ -51,6 +51,7 @@ import { EstateTree } from "./components/EstateTree";
 import { AddEnvironmentDialog } from "./components/AddEnvironmentDialog";
 import { EditEnvironmentDialog } from "./components/EditEnvironmentDialog";
 import { DeleteEnvironmentDialog } from "./components/DeleteEnvironmentDialog";
+import { WindowsAgentsCard } from "./components/WindowsAgents";
 import { InventoryBackupsDialog } from "@/features/inventory-backups/InventoryBackupsDialog";
 import { buildTree, collectVmIds, type TreeNode } from "./topology";
 import { restoreLink } from "@/features/restore/link";
@@ -608,27 +609,32 @@ export default function InventoryPage() {
         className="grid gap-4 lg:grid-cols-[var(--estate-w)_minmax(0,1fr)]"
         style={{ "--estate-w": `${treeRow.width}px` } as React.CSSProperties}
       >
-        {/* `relative` anchors the drag strip, which sits in the grid gap. */}
-        <Card className="relative h-max overflow-visible">
-          <ScopeHeader scope={scope} onClear={() => setScope(null)} total={vms.length} />
-          <div className="max-h-[64vh] overflow-y-auto overflow-x-hidden p-2">
-            <EstateTree
-              tree={tree}
-              selectedKey={scope?.key ?? null}
-              onSelectScope={setScope}
-              onEditEnvironment={setEditEnvTarget}
-              onRescanEnvironment={(env) => void handleRescanEnvironment(env)}
-              onDeleteEnvironment={setDeleteEnvTarget}
-              onShowInventoryBackups={setBackupsEnvTarget}
+        {/* The estate tree, and under it the Windows clients and servers backed
+            up through the agent: a source with machines, not VMs. */}
+        <div className="flex h-max min-w-0 flex-col gap-4">
+          {/* `relative` anchors the drag strip, which sits in the grid gap. */}
+          <Card className="relative h-max overflow-visible">
+            <ScopeHeader scope={scope} onClear={() => setScope(null)} total={vms.length} />
+            <div className="max-h-[64vh] overflow-y-auto overflow-x-hidden p-2">
+              <EstateTree
+                tree={tree}
+                selectedKey={scope?.key ?? null}
+                onSelectScope={setScope}
+                onEditEnvironment={setEditEnvTarget}
+                onRescanEnvironment={(env) => void handleRescanEnvironment(env)}
+                onDeleteEnvironment={setDeleteEnvTarget}
+                onShowInventoryBackups={setBackupsEnvTarget}
+              />
+            </div>
+            <ResizeHandle
+              width={treeRow.width}
+              onCommit={treeRow.commit}
+              onReset={treeRow.reset}
+              label={t("estate.resizeLabel")}
             />
-          </div>
-          <ResizeHandle
-            width={treeRow.width}
-            onCommit={treeRow.commit}
-            onReset={treeRow.reset}
-            label={t("estate.resizeLabel")}
-          />
-        </Card>
+          </Card>
+          <WindowsAgentsCard />
+        </div>
 
         <div className="min-w-0">
           <DataTable

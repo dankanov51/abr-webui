@@ -24,6 +24,7 @@ import { copyJobVmIds } from "@/lib/backup-copy";
 import { settingsFromInput } from "@/lib/replication";
 import { jobRepositoryIds } from "@/lib/config-backup";
 import { createSimConfigBackups, DEMO_USERS, demoConfigJob, demoConfigSettings, type DemoCounts } from "@/mock/configBackups";
+import { createSimAgents } from "@/mock/agents";
 import { createSimHistory } from "@/mock/history";
 import { ApiError } from "@/services/api.http";
 import {
@@ -468,6 +469,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
   const simHistory = createSimHistory();
   const simConfigBackups = createSimConfigBackups();
   const simInventoryBackups = createSimInventoryBackups();
+  const simAgents = createSimAgents();
   /* The VMs of removed environments, with their platform: what the appliance
    * keeps in each point, so their points still restore to a new location. */
   const removedVms = new Map<string, { vm: VM; platform: Hypervisor }>();
@@ -2046,6 +2048,18 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
     listConfigBackups: (id) => Promise.resolve({ ok: true, value: simConfigBackups.list(id) }),
 
     /* The demo's inventory backups (src/mock/inventoryBackups.ts). */
+    listAgents: () => Promise.resolve({ ok: true, value: simAgents.list() }),
+    createAgentRegistrationToken: (validDays) => Promise.resolve({ ok: true, value: simAgents.token(validDays) }),
+    downloadAgentInstaller: () =>
+      Promise.resolve({
+        ok: false,
+        message: "The demo has no agent installer: connect the console to a backup server.",
+        code: "agent_installer_missing",
+      }),
+    deleteAgent: (id) => {
+      simAgents.remove(id);
+      return Promise.resolve({ ok: true, value: null });
+    },
     listInventoryBackups: (filter) => Promise.resolve({ ok: true, value: simInventoryBackups.list(filter) }),
     verifyInventoryBackup: (ref, password) => Promise.resolve(simInventoryBackups.verify(ref, password)),
     listInventoryBackupFiles: (ref, password) => Promise.resolve(simInventoryBackups.files(ref, password)),

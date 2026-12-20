@@ -5,6 +5,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
 ## Unreleased
 
 ### Added
+- Inventory → Windows Client / Server: the Windows machines backed up through the AltaStor agent, with whether each
+  reports in, under the estate tree. Its title opens the download: the appliance makes a registration token and hands
+  out `abr-agent.msi` with itself, its certificate fingerprint and the token written in, so a double click on the
+  machine installs and signs up the agent; the plain installer and its `msiexec` line are there for a software
+  deployment. A machine can be removed. Needs abr-core with `/api/v1/agents`; the demo shows two machines.
 - Configuration backups in the console (ABR-786): the encrypted export of the appliance's catalog, kept in repositories.
   Needs abr-core with config-backup jobs, `GET /system/config-backups` and `repo_id` in the catalog export and import.
   - Configuration backup jobs store it in one or more repositories daily, weekly, monthly, periodically or when started

@@ -43,6 +43,7 @@ import {
 } from "@/lib/replication";
 import { useWorldStore } from "@/store/world";
 import type {
+  AgentRegistrationToken,
   Alert,
   ApplianceSettings,
   ApplyImmutabilityResult,
@@ -138,6 +139,7 @@ import type {
   HistorySettings,
   HistoryUpdateResult,
   WinrmProtocol,
+  WindowsAgent,
 } from "@/types";
 import type {
   FileEntry,
@@ -4963,3 +4965,75 @@ export const flrHttp: FlrClient = {
 };
 
 export { ApiError, apiErrorMessage, apiErrorCode, apiErrorDetails, isVersionMismatchError, rescanFailureReason };
+
+/* ------------------- Windows Client / Server: backup agents ------------------- */
+
+function mapAgent(raw: unknown): WindowsAgent {
+  const a = asDict(raw);
+  const size = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
+  const kind = str(a.os_kind);
+  return {
+    id: str(a.id),
+    hostname: str(a.hostname),
+    domain: str(a.domain),
+    osName: str(a.os_name),
+    osVersion: str(a.os_version),
+    osKind: kind === "client" || kind === "server" ? kind : "",
+    agentVersion: str(a.agent_version),
+    address: str(a.address),
+    volumes: (Array.isArray(a.volumes) ? a.volumes : []).map((v) => {
+      const d = asDict(v);
+      return {
+        mountPoint: str(d.mount_point),
+        label: str(d.label),
+        fileSystem: str(d.file_system),
+        sizeBytes: size(d.size_bytes),
+        freeBytes: size(d.free_bytes),
+      };
+    }),
+    registeredAt: strOrNull(a.registered_at),
+    lastSeenAt: strOrNull(a.last_seen_at),
+    status: str(a.status) === "online" ? "online" : "offline",
+  };
+}
+
+/** The machines whose agents signed up (`GET /agents`). */
+export async function listAgents(): Promise<WindowsAgent[]> {
+  const res = asDict(await request<Dict>("/agents"));
+  return (Array.isArray(res.items) ? res.items : []).map(mapAgent);
+}
+
+/** A registration token with the install command that uses it (`POST /agents/registration-tokens`). */
+export async function createAgentRegistrationToken(validDays?: number): Promise<AgentRegistrationToken> {
+  const res = asDict(
+    await request<Dict>("/agents/registration-tokens", {
+      method: "POST",
+      body: JSON.stringify(validDays ? { valid_days: validDays } : {}),
+    }),
+  );
+  return {
+    id: str(res.id),
+    token: str(res.token),
+    expiresAt: str(res.expires_at),
+    serverUrl: str(res.server_url),
+    thumbprint: strOrNull(res.thumbprint),
+    installCommand: str(res.install_command),
+    installerAvailable: res.installer_available !== false,
+  };
+}
+
+/** The agent's installer, abr-agent.msi: with a token, the appliance writes
+ *  itself, its fingerprint and the token into it, so a double click installs
+ *  and signs up (`POST /agents/installer`); without, the plain one
+ *  (`GET /agents/installer`). */
+export async function downloadAgentInstaller(token?: string): Promise<{ filename: string; blob: Blob }> {
+  return token
+    ? requestFile("/agents/installer", { method: "POST", body: JSON.stringify({ token }) }, "abr-agent.msi")
+    : requestFile("/agents/installer", { method: "GET" }, "abr-agent.msi");
+}
+
+/** Forgets an agent (`DELETE /agents/{id}`): its key stops working. */
+export async function deleteAgent(id: string): Promise<void> {
+  await request<Dict>(`/agents/${encodeURIComponent(id)}`, { method: "DELETE" });
+}
+
