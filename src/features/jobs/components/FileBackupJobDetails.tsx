@@ -73,6 +73,12 @@ export function FileBackupResult({ settings }: { settings: FileBackupSettings })
         <dl className="mt-3 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1.5 text-sm">
           <dt className="text-muted-foreground">{t("fileBackup.details.when")}</dt>
           <dd>{last.at ? <DateTime value={last.at} /> : "—"}</dd>
+          {last.type && (
+            <>
+              <dt className="text-muted-foreground">{t("fileBackup.details.type")}</dt>
+              <dd>{t(`runType.${last.type}`)}</dd>
+            </>
+          )}
           <dt className="text-muted-foreground">{t("fileBackup.details.content")}</dt>
           <dd>
             {t("fileBackup.details.files", { count: last.files })} · {formatBytes(last.bytes)}

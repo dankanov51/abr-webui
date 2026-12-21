@@ -70,7 +70,11 @@ export function JobSettingsTab({ job, repository, onApplyRetention }: Props) {
           </CardHeader>
           <CardContent className="space-y-2.5 pt-0 text-sm">
             <Row icon={Clock} label={t("settings.runs")} value={jobScheduleLabel(job)} />
-            {job.type !== "replication" && (
+            {job.type === "backup" && job.backupMode && (
+              <Row icon={Layers} label={t("backupMode.title")} value={t(`runType.${job.backupMode}`)} />
+            )}
+            {/* In full mode every run is a full: there is nothing to schedule. */}
+            {job.type !== "replication" && job.backupMode !== "full" && (
               <>
                 <Row
                   icon={DatabaseBackup}

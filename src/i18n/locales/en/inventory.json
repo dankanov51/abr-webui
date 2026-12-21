@@ -304,7 +304,7 @@
     "includesFullSuffix": " · includes a full",
     "noPointDay": "No restore point on this day",
     "legendFull": "Includes full",
-    "legendIncremental": "Incremental only",
+    "legendIncremental": "Incremental or differential only",
     "legendGap": "Gap",
     "noPoints": "No points",
     "noPointsDay": "No restore points were created on this day. Pick a highlighted day to see its points."

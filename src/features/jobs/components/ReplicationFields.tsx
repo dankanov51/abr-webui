@@ -10,6 +10,7 @@ import { useTranslation } from "react-i18next";
 import { AlertTriangle, ArrowRight, Lock } from "@/lib/icons";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { backupKindLabel } from "@/lib/run-type";
 import { cn } from "@/lib/utils";
 import { formatDateTime } from "@/lib/time";
 import { sourceJobProblem, sourcePoints, vmPlatformLookup } from "@/lib/replication";
@@ -134,7 +135,7 @@ export function StartPointSelect({
             <SelectItem key={p.id} value={p.id}>
               {t("repl.form.startPointOption", {
                 when: formatDateTime(p.createdAt),
-                type: p.type === "incremental" ? t("runType.incremental") : t("runType.full"),
+                type: backupKindLabel(p),
               })}
             </SelectItem>
           ))}

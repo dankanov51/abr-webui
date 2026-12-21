@@ -776,6 +776,7 @@
     "unknownTime": "Unbekannte Zeit",
     "newest": "neuestes",
     "browse": "Dateien durchsuchen",
-    "notAllowed": "Ihre Rolle erlaubt das Durchsuchen von Backups nicht."
+    "notAllowed": "Ihre Rolle erlaubt das Durchsuchen von Backups nicht.",
+    "chainBroken": "Eine Sicherung, auf der diese aufbaut, fehlt im Repository. Sie lässt sich daher nicht öffnen."
   }
 }

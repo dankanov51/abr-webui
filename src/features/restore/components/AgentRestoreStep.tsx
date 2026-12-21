@@ -12,11 +12,13 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "react-router-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ArrowRight, FolderOpen, Loader2, Monitor, Plus } from "@/lib/icons";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { DateTime } from "@/components/DateTime";
 import { EmptyState } from "@/components/EmptyState";
 import { toast } from "@/components/ui/sonner";
+import { backupKindLabel } from "@/lib/run-type";
 import { cn } from "@/lib/utils";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
@@ -191,6 +193,12 @@ function BackupList({ agent, onSessionLimit }: { agent: WindowsAgent; onSessionL
                 <span className="min-w-0 flex-1">
                   <span className="flex items-center gap-2 text-sm font-medium">
                     {point.createdAt ? <DateTime value={point.createdAt} /> : t("agent.unknownTime")}
+                    <Badge variant={point.type === "full" ? "info" : "outline"}>
+                      {backupKindLabel({
+                        type: point.type === "full" ? "full" : "incremental",
+                        differential: point.type === "differential",
+                      })}
+                    </Badge>
                     {index === 0 && (
                       <span className="text-xs font-normal text-muted-foreground">{t("agent.newest")}</span>
                     )}
@@ -205,13 +213,16 @@ function BackupList({ agent, onSessionLimit }: { agent: WindowsAgent; onSessionL
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
+                  {!point.restorable && (
+                    <span className="mt-0.5 block text-xs text-warning-text">{t("agent.chainBroken")}</span>
+                  )}
                 </span>
                 <Button
                   size="sm"
                   variant={index === 0 ? "default" : "outline"}
                   onClick={() => void open(point)}
-                  disabled={!mayBrowse || opening !== null}
-                  title={!mayBrowse ? t("agent.notAllowed") : undefined}
+                  disabled={!mayBrowse || !point.restorable || opening !== null}
+                  title={!mayBrowse ? t("agent.notAllowed") : !point.restorable ? t("agent.chainBroken") : undefined}
                 >
                   {opening === point.id ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />

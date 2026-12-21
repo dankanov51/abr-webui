@@ -304,7 +304,7 @@
     "includesFullSuffix": " · enthält ein Voll-Backup",
     "noPointDay": "Kein Wiederherstellungspunkt an diesem Tag",
     "legendFull": "Enthält Voll-Backup",
-    "legendIncremental": "Nur inkrementell",
+    "legendIncremental": "Nur inkrementell oder differenziell",
     "legendGap": "Lücke",
     "noPoints": "Keine Punkte",
     "noPointsDay": "An diesem Tag wurden keine Wiederherstellungspunkte erstellt. Wählen Sie einen hervorgehobenen Tag, um dessen Punkte anzuzeigen."

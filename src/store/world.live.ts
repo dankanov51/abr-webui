@@ -212,6 +212,7 @@ function toJobPatchPayload(patch: JobPatch): Partial<api.CreateJobPayload> {
   // that stays manual sends neither.
   if (patch.manual === true) out.schedule = null;
   else if (patch.schedule !== undefined) out.schedule = patch.schedule;
+  if (patch.backupMode !== undefined) out.backupMode = patch.backupMode;
   if (patch.activeFullSchedule !== undefined) out.activeFullSchedule = patch.activeFullSchedule;
   if (patch.syntheticFullSchedule !== undefined) out.syntheticFullSchedule = patch.syntheticFullSchedule;
   if (patch.retention !== undefined) out.retention = patch.retention;

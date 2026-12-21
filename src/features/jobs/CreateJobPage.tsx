@@ -16,6 +16,7 @@ import {
   DatabaseBackup,
   Globe,
   HardDriveDownload,
+  Layers,
   Network,
   Repeat,
   RotateCw,
@@ -58,6 +59,7 @@ import { lacksHostsAccount, reachableFromHyperV, reachableFromPve } from "@/feat
 import type {
   BackupCopySettings,
   BackupJob,
+  BackupMode,
   CopyMode,
   CopyWindowRule,
   FullBackupSchedule,
@@ -91,6 +93,7 @@ import { ScopePicker } from "./components/ScopePicker";
 import { ProxmoxScopeNote } from "@/features/inventory/components/ProxmoxVmMarks";
 import { JobSummaryPanel, type SummaryData } from "./components/JobSummaryPanel";
 import { EncryptionKeyField } from "./components/EncryptionKeyField";
+import { BackupModePicker } from "./components/BackupModeFields";
 import { HelpHint, PresetChip, ToggleRow, WizardSkeleton } from "./components/FormBits";
 import {
   DAY_KEYS,
@@ -173,6 +176,8 @@ interface FormState {
   daysOfWeek: number[];
   keepDays: number;
   minFulls: number;
+  /** Backup jobs only: what each run after the first full backs up. */
+  backupMode: BackupMode;
   /** Backup jobs only: full backups on their own schedules, next to `preset`. */
   activeFull: FullScheduleForm;
   syntheticFull: FullScheduleForm;
@@ -398,9 +403,10 @@ function JobWizard({
       runAfterSource: storedRepl ? storedRepl.runAfterSource : true,
       replScheduled: storedRepl ? storedRepl.scheduled : false,
     };
-    // A new job starts with a weekly synthetic full. It is the cheaper kind,
-    // and a job with retention needs at least one full schedule. A job being
-    // edited starts from what it has, so no schedule is switched on for it.
+    // A new copy job starts with a weekly synthetic full. It is the cheaper
+    // kind, and a copy job with retention needs at least one full schedule. A
+    // backup job starts without: its mode says one full, then only changes. A
+    // job being edited starts from what it has.
     //
     // Both weekly defaults land on Saturday (DAY_KEYS index 6): a full backup
     // is the heaviest run a job does, and the weekend is when it has the estate
@@ -416,7 +422,7 @@ function JobWizard({
       timezone,
     };
     const syntheticDefaults: FullScheduleDefaults = {
-      on: !existingJob,
+      on: !existingJob && isCopy,
       frequency: "weekly",
       atTime,
       daysOfWeek: [FULL_BACKUP_DEFAULT_DAY],
@@ -432,6 +438,7 @@ function JobWizard({
         daysOfWeek: existingJob.schedule.daysOfWeek?.length ? [...existingJob.schedule.daysOfWeek] : [0],
         keepDays: existingJob.retention.keepDays,
         minFulls: existingJob.retention.minFulls ?? 0,
+        backupMode: existingJob.backupMode ?? "incremental",
         activeFull: fullScheduleForm(existingJob.activeFullSchedule, activeDefaults),
         syntheticFull: fullScheduleForm(existingJob.syntheticFullSchedule, syntheticDefaults),
         repositoryId: existingJob.repositoryId,
@@ -454,6 +461,7 @@ function JobWizard({
       daysOfWeek: [0],
       keepDays: 14,
       minFulls: 0,
+      backupMode: "incremental",
       activeFull: activeDefaults,
       syntheticFull: syntheticDefaults,
       // A copy job's destination is picked, never assumed: it has to differ
@@ -949,14 +957,16 @@ function JobWizard({
   // Full backup schedules belong to backup and backup copy jobs: a copy job's
   // active full copies the newest state from the source again, its synthetic
   // full merges the copied chain in the destination.
-  const hasFullSchedules = !isReplication;
+  // A backup job in full mode has none: each of its runs is a full.
+  const hasBackupMode = !isReplication && !isCopy;
+  const hasFullSchedules = !isReplication && !(hasBackupMode && form.backupMode === "full");
   // Retention can only delete a chain once a newer full has started the next
-  // one. With retention set, a job that only takes incrementals would keep a
-  // chain that is never deleted, so the appliance refuses it
-  // (`_ensure_full_backup_schedule`).
+  // one. The appliance refuses a copy job with retention that never takes one
+  // (`_ensure_full_backup_schedule`). A backup job whose mode was chosen may,
+  // and the form says what that costs.
   const retentionSet = form.keepDays > 0;
-  const fullScheduleMissing =
-    hasFullSchedules && retentionSet && !form.activeFull.on && !form.syntheticFull.on;
+  const noFullSchedule = hasFullSchedules && !form.activeFull.on && !form.syntheticFull.on;
+  const fullScheduleMissing = isCopy && retentionSet && noFullSchedule;
   if (hasFullSchedules) {
     if (form.activeFull.on && form.activeFull.frequency === "weekly" && !form.activeFull.daysOfWeek.length)
       errors.push(t("create.full.errors.activeDays"));
@@ -1028,7 +1038,8 @@ function JobWizard({
     f: FullScheduleForm,
     stored: FullBackupSchedule | null | undefined,
   ): FullBackupSchedule | null | undefined => {
-    if (!hasFullSchedules) return undefined;
+    // Switching to full mode takes the schedules a job had away.
+    if (!hasFullSchedules) return hasBackupMode && stored ? null : undefined;
     /* "Off" has exactly one spelling on the wire, on create and on edit alike:
      * the schedule as the form holds it, with `enabled: false`. Creating used
      * to send `null` and then, briefly, nothing at all, for the same switch
@@ -1138,6 +1149,7 @@ function JobWizard({
       repositoryId,
       schedule,
       ...(manual ? { manual: true } : {}),
+      ...(hasBackupMode ? { backupMode: form.backupMode } : {}),
       activeFullSchedule: fullScheduleInput(form.activeFull, existingJob?.activeFullSchedule),
       syntheticFullSchedule: fullScheduleInput(form.syntheticFull, existingJob?.syntheticFullSchedule),
       retention: isReplication ? { keepDays: form.keepDays, gfs } : { keepDays: form.keepDays, gfs, minFulls: form.minFulls },
@@ -1180,6 +1192,7 @@ function JobWizard({
           scopeSummary: input.scopeSummary,
           repositoryId: input.repositoryId,
           ...scheduleEdit(),
+          ...(input.backupMode ? { backupMode: input.backupMode } : {}),
           // Left out when unchanged: the sim driver spreads the patch over the
           // job, so an explicit undefined would wipe the stored schedule.
           ...(input.activeFullSchedule !== undefined ? { activeFullSchedule: input.activeFullSchedule } : {}),
@@ -1266,6 +1279,7 @@ function JobWizard({
               : undefined,
         }),
     firstRunLabel: isCopy ? copyFirstRunLabel : isReplication ? replFirstRunLabel : firstRunLabel(form),
+    backupMode: hasBackupMode ? t(`runType.${form.backupMode}`) : undefined,
     fullBackups: hasFullSchedules
       ? {
           active: fullScheduleLabel(form.activeFull.on ? toFullSchedule(form.activeFull, true) : null),
@@ -1719,6 +1733,28 @@ function JobWizard({
             </Card>
           )}
 
+          {/* Backup mode — what the runs after the first full back up */}
+          {hasBackupMode && (
+            <Card data-testid="backup-mode">
+              <CardHeader className="pb-3">
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <Layers className="h-4 w-4 text-muted-foreground" />
+                  {t("backupMode.title")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3 pt-0">
+                <BackupModePicker
+                  value={form.backupMode}
+                  onChange={(mode) => set("backupMode", mode)}
+                  note={t(`backupMode.vm.${form.backupMode}`)}
+                  warning={
+                    noFullSchedule && form.backupMode !== "full" ? t(`backupMode.vmNoFulls.${form.backupMode}`) : null
+                  }
+                />
+              </CardContent>
+            </Card>
+          )}
+
           {/* Schedule — for a copy job, also how it copies and what it follows */}
           <Card>
             <CardHeader className="pb-3">
@@ -1801,7 +1837,9 @@ function JobWizard({
                 )}
               </div>
               {form.preset === "manual" && offersManual && (
-                <p className="text-xs text-muted-foreground">{t("create.manualNote")}</p>
+                <p className="text-xs text-muted-foreground">
+                  {t(hasFullSchedules ? "create.manualNote" : "create.manualOnlyNote")}
+                </p>
               )}
               {needsTime && (
                 <div className="flex flex-wrap items-end gap-3">
@@ -1929,7 +1967,9 @@ function JobWizard({
                   <HelpHint term={t("create.full.term")} label={t("create.full.help")} />
                 </div>
                 <CardDescription className="text-xs">
-                  {isCopy ? t("copy.full.description") : t("create.full.description")}
+                  {isCopy
+                    ? t("copy.full.description")
+                    : `${t("backupMode.fullsOptional")} ${t("create.full.description")}`}
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-3 pt-0">

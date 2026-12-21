@@ -584,6 +584,10 @@ export interface JobLastRun {
   vms: JobLastRunVm[];
 }
 
+/** How a backup job goes on after its first full backup: a full every time,
+ *  the changes since the previous backup, or the changes since the last full. */
+export type BackupMode = "full" | "incremental" | "differential";
+
 export interface BackupJob {
   id: string;
   name: string;
@@ -599,6 +603,8 @@ export interface BackupJob {
    *  appliance): it runs only when started, besides any full schedules.
    *  `schedule` is then only what the form offers, never shown or sent. */
   manual?: boolean;
+  /** Backup jobs only. An appliance that reports none takes incrementals. */
+  backupMode?: BackupMode;
   /** Full backups that run on their own schedules alongside `schedule`
    *  (backup jobs only). When several fall due at once, the appliance runs one
    *  session and picks active full over synthetic full over incremental. */
@@ -661,10 +667,23 @@ export interface FileBackupSettings {
   /** "*.tmp", "C:\Users\*\AppData" */
   excludes: string[];
   keep: number;
+  backupMode: BackupMode;
+  /** Days until an incremental or differential job takes a new full backup;
+   *  0: only its first one is full. */
+  fullEveryDays: number;
   /** Null: the job runs only when started. */
   schedule: FullBackupSchedule | null;
-  /** The last backup stored; null before the first. */
-  lastResult: { at: string | null; name: string | null; sizeBytes: number; files: number; bytes: number; skipped: number } | null;
+  /** The last backup stored; null before the first. `type` is null when the
+   *  appliance recorded none. */
+  lastResult: {
+    at: string | null;
+    name: string | null;
+    type: BackupMode | null;
+    sizeBytes: number;
+    files: number;
+    bytes: number;
+    skipped: number;
+  } | null;
 }
 
 /** A file-backup job as its form sends it (POST /jobs/file-backup, PATCH). */
@@ -677,6 +696,8 @@ export interface FileBackupJobInput {
   paths: string[];
   excludes: string[];
   keep: number;
+  backupMode: BackupMode;
+  fullEveryDays: number;
   /** Null: no schedule. Omitted on an edit that does not change it. */
   schedule?: FullBackupSchedule | null;
   enabled: boolean;
@@ -1027,6 +1048,10 @@ export interface Session {
    * working untouched.
    */
   synthetic?: boolean;
+  /** A `backupType: "incremental"` run that read the changes since the chain's
+   *  full instead of since the previous backup. A flag beside the type, as
+   *  `synthetic` is, so what only asks "full or not" stays as it was. */
+  differential?: boolean;
   startedAt: string;
   finishedAt: string | null;
   durationSec: number;
@@ -1219,6 +1244,9 @@ export interface RestorePoint {
    * From the orchestrator's `execution_type` ("SyntheticFull").
    */
   synthetic: boolean;
+  /** An incremental point that holds the changes since its chain's full, not
+   *  since the point before it. Its `type` stays "incremental". */
+  differential?: boolean;
   /** Set on a copy a backup copy job made: where it was copied from. Its
    *  `jobId` is the copy job's own, and the copy restores like any point. */
   copySource?: RestorePointCopySource | null;
@@ -2218,6 +2246,9 @@ export interface AgentBackupPoint {
   repositoryName: string | null;
   /** The folders the job backs up: "C:\Users". */
   paths: string[];
+  type: BackupMode;
+  /** False: a backup this one builds on is gone, so it cannot be opened. */
+  restorable: boolean;
 }
 
 /** A fresh registration token, with what an installation needs. The token is

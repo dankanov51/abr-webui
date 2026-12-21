@@ -5,7 +5,7 @@ import type React from "react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { AlertCircle, Clock, Database, Filter, FolderOpen, Layers, Monitor, Play } from "@/lib/icons";
+import { AlertCircle, Clock, Database, DatabaseBackup, Filter, FolderOpen, Layers, Monitor, Play } from "@/lib/icons";
 import { PageHeader } from "@/components/PageHeader";
 import { NotPermitted } from "@/components/FeatureUnavailable";
 import { Button } from "@/components/ui/button";
@@ -22,8 +22,9 @@ import { cn } from "@/lib/utils";
 import { apiErrorMessage, fullScheduleKey } from "@/services/api.http";
 import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
-import type { BackupJob, FileBackupJobInput } from "@/types";
+import type { BackupJob, BackupMode, FileBackupJobInput } from "@/types";
 import { FormCard, ScheduleFields } from "./ConfigBackupJobPage";
+import { BackupModePicker } from "./components/BackupModeFields";
 import { ToggleRow, WizardSkeleton } from "./components/FormBits";
 import { fullScheduleForm, toFullSchedule, type FullScheduleForm } from "./components/FullScheduleFields";
 import { SummaryRow } from "./components/JobSummaryPanel";
@@ -46,6 +47,16 @@ function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLText
 }
 
 export const FILE_BACKUP_KEEP = { min: 1, max: 3650, default: 14 };
+/** Days between the full backups of a job that takes only changes; 0: the first alone is full. */
+export const FILE_BACKUP_FULL_EVERY = { min: 0, max: 3650, default: 0 };
+/** The first agent that can leave out unchanged files. An older one sends all, and the run is stored as a full. */
+const CHANGES_AGENT = [1, 3];
+
+function agentTakesChanges(version: string): boolean {
+  const [major = 0, minor = 0] = version.split(".").map((part) => Number.parseInt(part, 10) || 0);
+  return major > CHANGES_AGENT[0] || (major === CHANGES_AGENT[0] && minor >= CHANGES_AGENT[1]);
+}
+
 /** What a new job leaves out unless the form says otherwise: temporary files and the profile's caches. */
 const DEFAULT_EXCLUDES = ["*.tmp", "~$*", "Thumbs.db", "C:\\Users\\*\\AppData\\Local\\Temp"];
 /** A folder on one of the machine's drives, as the server takes it. */
@@ -82,6 +93,8 @@ interface FormState {
   paths: string;
   excludes: string;
   keep: string;
+  backupMode: BackupMode;
+  fullEveryDays: string;
   schedule: FullScheduleForm;
   enabled: boolean;
 }
@@ -116,6 +129,8 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
       paths: (stored?.paths ?? ["C:\\Users"]).join("\n"),
       excludes: (stored?.excludes ?? DEFAULT_EXCLUDES).join("\n"),
       keep: String(stored?.keep ?? FILE_BACKUP_KEEP.default),
+      backupMode: stored?.backupMode ?? "full",
+      fullEveryDays: String(stored?.fullEveryDays ?? FILE_BACKUP_FULL_EVERY.default),
       schedule: {
         ...fullScheduleForm(stored?.schedule, { on: true, frequency: "daily", atTime: "22:00", daysOfWeek: [1, 2, 3, 4, 5], dayOfMonth: 1 }),
         on: existing ? Boolean(stored?.schedule) : true,
@@ -141,6 +156,10 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
   const badPath = paths.find((path) => !WINDOWS_PATH.test(path) || path.includes("\\..\\") || path.endsWith("\\.."));
   const keep = Number(form.keep);
   const keepValid = Number.isInteger(keep) && keep >= FILE_BACKUP_KEEP.min && keep <= FILE_BACKUP_KEEP.max;
+  const takesChanges = form.backupMode !== "full";
+  const fullEvery = form.fullEveryDays.trim() === "" ? NaN : Number(form.fullEveryDays);
+  const fullEveryValid =
+    Number.isInteger(fullEvery) && fullEvery >= FILE_BACKUP_FULL_EVERY.min && fullEvery <= FILE_BACKUP_FULL_EVERY.max;
   const errors = [
     nameError,
     !existing && !form.agentId && t("fileBackup.errors.agent"),
@@ -148,6 +167,7 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
     paths.length === 0 && t("fileBackup.errors.paths"),
     badPath && t("fileBackup.errors.badPath", { path: badPath }),
     !keepValid && t("fileBackup.errors.keep", { min: FILE_BACKUP_KEEP.min, max: FILE_BACKUP_KEEP.max }),
+    takesChanges && !fullEveryValid && t("fileBackup.errors.fullEvery", { max: FILE_BACKUP_FULL_EVERY.max }),
     form.schedule.on && form.schedule.frequency === "weekly" && !form.schedule.daysOfWeek.length && t("create.errors.scheduleDays"),
   ].filter((error): error is string => Boolean(error));
 
@@ -172,6 +192,9 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
       paths,
       excludes,
       keep,
+      backupMode: form.backupMode,
+      // Hidden in full mode, where it changes nothing: whatever it was stays
+      fullEveryDays: takesChanges || fullEveryValid ? fullEvery : FILE_BACKUP_FULL_EVERY.default,
       schedule,
       enabled: form.enabled,
     };
@@ -307,7 +330,43 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
             )}
           </FormCard>
 
-          <FormCard icon={Layers} title={t("fileBackup.form.keep")} hint={t("fileBackup.form.keepHint")}>
+          <FormCard icon={DatabaseBackup} title={t("backupMode.title")}>
+            <BackupModePicker
+              value={form.backupMode}
+              onChange={(backupMode) => set({ backupMode })}
+              note={t(`backupMode.files.${form.backupMode}`)}
+              warning={
+                takesChanges && agent && !agentTakesChanges(agent.agentVersion)
+                  ? t("backupMode.agentTooOld", { name: agent.hostname, version: agent.agentVersion })
+                  : form.backupMode === "incremental" && fullEvery === 0
+                    ? t("backupMode.filesNoFulls")
+                    : null
+              }
+            />
+            {takesChanges && (
+              <div className="space-y-1.5">
+                <Label htmlFor="file-job-full-every">{t("fileBackup.form.fullEvery")}</Label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    id="file-job-full-every"
+                    type="number"
+                    inputMode="numeric"
+                    min={FILE_BACKUP_FULL_EVERY.min}
+                    max={FILE_BACKUP_FULL_EVERY.max}
+                    className={cn("w-28", !fullEveryValid && "border-danger")}
+                    value={form.fullEveryDays}
+                    onChange={(e) => set({ fullEveryDays: e.target.value })}
+                  />
+                  <span className="text-sm text-muted-foreground">
+                    {t("fileBackup.form.fullEveryUnit", { count: fullEveryValid ? fullEvery : 0 })}
+                  </span>
+                </div>
+                <p className="text-xs text-muted-foreground">{t("fileBackup.form.fullEveryHint")}</p>
+              </div>
+            )}
+          </FormCard>
+
+          <FormCard icon={Layers} title={t("fileBackup.form.keep")} hint={t(takesChanges ? "fileBackup.form.keepHintChanges" : "fileBackup.form.keepHint")}>
             <div className="flex items-center gap-2">
               <Input
                 id="file-job-keep"
@@ -353,6 +412,9 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
               </SummaryRow>
               <SummaryRow icon={Database} label={t("fileBackup.form.repository")} wrap>
                 <span className="font-medium">{repository?.name ?? stored?.repository.name ?? tCommon("generic.na")}</span>
+              </SummaryRow>
+              <SummaryRow icon={DatabaseBackup} label={t("backupMode.title")} wrap>
+                <span className="font-medium">{t(`runType.${form.backupMode}`)}</span>
               </SummaryRow>
               <SummaryRow icon={Clock} label={t("summary.schedule")} wrap>
                 <span className="font-medium">{schedule ? fullScheduleLabel(schedule) : t("schedule.manual")}</span>

@@ -585,6 +585,17 @@ export default function JobDetailPage() {
                     <>
                       <Detail label={t("fileBackup.form.machine")} value={files.agent.name ?? files.agent.id ?? t("common:generic.na")} />
                       <Detail label={t("fileBackup.form.repository")} value={files.repository.name ?? files.repository.id ?? t("common:generic.na")} />
+                      <Detail label={t("backupMode.title")} value={t(`runType.${files.backupMode}`)} />
+                      {files.backupMode !== "full" && (
+                        <Detail
+                          label={t("fileBackup.form.fullEvery")}
+                          value={
+                            files.fullEveryDays
+                              ? t("fileBackup.form.fullEveryValue", { count: files.fullEveryDays })
+                              : t("fileBackup.form.fullEveryNever")
+                          }
+                        />
+                      )}
                       <Detail label={t("fileBackup.form.keep")} value={t("fileBackup.form.keepValue", { count: files.keep })} />
                       <Detail label={t("about.encryption")} value={t("state.off")} />
                     </>
@@ -608,8 +619,15 @@ export default function JobDetailPage() {
                     <ReplicationAbout replication={repl} />
                   ) : (
                     <>
-                      <Detail label={t("fullSchedule.active")} value={fullScheduleLabel(job.activeFullSchedule)} />
-                      <Detail label={t("fullSchedule.synthetic")} value={fullScheduleLabel(job.syntheticFullSchedule)} />
+                      {job.type === "backup" && job.backupMode && (
+                        <Detail label={t("backupMode.title")} value={t(`runType.${job.backupMode}`)} />
+                      )}
+                      {job.backupMode !== "full" && (
+                        <>
+                          <Detail label={t("fullSchedule.active")} value={fullScheduleLabel(job.activeFullSchedule)} />
+                          <Detail label={t("fullSchedule.synthetic")} value={fullScheduleLabel(job.syntheticFullSchedule)} />
+                        </>
+                      )}
                       <Detail label={t("about.retention")} value={retentionLabel(job.retention)} />
                       <Detail label={t("about.scope")} value={job.scopeSummary} />
                       <Detail

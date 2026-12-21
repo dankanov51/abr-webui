@@ -32,6 +32,7 @@ import type {
   InventoryBackupList,
   WindowsAgent,
   AgentBackupPoint,
+  BackupMode,
   FileBackupJobInput,
   AgentRegistrationToken,
   InventoryBackupRef,
@@ -267,6 +268,8 @@ export interface CreateJobInput {
   /** Backup jobs only: no regular schedule, so `schedule` is not sent and the
    *  job runs only when started (besides its full schedules). */
   manual?: boolean;
+  /** Backup jobs only: what follows the first full backup. */
+  backupMode?: BackupMode;
   /** Backup jobs only. Omitted or null: the job has no such schedule. */
   activeFullSchedule?: FullBackupSchedule | null;
   syntheticFullSchedule?: FullBackupSchedule | null;

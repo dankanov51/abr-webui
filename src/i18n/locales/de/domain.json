@@ -80,7 +80,8 @@
   "restorePoint": {
     "tooltip": {
       "full": "Vollständig — bei diesem Lauf wurde der gesamte Datenträger gelesen. Er lässt sich eigenständig wiederherstellen.",
-      "incremental": "Inkrementell — bei diesem Lauf wurden nur die seit dem letzten Lauf geänderten Blöcke gelesen. Er lässt sich dennoch eigenständig wiederherstellen und ist nicht vom vollständigen Backup abhängig."
+      "incremental": "Inkrementell — bei diesem Lauf wurden nur die seit dem letzten Lauf geänderten Blöcke gelesen. Er lässt sich dennoch eigenständig wiederherstellen und ist nicht vom vollständigen Backup abhängig.",
+      "differential": "Differenziell — bei diesem Lauf wurden nur die seit dem letzten Vollbackup geänderten Blöcke gelesen. Er wird automatisch zusammen mit diesem Vollbackup wiederhergestellt."
     },
     "selfContainedNote": "Jeder Punkt ist eigenständig wiederherstellbar — „vollständig“ vs. „inkrementell“ bezieht sich auf die eingelesene Datenmenge, nicht auf eine Wiederherstellungsabhängigkeit."
   },

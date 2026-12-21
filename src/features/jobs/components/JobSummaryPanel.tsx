@@ -61,6 +61,8 @@ export interface SummaryData {
   scheduleLabel: string;
   retentionLabel: string;
   firstRunLabel: string;
+  /** The backup mode's name. Backup jobs only. */
+  backupMode?: string;
   /** Labels of the active/synthetic full schedules. Backup jobs only. */
   fullBackups?: { active: string; synthetic: string };
   errors: string[];
@@ -156,6 +158,12 @@ export function JobSummaryPanel({ data, editMode, submitting, onCreate, onCreate
         <SummaryRow icon={Clock} label={t("summary.schedule")} wrap>
           <span className="font-medium">{data.scheduleLabel}</span>
         </SummaryRow>
+
+        {data.backupMode && (
+          <SummaryRow icon={DatabaseBackup} label={t("backupMode.title")} wrap>
+            <span className="font-medium">{data.backupMode}</span>
+          </SummaryRow>
+        )}
 
         {data.fullBackups && (
           <>

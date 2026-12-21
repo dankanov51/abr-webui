@@ -776,6 +776,7 @@
     "unknownTime": "Heure inconnue",
     "newest": "la plus récente",
     "browse": "Parcourir les fichiers",
-    "notAllowed": "Votre rôle ne permet pas de parcourir les sauvegardes."
+    "notAllowed": "Votre rôle ne permet pas de parcourir les sauvegardes.",
+    "chainBroken": "Une sauvegarde dont celle-ci dépend manque dans le dépôt : elle ne peut pas être ouverte."
   }
 }

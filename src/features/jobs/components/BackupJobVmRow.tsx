@@ -14,6 +14,7 @@ import {
 } from "@/lib/icons";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { backupKindLabel } from "@/lib/run-type";
 import { cn } from "@/lib/utils";
 import { useCan } from "@/store/permissions";
 import { formatDateTime, formatRelative, formatStorage } from "@/lib/format";
@@ -282,17 +283,17 @@ function BackupPointRow({
           point.type === "full" ? "bg-primary/12 text-primary" : "bg-muted text-muted-foreground",
         )}
       >
-        {point.type === "full" ? "F" : "I"}
+        {point.type === "full" ? "F" : point.differential ? "D" : "I"}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-2">
           <DateTime value={point.createdAt} className="text-sm font-medium" />
           <Badge
             variant={point.type === "full" ? "default" : "secondary"}
-            className="font-normal capitalize"
-            title={pointTypeTooltip(point.type)}
+            className="font-normal"
+            title={pointTypeTooltip(point)}
           >
-            {point.type}
+            {backupKindLabel(point)}
           </Badge>
           {/* Same marker as the VM detail list — a merged full has to look the
               same wherever a restore point is shown. */}
