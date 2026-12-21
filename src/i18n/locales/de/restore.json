@@ -426,7 +426,7 @@
   },
   "conversion": {
     "title": "Plattformübergreifende Konvertierung",
-    "subtitle": "{{name}} verwendet einen anderen Hypervisor als diese VM. AltaStor konvertiert die Festplatte und passt den Gast an, damit er dort bootet.",
+    "subtitle": "{{name}} verwendet einen anderen Hypervisor als diese VM. SYS-PROTECT konvertiert die Festplatte und passt den Gast an, damit er dort bootet.",
     "noFormatChange": "Keine Formatänderung",
     "firmware": "Firmware",
     "bootConfidence": "Boot-Zuverlässigkeit",
@@ -534,18 +534,18 @@
       "desc": "Die Appliance hat die Anfrage angenommen, aber keine Wiederherstellungssitzung benannt — es läuft nichts. Prüfen Sie „Aktivität“ und versuchen Sie es erneut."
     },
     "encryptionKeyUnavailable": {
-      "title": "AltaStor hat keinen Schlüssel für dieses Backup",
+      "title": "SYS-PROTECT hat keinen Schlüssel für dieses Backup",
       "desc": "Der Wiederherstellungspunkt ist verschlüsselt und es konnte kein Schlüssel dafür ermittelt werden — der zugehörige Job wurde gelöscht oder sein Schlüssel ersetzt. Geben Sie den Schlüssel ein, mit dem dieses Backup geschrieben wurde, und starten Sie die Wiederherstellung erneut."
     }
   },
   "encryptionKey": {
     "title": "Verschlüsselungsschlüssel",
-    "desc": "Dieser Wiederherstellungspunkt ist verschlüsselt. AltaStor entschlüsselt ihn mit dem Schlüssel, den es für dieses Backup hat.",
-    "requiredDesc": "AltaStor hat keinen Schlüssel für diesen Wiederherstellungspunkt — der zugehörige Job ist gelöscht oder sein Schlüssel wurde ersetzt. Geben Sie den Schlüssel ein, mit dem dieses Backup geschrieben wurde.",
+    "desc": "Dieser Wiederherstellungspunkt ist verschlüsselt. SYS-PROTECT entschlüsselt ihn mit dem Schlüssel, den es für dieses Backup hat.",
+    "requiredDesc": "SYS-PROTECT hat keinen Schlüssel für diesen Wiederherstellungspunkt — der zugehörige Job ist gelöscht oder sein Schlüssel wurde ersetzt. Geben Sie den Schlüssel ein, mit dem dieses Backup geschrieben wurde.",
     "useAnother": "Anderen Schlüssel verwenden",
     "label": "Schlüssel",
     "placeholder": "Der Schlüssel, mit dem dieses Backup geschrieben wurde",
-    "hint": "Leer lassen, um den vorhandenen Schlüssel von AltaStor zu verwenden. Ein hier eingegebener Schlüssel gilt nur für diese Wiederherstellung und wird nicht gespeichert.",
+    "hint": "Leer lassen, um den vorhandenen Schlüssel von SYS-PROTECT zu verwenden. Ein hier eingegebener Schlüssel gilt nur für diese Wiederherstellung und wird nicht gespeichert.",
     "show": "Schlüssel anzeigen",
     "hide": "Schlüssel verbergen"
   },

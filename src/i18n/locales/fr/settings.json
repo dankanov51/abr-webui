@@ -282,7 +282,7 @@
     },
     "tokens": {
       "title": "Jetons API",
-      "description": "Identifiants pour l’API AltaStor, la CLI et les intégrations.",
+      "description": "Identifiants pour l’API SYS-PROTECT, la CLI et les intégrations.",
       "create": "Créer un jeton",
       "empty": {
         "title": "Aucun jeton API",
@@ -385,13 +385,13 @@
   },
   "vmware": {
     "title": "Accès VMware",
-    "description": "Comment AltaStor lit et écrit les disques des VM vCenter et ESXi. Tout environnement sans API ni bibliothèque VDDK propre utilise ces valeurs ; les paramètres avancés d’un environnement les remplacent.",
+    "description": "Comment SYS-PROTECT lit et écrit les disques des VM vCenter et ESXi. Tout environnement sans API ni bibliothèque VDDK propre utilise ces valeurs ; les paramètres avancés d’un environnement les remplacent.",
     "liveOnly": "Connectez-vous à une appliance réelle pour voir et modifier son accès aux disques VMware.",
     "loading": "Lecture des paramètres d’accès VMware…",
     "loadFailed": "Les paramètres d’accès VMware n’ont pas pu être lus.",
     "api": {
       "label": "API par défaut",
-      "hint": "LibreVDDK lit et écrit les disques par la bibliothèque VDDK fournie avec AltaStor. VDDK utilise le VDDK de VMware, dont vous indiquez le chemin complet de la bibliothèque ci-dessous. SOAP ne demande aucune bibliothèque sur l’appliance.",
+      "hint": "LibreVDDK lit et écrit les disques par la bibliothèque VDDK fournie avec SYS-PROTECT. VDDK utilise le VDDK de VMware, dont vous indiquez le chemin complet de la bibliothèque ci-dessous. SOAP ne demande aucune bibliothèque sur l’appliance.",
       "optionUnavailable": "{{api}} (non disponible)",
       "optionNotInstalled": "{{api}} (non installé)"
     },
@@ -403,7 +403,7 @@
       "libreMissing": "LibreVDDK n’est pas installé sur cette appliance. Choisissez VDDK et saisissez le chemin complet de la bibliothèque de VMware, ou choisissez SOAP.",
       "inEffect": "En vigueur",
       "missing": "fichier introuvable sur l’appliance",
-      "unsupported": "L’abr-vmdk-tool de cette appliance ne peut pas charger un fichier de bibliothèque nommé. Installez une version plus récente d’AltaStor pour en choisir un ; d’ici là, la bibliothèque du répertoire VDDK est utilisée."
+      "unsupported": "L’abr-vmdk-tool de cette appliance ne peut pas charger un fichier de bibliothèque nommé. Installez une version plus récente de SYS-PROTECT pour en choisir un ; d’ici là, la bibliothèque du répertoire VDDK est utilisée."
     },
     "directory": {
       "label": "Répertoire VDDK",
@@ -521,7 +521,8 @@
   },
   "about": {
     "brand": {
-      "tagline": "Des sauvegardes gravées dans la pierre."
+      "tagline": "Des sauvegardes gravées dans la pierre.",
+      "basedOn": "Basé sur AltaStor (licence Apache 2.0), © 2026 Norvitex OÜ. Indépendant d’AltaStor et non approuvé par AltaStor."
     },
     "appliance": {
       "title": "Serveur de sauvegarde",
@@ -561,7 +562,7 @@
     "copyTitle": "Copiez votre jeton",
     "createTitle": "Créer un jeton API",
     "copyDescription": "C’est la seule fois où le jeton complet est affiché. Conservez-le en lieu sûr.",
-    "createDescription": "Les jetons authentifient l’API et la CLI AltaStor. Limitez-les au strict nécessaire.",
+    "createDescription": "Les jetons authentifient l’API et la CLI SYS-PROTECT. Limitez-les au strict nécessaire.",
     "copyAria": "Copier le jeton",
     "treatLikePassword": "Traitez-le comme un mot de passe. Quiconque possède ce jeton peut agir en tant que client <0>{{scope}}</0>.",
     "scopeFull": "à accès complet",

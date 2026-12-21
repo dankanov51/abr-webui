@@ -106,7 +106,7 @@
   },
   "hypervisors": {
     "title": "Hyperviseurs",
-    "description": "Connectez les environnements qu'AltaStor doit protéger. Facultatif – vous pouvez aussi connecter des environnements plus tard depuis l'Inventaire.",
+    "description": "Connectez les environnements que SYS-PROTECT doit protéger. Facultatif – vous pouvez aussi connecter des environnements plus tard depuis l'Inventaire.",
     "environmentN": "Environnement {{n}}",
     "removeEnvironment": "Supprimer l'environnement {{n}}",
     "typeLabel": "Type",

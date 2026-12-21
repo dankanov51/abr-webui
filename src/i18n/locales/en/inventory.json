@@ -90,7 +90,7 @@
     "serversFilteredTitle": "No servers match these filters",
     "serversTitle": "No physical servers",
     "serversFilteredDesc": "Try widening your search or clearing a filter.",
-    "serversDesc": "Use “Add source” to register a Windows or Linux server — AltaStor deploys its agent and inventories the disks.",
+    "serversDesc": "Use “Add source” to register a Windows or Linux server — SYS-PROTECT deploys its agent and inventories the disks.",
     "clearFilters": "Clear filters"
   },
   "scope": {
@@ -137,8 +137,8 @@
     "protectedSr": "protected",
     "description": "Your virtual estate — platforms, datacenters, clusters and hosts. See capacity, connectivity, and exactly where every VM runs.",
     "resizeLabel": "Resize the estate panel",
-    "componentVersion": "AltaStor {{version}}",
-    "componentVersionTitle": "AltaStor components (abr-pve-backup) {{version}} on this node"
+    "componentVersion": "SYS-PROTECT {{version}}",
+    "componentVersionTitle": "SYS-PROTECT components (abr-pve-backup) {{version}} on this node"
   },
   "agent": {
     "connected": "Connected",
@@ -246,7 +246,7 @@
     "removeErrorToast": "Couldn't remove the server",
     "removeErrorDesc": "The appliance didn't confirm the removal. Nothing changed — try again.",
     "removeConfirmTitle": "Remove {{name}}?",
-    "removeConfirmDesc": "This unregisters the AltaStor agent and removes the server from Inventory. Jobs that scoped it stop covering it.",
+    "removeConfirmDesc": "This unregisters the SYS-PROTECT agent and removes the server from Inventory. Jobs that scoped it stop covering it.",
     "removeKeptBold": "Its restore points are kept.",
     "removeKeptRest": "You can still restore from them, and re-registering the server later picks them back up."
   },
@@ -343,7 +343,7 @@
     "errorToast": "Couldn't register the server",
     "errorDesc": "The appliance couldn't reach that address or deploy the agent. Check the name and IP, then try again.",
     "title": "Register a physical server",
-    "description": "AltaStor deploys its backup agent to the server and inventories its disks and volumes. Back it up bare-metal, per disk, or file-level — same as a VM, no hypervisor needed.",
+    "description": "SYS-PROTECT deploys its backup agent to the server and inventories its disks and volumes. Back it up bare-metal, per disk, or file-level — same as a VM, no hypervisor needed.",
     "nameLabel": "Server name / FQDN",
     "ipLabel": "IP address",
     "osLabel": "Operating system",
@@ -366,7 +366,7 @@
     "title": "Remove {{name}}?",
     "description": "Stops discovery and removes <1>{{hosts}} and {{vms}}</1> from Inventory. Existing restore points are kept and stay restorable.",
     "blockedDescription": "This environment can't be removed yet:",
-    "proxmoxNote": "AltaStor takes its API token and SSH key back from the cluster. The PVE user abr@pve, its role, the abr-pve-backup package and the abr storage stay, for other appliances.",
+    "proxmoxNote": "SYS-PROTECT takes its API token and SSH key back from the cluster. The PVE user abr@pve, its role, the abr-pve-backup package and the abr storage stay, for other appliances.",
     "jobsBlock_one": "<1>{{count}}</1> job still targets this environment — repoint or remove it first.",
     "jobsBlock_other": "<1>{{count}}</1> jobs still target this environment — repoint or remove them first.",
     "runsBlock_one": "<1>{{count}}</1> backup or restore is still running on this environment — remove it when the run has finished.",
@@ -392,15 +392,15 @@
     "type": {
       "vcenter": {
         "label": "VMware vSphere",
-        "hint": "A vCenter Server, or an ESXi host on its own: AltaStor finds out which one answers at the address."
+        "hint": "A vCenter Server, or an ESXi host on its own: SYS-PROTECT finds out which one answers at the address."
       },
       "hyperv": {
         "label": "Microsoft Hyper-V",
-        "hint": "A Hyper-V host, or any node or the name of a failover cluster. AltaStor needs WinRM over HTTPS (5986), or HTTP (5985) if you choose it, and SMB (445) to every node, and an account that is a local administrator on each."
+        "hint": "A Hyper-V host, or any node or the name of a failover cluster. SYS-PROTECT needs WinRM over HTTPS (5986), or HTTP (5985) if you choose it, and SMB (445) to every node, and an account that is a local administrator on each."
       },
       "proxmox": {
         "label": "Proxmox VE",
-        "hint": "A Proxmox VE 9 cluster, or a node on its own, by the address of one of its nodes. AltaStor needs the PVE API (8006) and SSH (22) to every node. VMs are backed up; containers are not."
+        "hint": "A Proxmox VE 9 cluster, or a node on its own, by the address of one of its nodes. SYS-PROTECT needs the PVE API (8006) and SSH (22) to every node. VMs are backed up; containers are not."
       }
     },
     "nameLabel": "Name",
@@ -422,9 +422,9 @@
     "error": "The orchestrator rejected the registration. Check the address and credentials.",
     "proxmox": {
       "settingUp": "Setting up the cluster…",
-      "setup": "Root's password is used once, over SSH, to set the cluster up for AltaStor; it is not kept. The setup:",
+      "setup": "Root's password is used once, over SSH, to set the cluster up for SYS-PROTECT; it is not kept. The setup:",
       "setupAgain": "Saving sets the cluster up again with this password, over SSH, and checks or renews what the first setup made; the password is not kept:",
-      "setupKey": "installs AltaStor's own SSH key for root, which runs AltaStor's node helper and nothing else;",
+      "setupKey": "installs SYS-PROTECT's own SSH key for root, which runs SYS-PROTECT's node helper and nothing else;",
       "setupToken": "creates the role AltaStorBackup and the PVE user abr@pve, with an API token for this appliance;",
       "setupPackage": "installs the abr-pve-backup package on every node that is up, with apt, so its dependencies come from the nodes' Debian repositories;",
       "setupStorage": "adds the backup storage abr.",
@@ -438,11 +438,11 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs discovered",
       "discoveryFailed": "{{platform}} registered, but discovery failed"
     },
-    "description": "Register a VMware vCenter Server, a standalone ESXi host, a Hyper-V host or cluster, or a Proxmox VE cluster so AltaStor can discover and protect its VMs."
+    "description": "Register a VMware vCenter Server, a standalone ESXi host, a Hyper-V host or cluster, or a Proxmox VE cluster so SYS-PROTECT can discover and protect its VMs."
   },
   "editEnvironment": {
     "title": "Edit {{name}}",
-    "description": "Update the connection details AltaStor uses to reach this environment.",
+    "description": "Update the connection details SYS-PROTECT uses to reach this environment.",
     "nameLabel": "Name",
     "addressLabel": "Address",
     "addressInvalid": "Enter a valid FQDN or IP address — no protocol, path, or spaces.",
@@ -455,11 +455,11 @@
     "skipTlsHint": "Accept self-signed certificates (typical in labs).",
     "proxmox": {
       "passwordLabel": "Root password (root@pam)",
-      "passwordPlaceholder": "Leave blank to keep AltaStor's access",
-      "passwordHint": "AltaStor reaches the cluster with its own SSH key and API token, not with a password. Enter root's password only to set the cluster up again, for instance after its token or key was removed.",
+      "passwordPlaceholder": "Leave blank to keep SYS-PROTECT's access",
+      "passwordHint": "SYS-PROTECT reaches the cluster with its own SSH key and API token, not with a password. Enter root's password only to set the cluster up again, for instance after its token or key was removed.",
       "setupFailed": "The cluster could not be set up again: {{reason}}",
-      "componentsLabel": "AltaStor components on the nodes",
-      "componentsUnknown": "Not recorded yet: the cluster was set up before AltaStor kept the versions. Set it up again with root's password to record them.",
+      "componentsLabel": "SYS-PROTECT components on the nodes",
+      "componentsUnknown": "Not recorded yet: the cluster was set up before SYS-PROTECT kept the versions. Set it up again with root's password to record them.",
       "componentsHint": "The abr-pve-backup package as the last setup found or installed it. Setting the cluster up again installs this appliance's version on nodes that have an older one."
     },
     "save": "Save changes",
@@ -475,7 +475,7 @@
     },
     "advanced": {
       "title": "Advanced settings",
-      "description": "How AltaStor reaches this environment's disks. Values set here take priority over Settings → VMware.",
+      "description": "How SYS-PROTECT reaches this environment's disks. Values set here take priority over Settings → VMware.",
       "apiLabel": "API",
       "inherit": "Inherit from global (currently: {{api}})",
       "inheritUnknown": "Inherit from global",
@@ -489,10 +489,10 @@
   },
   "winrm": {
     "protocolLabel": "Protocol",
-    "httpsHint": "WinRM over HTTPS: every node needs an HTTPS listener. AltaStor never falls back to HTTP.",
+    "httpsHint": "WinRM over HTTPS: every node needs an HTTPS listener. SYS-PROTECT never falls back to HTTP.",
     "httpWarning": "WinRM over HTTP has no TLS: the messages are still encrypted, but nothing proves the host is the one you meant. Use it only on a trusted network.",
     "notDetected": "Auto",
-    "notDetectedHint": "Registered before the protocol setting existed: AltaStor detects it on the next connection and keeps it. Choose one to set it now."
+    "notDetectedHint": "Registered before the protocol setting existed: SYS-PROTECT detects it on the next connection and keeps it. Choose one to set it now."
   },
   "rescan": {
     "tooltip": "Pulls newly discovered hosts and VMs from every connected environment.",

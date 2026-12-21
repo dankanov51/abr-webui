@@ -21,7 +21,7 @@
   },
   "empty": {
     "title": "Aucun référentiel pour l'instant",
-    "description": "Pointez AltaStor vers un stockage que vous possédez déjà."
+    "description": "Pointez SYS-PROTECT vers un stockage que vous possédez déjà."
   },
   "type": {
     "hardenedImmutable": {

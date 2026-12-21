@@ -45,7 +45,7 @@ import { Field } from "../FormField";
 import { SettingRow } from "../SettingRow";
 import { SettingDivider, SettingsSection } from "../SettingsSection";
 
-const RECOVERY_CODES_FILE = "altastor-recovery-codes.txt";
+const RECOVERY_CODES_FILE = "sys-protect-recovery-codes.txt";
 
 /** What a user with two-factor sign-in on can do, each after confirming it's them. */
 type Action = "reenroll" | "regenerate" | "disable";

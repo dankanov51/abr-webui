@@ -4,6 +4,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
 
 ## Unreleased
 
+### Changed
+- The console is branded SYS-PROTECT: logo, favicon, sign-in animation, page title, texts in every language and the
+  names of downloaded files. Settings → About says that it is based on AltaStor. Identifiers shared with abr-core and
+  the nodes keep their names (the Proxmox VE role AltaStorBackup, paths, packages).
+
 ### Added
 - Configuration backups in the console (ABR-786): the encrypted export of the appliance's catalog, kept in repositories.
   Needs abr-core with config-backup jobs, `GET /system/config-backups` and `repo_id` in the catalog export and import.

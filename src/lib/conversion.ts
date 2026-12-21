@@ -67,7 +67,7 @@ function driverStrategyFor(osFamily: OsFamily): { strategy: string; confidence: 
     case "windows":
       return {
         strategy:
-          "Windows needs its boot-critical storage + NIC drivers present before it boots on new hardware. AltaStor injects the target platform's drivers into the offline image and marks them boot-start; Windows completes device setup on first boot.",
+          "Windows needs its boot-critical storage + NIC drivers present before it boots on new hardware. SYS-PROTECT injects the target platform's drivers into the offline image and marks them boot-start; Windows completes device setup on first boot.",
         confidence: "medium",
       };
     default:

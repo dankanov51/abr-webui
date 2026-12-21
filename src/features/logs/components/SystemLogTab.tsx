@@ -175,7 +175,7 @@ export function SystemLogTab({ entries }: SystemLogTabProps) {
                  files on one support ticket have to be tellable apart. */
               onClick={() => {
                 downloadText(
-                  `altastor-system-filtered-${fileStamp()}.log`,
+                  `sys-protect-system-filtered-${fileStamp()}.log`,
                   filtered.map((e) => `${e.ts} ${e.level.toUpperCase()} [${e.source}] ${e.message}`).join("\n"),
                 );
                 toast.success(t("toast.exportedSystemFiltered", { count: filtered.length }));

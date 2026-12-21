@@ -282,7 +282,7 @@
     },
     "tokens": {
       "title": "Tokens de API",
-      "description": "Credenciales para la API de AltaStor, la CLI y las integraciones.",
+      "description": "Credenciales para la API de SYS-PROTECT, la CLI y las integraciones.",
       "create": "Crear token",
       "empty": {
         "title": "Sin tokens de API",
@@ -385,13 +385,13 @@
   },
   "vmware": {
     "title": "Acceso a VMware",
-    "description": "Cómo AltaStor lee y escribe los discos de las VM de vCenter y ESXi. Todo entorno sin API ni biblioteca VDDK propias usa estos valores; la configuración avanzada de un entorno los sobrescribe.",
+    "description": "Cómo SYS-PROTECT lee y escribe los discos de las VM de vCenter y ESXi. Todo entorno sin API ni biblioteca VDDK propias usa estos valores; la configuración avanzada de un entorno los sobrescribe.",
     "liveOnly": "Conéctese a un appliance real para ver y cambiar cómo accede a los discos de VMware.",
     "loading": "Leyendo la configuración de acceso a VMware…",
     "loadFailed": "No se pudo leer la configuración de acceso a VMware.",
     "api": {
       "label": "API predeterminada",
-      "hint": "LibreVDDK lee y escribe los discos mediante la biblioteca VDDK que incluye AltaStor. VDDK usa el VDDK de VMware, cuya biblioteca indica abajo por su ruta completa. SOAP no necesita ninguna biblioteca en el appliance.",
+      "hint": "LibreVDDK lee y escribe los discos mediante la biblioteca VDDK que incluye SYS-PROTECT. VDDK usa el VDDK de VMware, cuya biblioteca indica abajo por su ruta completa. SOAP no necesita ninguna biblioteca en el appliance.",
       "optionUnavailable": "{{api}} (no disponible)",
       "optionNotInstalled": "{{api}} (no instalado)"
     },
@@ -403,7 +403,7 @@
       "libreMissing": "LibreVDDK no está instalado en este appliance. Elija VDDK y escriba la ruta completa de la biblioteca de VMware, o elija SOAP.",
       "inEffect": "En vigor",
       "missing": "el archivo no existe en el appliance",
-      "unsupported": "El abr-vmdk-tool de este appliance no puede cargar un archivo de biblioteca con nombre. Instale una versión más reciente de AltaStor para elegir uno; mientras tanto se usa la biblioteca del directorio VDDK."
+      "unsupported": "El abr-vmdk-tool de este appliance no puede cargar un archivo de biblioteca con nombre. Instale una versión más reciente de SYS-PROTECT para elegir uno; mientras tanto se usa la biblioteca del directorio VDDK."
     },
     "directory": {
       "label": "Directorio VDDK",
@@ -521,7 +521,8 @@
   },
   "about": {
     "brand": {
-      "tagline": "Copias de seguridad grabadas en piedra."
+      "tagline": "Copias de seguridad grabadas en piedra.",
+      "basedOn": "Basado en AltaStor (licencia Apache 2.0), © 2026 Norvitex OÜ. Independiente de AltaStor y sin su respaldo."
     },
     "appliance": {
       "title": "Servidor de copia de seguridad",
@@ -561,7 +562,7 @@
     "copyTitle": "Copia tu token",
     "createTitle": "Crear token de API",
     "copyDescription": "Esta es la única vez que se muestra el token completo. Guárdalo en un lugar seguro.",
-    "createDescription": "Los tokens autentican la API y la CLI de AltaStor. Limítalos al mínimo necesario.",
+    "createDescription": "Los tokens autentican la API y la CLI de SYS-PROTECT. Limítalos al mínimo necesario.",
     "copyAria": "Copiar token",
     "treatLikePassword": "Trátalo como una contraseña. Cualquiera que tenga este token puede actuar como cliente <0>{{scope}}</0>.",
     "scopeFull": "de acceso completo",

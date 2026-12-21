@@ -268,7 +268,7 @@
   "confirm": {
     "failback": {
       "title": "¿Reconmutar a {{name}}?",
-      "description": "AltaStor sincroniza los cambios realizados en la réplica de vuelta a la fuente original, apaga la réplica y devuelve <1>{{name}}</1> a producción. La réplica vuelve a espera y reanuda la protección de la fuente.",
+      "description": "SYS-PROTECT sincroniza los cambios realizados en la réplica de vuelta a la fuente original, apaga la réplica y devuelve <1>{{name}}</1> a producción. La réplica vuelve a espera y reanuda la protección de la fuente.",
       "confirm": "Reconmutar",
       "pending": "Reconmutando…",
       "toastTitle": "{{name}} está de nuevo en producción",
@@ -311,7 +311,7 @@
     },
     "banner": {
       "unplanned": "<1>Sin sincronización final.</1> Las escrituras realizadas en {{source}} después del punto elegido se pierden. Use esto solo cuando la fuente sea inaccesible.",
-      "planned": "AltaStor ejecuta una última sincronización incremental, apaga la fuente y luego arranca la réplica en {{platform}}. Una reconmutación posterior devuelve el control a la fuente."
+      "planned": "SYS-PROTECT ejecuta una última sincronización incremental, apaga la fuente y luego arranca la réplica en {{platform}}. Una reconmutación posterior devuelve el control a la fuente."
     },
     "pending": "Conmutando…",
     "confirmUnplanned": "Conmutar ahora",
