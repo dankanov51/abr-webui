@@ -15,6 +15,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
   default). The job's page shows the machine, the folders and the last backup stored. Add environment lists
   "Windows Client / Server", which explains the agent and leads to its download or to a new file backup, since a
   Windows machine signs itself up instead of being registered. Needs abr-core with `/api/v1/jobs/file-backup`.
+- Restore → Windows Client / Server: the machines backed up through the agent and their stored backups. A backup
+  opens in the file browser, as a VM's restore point does, to browse, search and download its files; "Restore to
+  machine" writes a selection back through the agent, where the files were or below a folder, replacing files that
+  are there only when asked, and Activity follows the restore. Needs abr-core with `GET /api/v1/agents/{id}/backups`
+  and `POST /api/v1/restore/files/sessions/{id}/restores`, and agent 1.2.0; the demo has a week of backups per machine.
 - Inventory lists every machine, whatever its source: the VMs of the platforms and the Windows clients and servers of
   the agent, in one table with the same columns (Machine, Location, Size, Backup size, Protection, Last backup, Points,
   Operating system). A Windows machine is unprotected without a file backup job, at risk while its job has stored

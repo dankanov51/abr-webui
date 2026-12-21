@@ -142,6 +142,7 @@ import type {
   HistoryUpdateResult,
   WinrmProtocol,
   WindowsAgent,
+  AgentBackupPoint,
 } from "@/types";
 import type {
   FileEntry,
@@ -746,7 +747,9 @@ function mapSession(s: Dict): Session {
   // resolved to (see resolve_job_execution in abr_v41.py).
   const synthetic = /synthetic/i.test(resolvedBackupType);
   const vmId = str(s.vm_id);
-  const isRestore = str(s.type) === "restore";
+  // A restore of a Windows machine's files through its agent is a restore
+  // too, named after the machine it writes to.
+  const isRestore = str(s.type) === "restore" || str(s.type) === "file-restore";
   // An integrity check over one stored chain. Like a restore it has no job
   // behind it, so it too has to name itself after the VM it acts on rather
   // than fall through to the "—" a missing job.name leaves.
@@ -5057,6 +5060,17 @@ export const flrHttp: FlrClient = {
   async close(sessionId) {
     await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}`, { method: "DELETE" });
   },
+  async restoreToAgent(sessionId, { items, targetFolder, overwrite, agentId }) {
+    const body: Dict = { items, target_folder: targetFolder, overwrite };
+    if (agentId) body.agent_id = agentId;
+    const res = asDict(
+      await request<Dict>(`${FLR}/sessions/${encodeURIComponent(sessionId)}/restores`, {
+        method: "POST",
+        body: JSON.stringify(body),
+      }),
+    );
+    return { sessionId: str(res.id) };
+  },
 };
 
 export { ApiError, apiErrorMessage, apiErrorCode, apiErrorDetails, isVersionMismatchError, rescanFailureReason };
@@ -5128,6 +5142,26 @@ export async function downloadAgentInstaller(token?: string): Promise<{ filename
 }
 
 /** Forgets an agent (`DELETE /agents/{id}`): its key stops working. */
+/** The stored file backups of a Windows machine, newest first (`GET /agents/{id}/backups`). */
+export async function listAgentBackups(agentId: string): Promise<AgentBackupPoint[]> {
+  const res = asDict(await request<Dict>(`/agents/${encodeURIComponent(agentId)}/backups`));
+  return (Array.isArray(res.items) ? res.items : []).map((item) => {
+    const p = asDict(item);
+    return {
+      id: str(p.id),
+      createdAt: strOrNull(p.created_at),
+      sizeBytes: typeof p.size_bytes === "number" ? p.size_bytes : null,
+      agentId: str(p.agent_id),
+      agentName: str(p.agent_name),
+      jobId: str(p.job_id),
+      jobName: strOrNull(p.job_name),
+      repositoryId: str(p.repository_id),
+      repositoryName: strOrNull(p.repository_name),
+      paths: Array.isArray(p.paths) ? p.paths.map((x) => str(x)) : [],
+    };
+  });
+}
+
 export async function deleteAgent(id: string): Promise<void> {
   await request<Dict>(`/agents/${encodeURIComponent(id)}`, { method: "DELETE" });
 }

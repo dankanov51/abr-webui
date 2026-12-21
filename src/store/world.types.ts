@@ -31,6 +31,7 @@ import type {
   InventoryBackupJobSaved,
   InventoryBackupList,
   WindowsAgent,
+  AgentBackupPoint,
   FileBackupJobInput,
   AgentRegistrationToken,
   InventoryBackupRef,
@@ -450,6 +451,8 @@ export interface WorldState extends WorldData {
   downloadAgentInstaller(token?: string): Promise<ConfigBackupOutcome<{ filename: string; blob: Blob }>>;
   /** Forget an agent; its key stops working. */
   deleteAgent(id: string): Promise<ConfigBackupOutcome<null>>;
+  /** A Windows machine's stored file backups, newest first: the restore points of its files. */
+  listAgentBackups(agentId: string): Promise<ConfigBackupOutcome<AgentBackupPoint[]>>;
   /* ------------- inventory backups (ABR-813); never reject ------------- */
   /** The inventory backups of an inventory, or in a repository. */
   listInventoryBackups(filter: { inventoryId?: string; repositoryId?: string }): Promise<ConfigBackupOutcome<InventoryBackupList>>;
@@ -548,6 +551,7 @@ export type WorldActions = Pick<
   | "createAgentRegistrationToken"
   | "downloadAgentInstaller"
   | "deleteAgent"
+  | "listAgentBackups"
   | "listInventoryBackups"
   | "verifyInventoryBackup"
   | "listInventoryBackupFiles"

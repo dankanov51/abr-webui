@@ -1470,6 +1470,7 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
     listAgents: () => configBackupOutcome(() => api.listAgents()),
     createAgentRegistrationToken: (validDays) => configBackupOutcome(() => api.createAgentRegistrationToken(validDays)),
     downloadAgentInstaller: (token) => configBackupOutcome(() => api.downloadAgentInstaller(token)),
+    listAgentBackups: (agentId) => configBackupOutcome(() => api.listAgentBackups(agentId)),
     deleteAgent: (id) => configBackupOutcome(async () => {
       await api.deleteAgent(id);
       return null;

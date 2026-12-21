@@ -3,6 +3,7 @@
 
 import { fileBackupScopeSummary } from "@/services/api.http";
 import type {
+  AgentBackupPoint,
   AgentRegistrationToken,
   BackupJob,
   FileBackupJobInput,
@@ -13,6 +14,15 @@ import type {
 import { nextRun, plainSchedule } from "./inventoryBackups";
 
 const GiB = 1024 ** 3;
+
+/** The demo's id of a machine's backup: files:sim:<agent>:<time>, which the
+ *  demo's file-level restore opens as a Windows machine. */
+export const simFilePointId = (agentId: string, at: string) => `files:sim:${agentId}:${at}`;
+
+export function parseSimFilePointId(id: string): { agentId: string; at: string } | null {
+  const match = /^files:sim:([^:]+):(.+)$/.exec(id);
+  return match ? { agentId: match[1], at: match[2] } : null;
+}
 
 /** The demo's Windows machines with a backup agent: a file server and a laptop
  *  that is switched off. Their last reports follow the clock. */
@@ -58,6 +68,28 @@ export function createSimAgents() {
     },
     remove(id: string): void {
       agents = agents.filter((a) => a.id !== id);
+    },
+    /** A week of nightly backups of each machine. */
+    backups(agentId: string): AgentBackupPoint[] {
+      const agent = agents.find((a) => a.id === agentId);
+      if (!agent) return [];
+      const today = new Date();
+      today.setUTCHours(22, 0, 0, 0);
+      return Array.from({ length: 7 }, (_, i) => {
+        const at = new Date(today.getTime() - (i + 1) * 86_400_000).toISOString();
+        return {
+          id: simFilePointId(agent.id, at),
+          createdAt: at,
+          sizeBytes: Math.round((agent.osKind === "server" ? 38 : 6.4) * GiB * (1 - i * 0.01)),
+          agentId: agent.id,
+          agentName: agent.hostname,
+          jobId: `sim-file-job-${agent.id}`,
+          jobName: `${agent.hostname} files`,
+          repositoryId: "repo-primary",
+          repositoryName: "Primary repository",
+          paths: agent.osKind === "server" ? ["C:\\Users", "D:\\Shares"] : ["C:\\Users"],
+        };
+      });
     },
     token(validDays = 7): AgentRegistrationToken {
       const serverUrl = window.location.origin;

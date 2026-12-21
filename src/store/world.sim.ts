@@ -2087,6 +2087,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         message: "The demo has no agent installer: connect the console to a backup server.",
         code: "agent_installer_missing",
       }),
+    listAgentBackups: (agentId) => Promise.resolve({ ok: true, value: simAgents.backups(agentId) }),
     deleteAgent: (id) => {
       simAgents.remove(id);
       return Promise.resolve({ ok: true, value: null });

@@ -166,6 +166,8 @@ export const useWorldStore = create<WorldState>(() => ({
   downloadAgentInstaller: (token) =>
     driver?.actions.downloadAgentInstaller(token) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   deleteAgent: (id) => driver?.actions.deleteAgent(id) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  listAgentBackups: (agentId) =>
+    driver?.actions.listAgentBackups(agentId) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   listInventoryBackups: (filter) =>
     driver?.actions.listInventoryBackups(filter) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   verifyInventoryBackup: (ref, password) =>

@@ -2203,6 +2203,23 @@ export interface WindowsAgent {
   status: "online" | "offline";
 }
 
+/** A stored file backup of a Windows machine: a restore point of its files
+ *  (`GET /agents/{id}/backups`). Its id, files:<repository>:<name>, opens in a
+ *  file-level restore session. */
+export interface AgentBackupPoint {
+  id: string;
+  createdAt: string | null;
+  sizeBytes: number | null;
+  agentId: string;
+  agentName: string;
+  jobId: string;
+  jobName: string | null;
+  repositoryId: string;
+  repositoryName: string | null;
+  /** The folders the job backs up: "C:\Users". */
+  paths: string[];
+}
+
 /** A fresh registration token, with what an installation needs. The token is
  *  shown once: the appliance keeps only its digest. */
 export interface AgentRegistrationToken {

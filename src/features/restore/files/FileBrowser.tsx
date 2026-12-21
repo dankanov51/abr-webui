@@ -26,6 +26,7 @@ import {
   Info,
   Loader2,
   Lock,
+  RotateCcw,
   Search,
   X,
 } from "@/lib/icons";
@@ -41,6 +42,7 @@ import { useCan } from "@/store/permissions";
 import type { ArchiveFormat, FileEntry, FileItem, FileSession, FileVolume, FindResult, SelectionSize, ZipCompression } from "@/types/flr";
 import { BusyText } from "./OpenFileSessions";
 import { DownloadDialog } from "./DownloadDialog";
+import { RestoreToAgentDialog } from "./RestoreToAgentDialog";
 import { FileDetailsSheet } from "./FileDetailsSheet";
 import {
   flrRefusal,
@@ -75,6 +77,11 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
   const { t } = useTranslation("restore");
   const flr = useFlr();
   const canDownload = useCan("restore.files_download");
+  /* A Windows machine's file backup goes back to a machine through its agent;
+   * a VM's files are downloaded only. */
+  const fromAgent = (session.restorePointId ?? "").startsWith("files:");
+  const canRestoreToAgent = useCan("restore.files_restore") && fromAgent;
+  const [restoreOpen, setRestoreOpen] = useState(false);
   const [params, setParams] = useSearchParams();
 
   const volumes = useMemo(() => sortedVolumes(session.volumes), [session.volumes]);
@@ -547,6 +554,17 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
             <Button variant="ghost" size="sm" onClick={() => setSelected(new Map())}>
               {t("flr.selection.clear")}
             </Button>
+            {canRestoreToAgent && (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setRestoreOpen(true)}
+                data-testid="file-restore-to-agent"
+              >
+                <RotateCcw className="h-3.5 w-3.5" />
+                {t("flr.toAgent.button")}
+              </Button>
+            )}
             <Button
               size="sm"
               onClick={() => setDownloadOpen(true)}
@@ -570,6 +588,15 @@ export function FileBrowser({ session, onSessionChanged }: { session: FileSessio
         defaultFormat={allOnDrives ? "zip" : "tar.gz"}
         onDownload={startDownload}
       />
+      {fromAgent && (
+        <RestoreToAgentDialog
+          open={restoreOpen}
+          onOpenChange={setRestoreOpen}
+          session={session}
+          items={selectedItems}
+          size={size}
+        />
+      )}
       <FileDetailsSheet
         session={session}
         item={details}

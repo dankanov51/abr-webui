@@ -727,6 +727,55 @@
       "close": "Cerrar",
       "closed": "La sesión de {{vm}} está cerrada",
       "closeFailed": "No se pudo cerrar la sesión"
+    },
+    "toAgent": {
+      "button": "Restaurar en la máquina",
+      "title_one": "Restaurar {{count}} elemento en una máquina",
+      "title_other": "Restaurar {{count}} elementos en una máquina",
+      "machine": "Máquina",
+      "sameMachine": "la máquina protegida",
+      "offline": "El agente de esta máquina no informa: la restauración empieza cuando vuelva y falla tras 15 minutos sin él.",
+      "where": "Adónde van los archivos",
+      "folder": "A una carpeta",
+      "folderHint": "Cada archivo conserva su unidad y carpetas debajo: D:\\Restore\\C\\Users\\…",
+      "original": "A su ubicación original",
+      "originalHint": "Cada archivo vuelve a su propio lugar en la máquina.",
+      "folderInvalid": "Indica una carpeta en una unidad de la máquina, como D:\\Restore, sin .. y que no sea un recurso compartido.",
+      "overwrite": "Reemplazar los archivos existentes",
+      "overwriteOn": "Un archivo con el mismo nombre se reemplaza por el de la copia.",
+      "overwriteOff": "Un archivo con el mismo nombre se deja como está; la restauración lo indica.",
+      "replaceWarning": "Los archivos de la máquina se sobrescriben con su estado de la copia. No se puede deshacer.",
+      "start": "Restaurar",
+      "started": "Restauración en {{name}} iniciada",
+      "startedText": "El agente de {{name}} obtiene los archivos y los escribe; Actividad muestra su avance y lo que no pudo escribir.",
+      "follow": "Seguir en Actividad",
+      "failed": "No se pudo iniciar la restauración"
     }
+  },
+  "source": {
+    "label": "Qué se restaura",
+    "vms": "Máquinas virtuales",
+    "agents": "Windows Client / Server"
+  },
+  "agent": {
+    "machines": "Clientes y servidores Windows",
+    "machinesDesc": "Máquinas protegidas archivo a archivo mediante el agente de AltaStor.",
+    "loading": "Cargando máquinas…",
+    "noMachines": "Todavía no hay máquinas con el agente",
+    "noMachinesDesc": "Instala el agente de copia de seguridad en un cliente o servidor Windows, desde Inventory, para proteger y restaurar sus archivos.",
+    "toInventory": "Ir a Inventory",
+    "windows": "Windows",
+    "online": "en línea",
+    "offline": "sin conexión",
+    "backupsOf": "Copias de {{name}}",
+    "backupsDesc": "Abre una copia para explorar sus archivos, descargarlos o volver a escribirlos en una máquina.",
+    "loadingBackups": "Cargando copias…",
+    "noBackups": "Todavía no hay copias de esta máquina",
+    "noBackupsDesc": "Crea una copia de archivos de Windows para ella; cada ejecución que conserva es una copia desde la que restaurar.",
+    "createJob": "Crear una copia de archivos",
+    "unknownTime": "Hora desconocida",
+    "newest": "la más reciente",
+    "browse": "Explorar archivos",
+    "notAllowed": "Tu rol no permite explorar copias."
   }
 }
