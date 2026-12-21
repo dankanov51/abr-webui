@@ -401,6 +401,10 @@
       "proxmox": {
         "label": "Proxmox VE",
         "hint": "A Proxmox VE 9 cluster, or a node on its own, by the address of one of its nodes. AltaStor needs the PVE API (8006) and SSH (22) to every node. VMs are backed up; containers are not."
+      },
+      "windows": {
+        "label": "Windows Client / Server",
+        "hint": "Windows 10 or 11 and Windows Server 2016 or later, backed up file by file through the AltaStor backup agent. The machine signs itself up once the agent is installed: it needs no address or account here."
       }
     },
     "nameLabel": "Name",
@@ -438,7 +442,15 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs discovered",
       "discoveryFailed": "{{platform}} registered, but discovery failed"
     },
-    "description": "Register a VMware vCenter Server, a standalone ESXi host, a Hyper-V host or cluster, or a Proxmox VE cluster so AltaStor can discover and protect its VMs."
+    "description": "Register a VMware vCenter Server, a standalone ESXi host, a Hyper-V host or cluster, or a Proxmox VE cluster so AltaStor can discover and protect its VMs.",
+    "windows": {
+      "step1": "Download the agent: an abr-agent.msi with this server and a sign-up token already in it.",
+      "step2": "Install it on the Windows machine: a double click, or the msiexec command for a software deployment.",
+      "step3": "The machine appears under Inventory, Windows Client / Server, within half a minute.",
+      "step4": "Create a Windows file backup for it: the folders, the repository and when.",
+      "note": "The agent connects to this server over HTTPS (port 443) and checks its certificate; the server needs no access to the machine.",
+      "createJob": "Create a backup"
+    }
   },
   "editEnvironment": {
     "title": "Edit {{name}}",
@@ -713,6 +725,7 @@
     "removeText": "The agent's key stops working and the machine leaves the inventory. The program stays installed on the machine until it is uninstalled; it can sign up again with a new token.",
     "removeConfirm": "Remove",
     "removed": "Removed {{name}}",
-    "removeFailed": "Couldn't remove the machine"
+    "removeFailed": "Couldn't remove the machine",
+    "backUp": "Back up {{name}}"
   }
 }

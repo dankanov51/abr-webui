@@ -393,6 +393,10 @@
       "proxmox": {
         "label": "Proxmox VE",
         "hint": "Un cluster Proxmox VE 9, ou un nœud seul, par l’adresse de l’un de ses nœuds. AltaStor a besoin de l’API PVE (8006) et de SSH (22) vers chaque nœud. Les VMs sont sauvegardées, pas les conteneurs."
+      },
+      "windows": {
+        "label": "Windows Client / Server",
+        "hint": "Windows 10 ou 11 et Windows Server 2016 ou ultérieur, sauvegardés fichier par fichier via l'agent de sauvegarde AltaStor. La machine s'inscrit d'elle-même une fois l'agent installé : aucune adresse ni aucun compte n'est nécessaire ici."
       }
     },
     "nameLabel": "Nom",
@@ -430,7 +434,15 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VM découvertes",
       "discoveryFailed": "{{platform}} enregistré, mais la découverte a échoué"
     },
-    "description": "Enregistrez un VMware vCenter Server, un hôte ESXi autonome, un hôte ou cluster Hyper-V, ou un cluster Proxmox VE pour qu’AltaStor puisse découvrir et protéger ses VMs."
+    "description": "Enregistrez un VMware vCenter Server, un hôte ESXi autonome, un hôte ou cluster Hyper-V, ou un cluster Proxmox VE pour qu’AltaStor puisse découvrir et protéger ses VMs.",
+    "windows": {
+      "step1": "Téléchargez l'agent : un abr-agent.msi contenant déjà ce serveur et un jeton d'inscription.",
+      "step2": "Installez-le sur la machine Windows : un double-clic, ou la commande msiexec pour un déploiement logiciel.",
+      "step3": "La machine apparaît sous Inventaire, Windows Client / Server, en moins d'une demi-minute.",
+      "step4": "Créez-lui une sauvegarde de fichiers Windows : les dossiers, le dépôt et quand.",
+      "note": "L'agent se connecte à ce serveur en HTTPS (port 443) et vérifie son certificat ; le serveur n'a besoin d'aucun accès à la machine.",
+      "createJob": "Créer une sauvegarde"
+    }
   },
   "editEnvironment": {
     "addressInvalid": "Saisissez un FQDN ou une adresse IP valide — sans protocole, chemin ni espaces.",
@@ -698,6 +710,7 @@
     "removeText": "La clé de l’agent cesse de fonctionner et la machine quitte l’inventaire. Le programme reste installé sur la machine jusqu’à sa désinstallation ; il peut se réenregistrer avec un nouveau jeton.",
     "removeConfirm": "Retirer",
     "removed": "{{name}} retiré",
-    "removeFailed": "Impossible de retirer la machine"
+    "removeFailed": "Impossible de retirer la machine",
+    "backUp": "Sauvegarder {{name}}"
   }
 }

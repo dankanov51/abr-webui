@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import type { AgentRegistrationToken, WindowsAgent } from "@/types";
+import { fileBackupScopeSummary } from "@/services/api.http";
+import type {
+  AgentRegistrationToken,
+  BackupJob,
+  FileBackupJobInput,
+  FileBackupSettings,
+  Repository,
+  WindowsAgent,
+} from "@/types";
+import { nextRun, plainSchedule } from "./inventoryBackups";
 
 const GiB = 1024 ** 3;
 
@@ -63,5 +72,52 @@ export function createSimAgents() {
         installerAvailable: false,
       };
     },
+  };
+}
+
+/** A file-backup job's record with these settings, as the appliance answers it. */
+export function demoFileJob(
+  base: Pick<BackupJob, "id" | "name" | "description" | "createdAt"> & Partial<BackupJob>,
+  settings: FileBackupSettings,
+  enabled: boolean,
+): BackupJob {
+  return {
+    vmIds: [],
+    retention: { keepDays: 0 },
+    options: { appAware: false, encryption: false, compression: 0, dedup: false },
+    lastStatus: null,
+    lastRunAt: null,
+    successRate: null,
+    recentRuns: [],
+    accent: "cyan",
+    ...base,
+    type: "file-backup",
+    scopeSummary: fileBackupScopeSummary(settings),
+    repositoryId: settings.repository.id ?? "",
+    schedule: plainSchedule(settings.schedule),
+    manual: settings.schedule ? undefined : true,
+    nextRunAt: nextRun(settings.schedule, enabled),
+    state: enabled ? (base.state === "running" ? "running" : "idle") : "disabled",
+    lastRun: null,
+    fileBackup: settings,
+  };
+}
+
+/** Takes a form's input into a job's settings, as the appliance does: what a change leaves out stays. */
+export function demoFileSettings(
+  input: Partial<FileBackupJobInput>,
+  world: { repositories: readonly Repository[]; agents: readonly WindowsAgent[] },
+  previous?: FileBackupSettings,
+): FileBackupSettings {
+  const repositoryId = input.repositoryId ?? previous?.repository.id ?? null;
+  const agentId = previous?.agent.id ?? input.agentId ?? null;
+  return {
+    agent: previous?.agent ?? { id: agentId, name: world.agents.find((a) => a.id === agentId)?.hostname ?? null },
+    repository: { id: repositoryId, name: world.repositories.find((r) => r.id === repositoryId)?.name ?? null },
+    paths: input.paths ?? previous?.paths ?? [],
+    excludes: input.excludes ?? previous?.excludes ?? [],
+    keep: input.keep ?? previous?.keep ?? 14,
+    schedule: input.schedule === undefined ? (previous?.schedule ?? null) : input.schedule,
+    lastResult: previous?.lastResult ?? null,
   };
 }

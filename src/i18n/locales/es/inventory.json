@@ -393,6 +393,10 @@
       "proxmox": {
         "label": "Proxmox VE",
         "hint": "Un clúster de Proxmox VE 9, o un nodo por sí solo, por la dirección de uno de sus nodos. AltaStor necesita la API de PVE (8006) y SSH (22) hacia cada nodo. Se respaldan las VMs, no los contenedores."
+      },
+      "windows": {
+        "label": "Windows Client / Server",
+        "hint": "Windows 10 u 11 y Windows Server 2016 o posterior, copiados archivo por archivo mediante el agente de copia de AltaStor. El equipo se registra solo en cuanto el agente está instalado: aquí no hace falta dirección ni cuenta."
       }
     },
     "nameLabel": "Nombre",
@@ -430,7 +434,15 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs detectadas",
       "discoveryFailed": "{{platform}} registrado, pero la detección falló"
     },
-    "description": "Registre un VMware vCenter Server, un host ESXi independiente, un host o clúster de Hyper-V o un clúster de Proxmox VE para que AltaStor pueda detectar y proteger sus VMs."
+    "description": "Registre un VMware vCenter Server, un host ESXi independiente, un host o clúster de Hyper-V o un clúster de Proxmox VE para que AltaStor pueda detectar y proteger sus VMs.",
+    "windows": {
+      "step1": "Descargue el agente: un abr-agent.msi que ya incluye este servidor y un token de registro.",
+      "step2": "Instálelo en el equipo Windows: con doble clic, o con el comando msiexec para una distribución de software.",
+      "step3": "El equipo aparece en Inventario, Windows Client / Server, en menos de medio minuto.",
+      "step4": "Cree para él una copia de archivos de Windows: las carpetas, el repositorio y cuándo.",
+      "note": "El agente se conecta a este servidor por HTTPS (puerto 443) y comprueba su certificado; el servidor no necesita acceso al equipo.",
+      "createJob": "Crear una copia"
+    }
   },
   "editEnvironment": {
     "addressInvalid": "Introduzca un FQDN o una dirección IP válidos — sin protocolo, ruta ni espacios.",
@@ -698,6 +710,7 @@
     "removeText": "La clave del agente deja de funcionar y la máquina sale del inventario. El programa sigue instalado en la máquina hasta que se desinstale; puede volver a registrarse con un token nuevo.",
     "removeConfirm": "Quitar",
     "removed": "{{name}} quitado",
-    "removeFailed": "No se pudo quitar la máquina"
+    "removeFailed": "No se pudo quitar la máquina",
+    "backUp": "Copiar {{name}}"
   }
 }

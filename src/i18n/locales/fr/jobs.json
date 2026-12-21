@@ -70,7 +70,8 @@
     "replication": "Réplication",
     "backupCopy": "Copie de sauvegarde",
     "backup": "Sauvegarde",
-    "configBackup": "Sauvegarde de configuration"
+    "configBackup": "Sauvegarde de configuration",
+    "fileBackup": "Sauvegarde de fichiers Windows"
   },
   "runType": {
     "full": "Complète",
@@ -173,7 +174,9 @@
     "addJobNeedsEnv": "Connectez un environnement avant de créer une tâche de sauvegarde.",
     "addJobNeedsRepo": "Ajoutez un dépôt avant de créer une tâche de sauvegarde.",
     "addConfigJob": "Ajouter une tâche de sauvegarde de configuration",
-    "addConfigJobNeedsRepo": "Ajoutez d’abord un référentiel : les sauvegardes de configuration sont stockées dans des référentiels."
+    "addConfigJobNeedsRepo": "Ajoutez d’abord un référentiel : les sauvegardes de configuration sont stockées dans des référentiels.",
+    "addFileJob": "Ajouter une sauvegarde de fichiers Windows",
+    "addFileJobNeedsRepo": "Ajoutez d'abord un dépôt : les sauvegardes de fichiers sont stockées dans des dépôts."
   },
   "addMenu": {
     "vm": {
@@ -1234,6 +1237,61 @@
     "delete": {
       "body": "Les sauvegardes de configuration enregistrées restent dans leurs référentiels. Cette action est irréversible.",
       "kept": "Les sauvegardes de configuration enregistrées sont toujours dans leurs référentiels."
+    }
+  },
+  "fileBackup": {
+    "form": {
+      "title": "Nouvelle sauvegarde de fichiers Windows",
+      "editTitle": "Modifier la sauvegarde de fichiers Windows",
+      "description": "Sauvegardez des dossiers d'un client ou serveur Windows équipé de l'agent de sauvegarde AltaStor. L'agent lit les fichiers et les envoie au dépôt via ce serveur.",
+      "machine": "Machine Windows",
+      "machineHint": "Une machine avec l'agent de sauvegarde. Installez l'agent depuis Inventaire, Windows Client / Server.",
+      "machineFixed": "La machine est choisie à la création de la tâche.",
+      "chooseMachine": "Choisir une machine",
+      "loadingMachines": "Chargement des machines…",
+      "noMachine": "Aucune machine Windows n'a encore l'agent de sauvegarde. Installez-le depuis Inventaire, Windows Client / Server, Télécharger l'agent.",
+      "offline": "hors ligne",
+      "drives": "Lecteurs : {{drives}}",
+      "paths": "Dossiers à sauvegarder",
+      "pathsHint": "Un chemin complet par ligne, comme C:\\Users ou D:\\Data. Un lecteur entier est D:\\.",
+      "excludes": "Exclusions",
+      "excludesHint": "Une par ligne. Un nom avec * et ? (*.tmp) est exclu partout ; un chemin (C:\\Users\\*\\AppData) seulement à cet endroit.",
+      "excludeCount_one": "{{count}} exclusion",
+      "excludeCount_other": "{{count}} exclusions",
+      "repository": "Dépôt",
+      "repositoryHint": "Où les sauvegardes sont stockées. Les fichiers passent par ce serveur : tout dépôt local, SMB ou S3 convient.",
+      "chooseRepository": "Choisir un dépôt",
+      "noRepository": "Aucun dépôt ne peut recevoir de sauvegardes de fichiers. Ajoutez d'abord un dépôt local, SMB ou S3.",
+      "keep": "Sauvegardes à conserver",
+      "keepHint": "Chaque exécution est une sauvegarde complète ; les plus anciennes au-delà de ce nombre sont supprimées après une exécution réussie.",
+      "keepUnit_one": "sauvegarde",
+      "keepUnit_other": "sauvegardes",
+      "keepValue_one": "{{count}} sauvegarde",
+      "keepValue_other": "{{count}} sauvegardes"
+    },
+    "errors": {
+      "agent": "Choisissez la machine Windows à sauvegarder.",
+      "repository": "Choisissez le dépôt des sauvegardes.",
+      "paths": "Indiquez au moins un dossier à sauvegarder.",
+      "badPath": "{{path}} n'est pas un dossier sur un lecteur de la machine : indiquez un chemin complet comme C:\\Users.",
+      "keep": "Conservez entre {{min}} et {{max}} sauvegardes."
+    },
+    "details": {
+      "keepHint_one": "conserve {{count}} sauvegarde",
+      "keepHint_other": "conserve {{count}} sauvegardes",
+      "lastBackup": "Dernière sauvegarde",
+      "never": "Aucune sauvegarde",
+      "files_one": "{{count}} fichier",
+      "files_other": "{{count}} fichiers",
+      "resultTitle": "Dernière sauvegarde",
+      "noResult": "La tâche n'a encore stocké aucune sauvegarde. Lancez-la ou attendez sa planification.",
+      "when": "Quand",
+      "content": "Sauvegardé",
+      "stored": "Stocké",
+      "skipped": "Ignorés",
+      "skippedValue_one": "{{count}} fichier ou dossier (voir les avertissements de la session)",
+      "skippedValue_other": "{{count}} fichiers ou dossiers (voir les avertissements de la session)",
+      "name": "Nom dans le dépôt"
     }
   }
 }

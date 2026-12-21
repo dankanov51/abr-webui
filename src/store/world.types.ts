@@ -31,6 +31,7 @@ import type {
   InventoryBackupJobSaved,
   InventoryBackupList,
   WindowsAgent,
+  FileBackupJobInput,
   AgentRegistrationToken,
   InventoryBackupRef,
   ConfigBackupWhich,
@@ -362,6 +363,9 @@ export interface WorldState extends WorldData {
    *  as the appliance does, and answer the recovery key the save made. */
   createInventoryBackupJob(input: InventoryBackupJobInput): Promise<InventoryBackupJobSaved>;
   updateInventoryBackupJob(jobId: string, patch: Partial<InventoryBackupJobInput>): Promise<InventoryBackupJobSaved>;
+  /** A job that has a Windows machine's backup agent back up folders. Both reject as the appliance does. */
+  createFileBackupJob(input: FileBackupJobInput): Promise<BackupJob>;
+  updateFileBackupJob(jobId: string, patch: Partial<FileBackupJobInput>): Promise<void>;
   setJobEnabled(jobId: string, enabled: boolean): Promise<void>;
   /** `deleteReplica` (replication jobs only) deletes the replica VM too. */
   deleteJob(jobId: string, opts?: { deleteReplica?: boolean }): Promise<JobDeleteOutcome>;
@@ -509,6 +513,8 @@ export type WorldActions = Pick<
   | "updateConfigBackupJob"
   | "createInventoryBackupJob"
   | "updateInventoryBackupJob"
+  | "createFileBackupJob"
+  | "updateFileBackupJob"
   | "setJobEnabled"
   | "deleteJob"
   | "markAllAlertsRead"

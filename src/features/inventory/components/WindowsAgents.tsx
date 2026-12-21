@@ -15,7 +15,8 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Download, Loader2, Monitor, Trash2 } from "@/lib/icons";
+import { useNavigate } from "react-router-dom";
+import { Check, Copy, DatabaseBackup, Download, Loader2, Monitor, Trash2 } from "@/lib/icons";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import {
@@ -38,7 +39,7 @@ import type { AgentRegistrationToken, WindowsAgent } from "@/types";
 /** Agents report every 30 s; the list follows a little behind. */
 const REFRESH_MS = 30_000;
 
-function useAgents() {
+export function useAgents() {
   const listAgents = useWorldStore((s) => s.listAgents);
   const mode = useWorldStore((s) => s.mode);
   const allowed = useCan("inventory.view");
@@ -139,6 +140,8 @@ function formatMoment(iso: string, language: string): string {
 
 function AgentRow({ agent, onRemove }: { agent: WindowsAgent; onRemove?: () => void }) {
   const { t, i18n } = useTranslation("inventory");
+  const navigate = useNavigate();
+  const canCreateJob = useCan("job.create");
   const isOnline = agent.status === "online";
   const volumes = agent.volumes.map((v) => v.mountPoint.replace(/\\$/, "")).join(" ");
   const details = [
@@ -172,6 +175,18 @@ function AgentRow({ agent, onRemove }: { agent: WindowsAgent; onRemove?: () => v
           )}
         </p>
       </div>
+      {canCreateJob && (
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          className="shrink-0 text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover/agent:opacity-100 sm:focus-visible:opacity-100"
+          aria-label={t("windowsAgents.backUp", { name: agent.hostname })}
+          title={t("windowsAgents.backUp", { name: agent.hostname })}
+          onClick={() => navigate(`/jobs/new/file-backup?agent=${encodeURIComponent(agent.id)}`)}
+        >
+          <DatabaseBackup className="h-3.5 w-3.5" />
+        </Button>
+      )}
       {onRemove && (
         <Button
           variant="ghost"

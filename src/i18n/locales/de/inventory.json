@@ -393,6 +393,10 @@
       "proxmox": {
         "label": "Proxmox VE",
         "hint": "Ein Proxmox-VE-9-Cluster oder ein einzelner Knoten, über die Adresse eines seiner Knoten. AltaStor benötigt die PVE-API (8006) und SSH (22) zu jedem Knoten. VMs werden gesichert, Container nicht."
+      },
+      "windows": {
+        "label": "Windows Client / Server",
+        "hint": "Windows 10 oder 11 und Windows Server ab 2016, Datei für Datei gesichert über den AltaStor-Backup-Agent. Das Gerät meldet sich selbst an, sobald der Agent installiert ist: Hier sind weder Adresse noch Konto nötig."
       }
     },
     "nameLabel": "Name",
@@ -430,7 +434,15 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs erkannt",
       "discoveryFailed": "{{platform}} registriert, aber die Erkennung ist fehlgeschlagen"
     },
-    "description": "Registrieren Sie einen VMware vCenter Server, einen eigenständigen ESXi-Host, einen Hyper-V-Host bzw. -Cluster oder einen Proxmox-VE-Cluster, damit AltaStor dessen VMs erkennen und schützen kann."
+    "description": "Registrieren Sie einen VMware vCenter Server, einen eigenständigen ESXi-Host, einen Hyper-V-Host bzw. -Cluster oder einen Proxmox-VE-Cluster, damit AltaStor dessen VMs erkennen und schützen kann.",
+    "windows": {
+      "step1": "Laden Sie den Agent herunter: eine abr-agent.msi, in der dieser Server und ein Anmelde-Token bereits eingetragen sind.",
+      "step2": "Installieren Sie ihn auf dem Windows-Gerät: per Doppelklick oder mit dem msiexec-Befehl für eine Softwareverteilung.",
+      "step3": "Das Gerät erscheint innerhalb einer halben Minute unter Inventar, Windows Client / Server.",
+      "step4": "Legen Sie dafür eine Windows-Dateisicherung an: die Ordner, das Repository und wann.",
+      "note": "Der Agent verbindet sich über HTTPS (Port 443) mit diesem Server und prüft dessen Zertifikat; der Server braucht keinen Zugriff auf das Gerät.",
+      "createJob": "Sicherung anlegen"
+    }
   },
   "editEnvironment": {
     "addressInvalid": "Geben Sie einen gültigen FQDN oder eine IP-Adresse ein — ohne Protokoll, Pfad oder Leerzeichen.",
@@ -698,6 +710,7 @@
     "removeText": "Der Schlüssel des Agents wird ungültig und die Maschine verschwindet aus dem Inventory. Das Programm bleibt auf der Maschine installiert, bis es deinstalliert wird; mit einem neuen Token kann es sich wieder anmelden.",
     "removeConfirm": "Entfernen",
     "removed": "{{name}} entfernt",
-    "removeFailed": "Maschine konnte nicht entfernt werden"
+    "removeFailed": "Maschine konnte nicht entfernt werden",
+    "backUp": "{{name}} sichern"
   }
 }

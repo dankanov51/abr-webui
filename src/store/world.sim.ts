@@ -24,7 +24,7 @@ import { copyJobVmIds } from "@/lib/backup-copy";
 import { settingsFromInput } from "@/lib/replication";
 import { jobRepositoryIds } from "@/lib/config-backup";
 import { createSimConfigBackups, DEMO_USERS, demoConfigJob, demoConfigSettings, type DemoCounts } from "@/mock/configBackups";
-import { createSimAgents } from "@/mock/agents";
+import { createSimAgents, demoFileJob, demoFileSettings } from "@/mock/agents";
 import { createSimHistory } from "@/mock/history";
 import { ApiError } from "@/services/api.http";
 import {
@@ -1167,12 +1167,43 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       return Promise.resolve({ job, recoveryKey: patch.recoveryKey ? demoRecoveryKey() : null, warning: null });
     },
 
+    createFileBackupJob: (input) => {
+      const state = handle.get();
+      if (!input.agentId) return Promise.reject(simRefusal(422, "invalid_job", "A file-backup job needs the Windows machine it backs up"));
+      const settings = demoFileSettings(input, { repositories: state.repositories, agents: simAgents.list() });
+      const job = demoFileJob(
+        { id: uid("job"), name: input.name, description: input.description || undefined, createdAt: nowIso() },
+        settings,
+        input.enabled,
+      );
+      handle.set({ jobs: [job, ...state.jobs], revision: state.revision + 1 });
+      return Promise.resolve(job);
+    },
+
+    updateFileBackupJob: (jobId, patch) => {
+      const state = handle.get();
+      const current = state.jobs.find((j) => j.id === jobId);
+      if (!current?.fileBackup) return Promise.reject(simRefusal(404, "job_not_found", "Job not found"));
+      const job = demoFileJob(
+        {
+          ...current,
+          name: patch.name ?? current.name,
+          description: patch.description === undefined ? current.description : patch.description || undefined,
+        },
+        demoFileSettings(patch, { repositories: state.repositories, agents: simAgents.list() }, current.fileBackup),
+        patch.enabled ?? current.state !== "disabled",
+      );
+      handle.set({ jobs: state.jobs.map((j) => (j.id === jobId ? job : j)), revision: state.revision + 1 });
+      return Promise.resolve();
+    },
+
     setJobEnabled: (jobId, enabled) => {
       handle.set((state) => ({
         jobs: state.jobs.map((j) => {
           if (j.id !== jobId) return j;
           if (j.configBackup) return demoConfigJob(j, j.configBackup, enabled);
           if (j.inventoryBackup) return demoInventoryJob(j, j.inventoryBackup, enabled);
+          if (j.fileBackup) return demoFileJob(j, j.fileBackup, enabled);
           return {
             ...j,
             state: enabled ? "idle" : "disabled",

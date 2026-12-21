@@ -546,11 +546,11 @@ export interface SystemClockStatus {
   timezone: string | null;
 }
 
-export type JobType = "backup" | "replication" | "backup-copy" | "config-backup" | "inventory-backup";
+export type JobType = "backup" | "replication" | "backup-copy" | "config-backup" | "inventory-backup" | "file-backup";
 /** A job that works on VMs; a config-backup job stores the appliance's own
  *  configuration instead (ABR-786), and an inventory-backup job that of a
  *  hypervisor cluster (ABR-813): each has a form and API of its own. */
-export type VmJobType = Exclude<JobType, "config-backup" | "inventory-backup">;
+export type VmJobType = Exclude<JobType, "config-backup" | "inventory-backup" | "file-backup">;
 /** A session's run kind — everything a job can be, plus the three the appliance
  *  runs without a job behind them: "restore", "verify" (an integrity check over
  *  one stored backup chain) and "delete" (removing a chain or one of its
@@ -643,6 +643,43 @@ export interface BackupJob {
    *  whose configuration they back up, where to and under which secrets.
    *  Such a job has no VMs, retention, full schedules or options either. */
   inventoryBackup?: InventoryBackupSettings;
+  /** For file-backup jobs (type === "file-backup"): the Windows machine whose
+   *  agent backs up the folders, and where to. No VMs, retention or options. */
+  fileBackup?: FileBackupSettings;
+}
+
+/* -------------------- file backups of Windows machines -------------------- */
+
+/** What a file-backup job does: the backup agent of one Windows machine reads
+ *  the folders, leaves out the exclusions and sends them through the server
+ *  into one repository, which keeps the newest `keep`. */
+export interface FileBackupSettings {
+  agent: { id: string | null; name: string | null };
+  repository: { id: string | null; name: string | null };
+  /** "C:\Users", "D:\Data" */
+  paths: string[];
+  /** "*.tmp", "C:\Users\*\AppData" */
+  excludes: string[];
+  keep: number;
+  /** Null: the job runs only when started. */
+  schedule: FullBackupSchedule | null;
+  /** The last backup stored; null before the first. */
+  lastResult: { at: string | null; name: string | null; sizeBytes: number; files: number; bytes: number; skipped: number } | null;
+}
+
+/** A file-backup job as its form sends it (POST /jobs/file-backup, PATCH). */
+export interface FileBackupJobInput {
+  name: string;
+  description: string;
+  /** On creation only: the machine cannot be changed afterwards. */
+  agentId?: string;
+  repositoryId: string;
+  paths: string[];
+  excludes: string[];
+  keep: number;
+  /** Null: no schedule. Omitted on an edit that does not change it. */
+  schedule?: FullBackupSchedule | null;
+  enabled: boolean;
 }
 
 /* ---------------------- inventory backups (ABR-813) ---------------------- */

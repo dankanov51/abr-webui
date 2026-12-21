@@ -62,6 +62,8 @@ import type {
   InventoryBackupFiles,
   InventoryBackupGuide,
   InventoryBackupGuideRequest,
+  FileBackupJobInput,
+  FileBackupSettings,
   InventoryBackupJobInput,
   InventoryBackupJobSaved,
   InventoryBackupList,
@@ -766,6 +768,8 @@ function mapSession(s: Dict): Session {
   // An inventory-backup job's run stores an inventory's configuration (a
   // cluster's settings and keys) in its repositories: no VM either (ABR-813).
   const isInventoryBackup = str(s.type) === "inventory-backup";
+  // A file backup of a Windows machine through its agent: a machine, not a VM
+  const isFileBackup = str(s.type) === "file-backup";
   // The VM this run acts on, by name, straight from the orchestrator (see
   // _session_vm_names in abr_v41.py). For a restore that's the VM being
   // created; source_vm_name is where the point came from.
@@ -831,7 +835,9 @@ function mapSession(s: Dict): Session {
                 ? "config-backup"
                 : isInventoryBackup
                   ? "inventory-backup"
-                  : "backup",
+                  : isFileBackup
+                    ? "file-backup"
+                    : "backup",
     status,
     backupType,
     ...(resolvedBackupType ? {} : { typeUnknown: true }),
@@ -851,7 +857,7 @@ function mapSession(s: Dict): Session {
     // session record can't derive a rate on its own. world.live.ts fills
     // this in by diffing transferredGB across consecutive samples.
     throughputMBps: 0,
-    vmCount: isConfigBackup || isInventoryBackup ? 0 : 1,
+    vmCount: isConfigBackup || isInventoryBackup || isFileBackup ? 0 : 1,
     vmResults: vmId
       ? [
           {
@@ -1092,7 +1098,8 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     jobType === "backup-copy" ||
     jobType === "replication" ||
     jobType === "config-backup" ||
-    jobType === "inventory-backup"
+    jobType === "inventory-backup" ||
+    jobType === "file-backup"
       ? jobType
       : "backup";
   const vmIds = Array.isArray(job.vm_ids) ? (job.vm_ids as string[]) : [];
@@ -1107,8 +1114,11 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   const replication = type === "replication" ? mapReplication(job.replication, job.schedule != null) : undefined;
   const configBackup = type === "config-backup" ? mapConfigBackup(job) : undefined;
   const inventoryBackup = type === "inventory-backup" ? mapInventoryBackupSettings(job) : undefined;
+  const fileBackup = type === "file-backup" ? mapFileBackupSettings(job) : undefined;
 
-  const scopeSummary = configBackup
+  const scopeSummary = fileBackup
+    ? fileBackupScopeSummary(fileBackup)
+    : configBackup
     ? configBackupScopeSummary(configBackup)
     : inventoryBackup
     ? inventoryBackupScopeSummary(inventoryBackup)
@@ -1127,7 +1137,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     scopeSummary,
     repositoryId: str(repo.id),
     schedule: mapSchedule(asDict(job.schedule)),
-    ...((type === "backup" || configBackup || inventoryBackup) && job.schedule == null ? { manual: true } : {}),
+    ...((type === "backup" || configBackup || inventoryBackup || fileBackup) && job.schedule == null ? { manual: true } : {}),
     activeFullSchedule: mapFullSchedule(job.active_full_schedule),
     syntheticFullSchedule: mapFullSchedule(job.synthetic_full_schedule),
     // The appliance keeps these stamps while the job is disabled, but nothing
@@ -1145,7 +1155,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     // It counts VMs. A config-backup job has none: its run counts as one
     // nameless VM, and `configBackup.lastResults` says what went where.
     // So does an inventory-backup job's (ABR-813), with `inventoryBackup.lastResults`.
-    lastRun: configBackup || inventoryBackup ? null : lastRun,
+    lastRun: configBackup || inventoryBackup || fileBackup ? null : lastRun,
     lastRunAt: strOrNull(job.last_run_at),
     clockWarnings: (Array.isArray(job.clock_anomalies) ? job.clock_anomalies : [])
       .map((anomaly) => str(asDict(anomaly).message))
@@ -1159,7 +1169,37 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     ...(replication ? { replication } : {}),
     ...(configBackup ? { configBackup } : {}),
     ...(inventoryBackup ? { inventoryBackup } : {}),
+    ...(fileBackup ? { fileBackup } : {}),
   };
+}
+
+/** A file-backup job's `file_backup` and schedule → the console shape. */
+function mapFileBackupSettings(job: Dict): FileBackupSettings {
+  const raw = asDict(job.file_backup);
+  const agent = asDict(raw.agent);
+  const repository = asDict(raw.repository);
+  const last = raw.last_result == null ? null : asDict(raw.last_result);
+  return {
+    agent: { id: strOrNull(agent.id), name: strOrNull(agent.name) },
+    repository: { id: strOrNull(repository.id), name: strOrNull(repository.name) },
+    paths: strList(raw.paths),
+    excludes: strList(raw.excludes),
+    keep: num(raw.keep, 14),
+    schedule: mapFullSchedule(job.schedule),
+    lastResult: last && {
+      at: strOrNull(last.at),
+      name: strOrNull(last.name),
+      sizeBytes: num(last.size_bytes),
+      files: num(last.files),
+      bytes: num(last.bytes),
+      skipped: num(last.skipped_count),
+    },
+  };
+}
+
+/** "FS01 · C:\Users, D:\Data" */
+export function fileBackupScopeSummary(settings: FileBackupSettings): string {
+  return [settings.agent.name ?? settings.agent.id ?? "?", settings.paths.join(", ")].filter(Boolean).join(" · ");
 }
 
 /** A config-backup job's `config_backup` and schedule → the console shape. */
@@ -2582,6 +2622,61 @@ export async function updateInventoryBackupJob(
     recoveryKey: strOrNull(updated.new_recovery_key),
     warning: null,
   };
+}
+
+/** The schedule a new file-backup job gets when it names none. */
+const FILE_BACKUP_SCHEDULE: FullBackupSchedule = {
+  enabled: true,
+  frequency: "daily",
+  atTime: "22:00",
+  daysOfWeek: [],
+  dayOfMonth: 1,
+};
+
+/** A new file-backup job (`POST /jobs/file-backup`) for a Windows machine with the backup agent. */
+export async function createFileBackupJob(input: FileBackupJobInput): Promise<BackupJob> {
+  const body: Dict = {
+    name: input.name,
+    description: input.description,
+    agent_id: input.agentId,
+    repo_id: input.repositoryId,
+    paths: input.paths,
+    excludes: input.excludes,
+    keep: input.keep,
+    // As for an inventory-backup job: null is the server's default, so a job
+    // without a schedule is made with it and has it taken off at once.
+    schedule: fullScheduleToWire({ ...(input.schedule ?? FILE_BACKUP_SCHEDULE), enabled: input.enabled }),
+    enabled: input.enabled,
+  };
+  let created = asDict(await request<Dict>("/jobs/file-backup", { method: "POST", body: JSON.stringify(body) }));
+  if (input.schedule === null) {
+    created = asDict(
+      await request<Dict>(`/jobs/${encodeURIComponent(str(created.id))}`, {
+        method: "PATCH",
+        body: JSON.stringify({ schedule: null }),
+      }),
+    );
+  }
+  return mapJob(created, useWorldStore.getState().sessions);
+}
+
+/** Changes a file-backup job; its machine stays, and so does an unchanged schedule. */
+export async function updateFileBackupJob(id: string, patch: Partial<FileBackupJobInput>): Promise<BackupJob> {
+  const current = useWorldStore.getState().jobs.find((j) => j.id === id);
+  const enabled = patch.enabled ?? current?.state !== "disabled";
+  const body: Dict = {};
+  if (patch.name !== undefined) body.name = patch.name;
+  if (patch.description !== undefined) body.description = patch.description;
+  if (patch.repositoryId) body.repo_id = patch.repositoryId;
+  if (patch.paths !== undefined) body.paths = patch.paths;
+  if (patch.excludes !== undefined) body.excludes = patch.excludes;
+  if (patch.keep !== undefined) body.keep = patch.keep;
+  if (patch.schedule !== undefined) {
+    body.schedule = patch.schedule && fullScheduleToWire({ ...patch.schedule, enabled });
+  }
+  if (patch.enabled !== undefined) body.enabled = patch.enabled;
+  const updated = asDict(await request<Dict>(`/jobs/${id}`, { method: "PATCH", body: JSON.stringify(body) }));
+  return mapJob(updated, useWorldStore.getState().sessions);
 }
 
 export interface JobDeleteOutcome {

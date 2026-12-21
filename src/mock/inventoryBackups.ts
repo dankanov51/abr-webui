@@ -58,7 +58,7 @@ export type SimOutcome<T> = { ok: true; value: T } | { ok: false; message: strin
 /* ------------------------------- the job -------------------------------- */
 
 /** The plain schedule the calendar and filters read. */
-function plainSchedule(schedule: FullBackupSchedule | null): Schedule {
+export function plainSchedule(schedule: FullBackupSchedule | null): Schedule {
   switch (schedule?.frequency) {
     case "weekly":
       return { frequency: "weekly", atTime: schedule.atTime, daysOfWeek: schedule.daysOfWeek, timezone: schedule.timezone };
@@ -72,7 +72,7 @@ function plainSchedule(schedule: FullBackupSchedule | null): Schedule {
   }
 }
 
-const nextRun = (schedule: FullBackupSchedule | null, enabled: boolean) =>
+export const nextRun = (schedule: FullBackupSchedule | null, enabled: boolean) =>
   schedule && enabled
     ? (nextFullBackupRun({ ...schedule, enabled, timezone: schedule.timezone || displayTimeZone() }, new Date())?.toISOString() ??
       null)

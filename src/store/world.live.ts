@@ -950,6 +950,19 @@ export function createLiveDriver(handle: WorldHandle): WorldDriver {
       return saved;
     },
 
+    createFileBackupJob: async (input) => {
+      const job = await api.createFileBackupJob(input);
+      if (stopped) return job;
+      handle.set((s) => ({ jobs: [job, ...s.jobs.filter((j) => j.id !== job.id)], revision: s.revision + 1 }));
+      return job;
+    },
+
+    updateFileBackupJob: async (jobId, patch) => {
+      const job = await api.updateFileBackupJob(jobId, patch);
+      if (stopped) return;
+      handle.set((s) => ({ jobs: s.jobs.map((j) => (j.id === jobId ? job : j)), revision: s.revision + 1 }));
+    },
+
     setJobEnabled: async (jobId, enabled) => {
       const current = handle.get().jobs.find((j) => j.id === jobId);
       if (!current) return;

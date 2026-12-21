@@ -70,7 +70,8 @@
     "replication": "Replikation",
     "backupCopy": "Backup-Kopie",
     "backup": "Backup",
-    "configBackup": "Konfigurationssicherung"
+    "configBackup": "Konfigurationssicherung",
+    "fileBackup": "Windows-Dateisicherung"
   },
   "runType": {
     "full": "Vollständig",
@@ -173,7 +174,9 @@
     "addJobNeedsEnv": "Verbinden Sie eine Umgebung, bevor Sie einen Backup-Job erstellen.",
     "addJobNeedsRepo": "Fügen Sie ein Repository hinzu, bevor Sie einen Backup-Job erstellen.",
     "addConfigJob": "Konfigurationssicherungs-Job hinzufügen",
-    "addConfigJobNeedsRepo": "Fügen Sie zuerst ein Repository hinzu: Konfigurationssicherungen liegen in Repositories."
+    "addConfigJobNeedsRepo": "Fügen Sie zuerst ein Repository hinzu: Konfigurationssicherungen liegen in Repositories.",
+    "addFileJob": "Windows-Dateisicherung hinzufügen",
+    "addFileJobNeedsRepo": "Fügen Sie zuerst ein Repository hinzu: Dateisicherungen liegen in Repositories."
   },
   "addMenu": {
     "vm": {
@@ -1234,6 +1237,61 @@
     "delete": {
       "body": "Die gesicherten Konfigurationen bleiben in ihren Repositories. Dies kann nicht rückgängig gemacht werden.",
       "kept": "Die gesicherten Konfigurationen liegen weiterhin in ihren Repositories."
+    }
+  },
+  "fileBackup": {
+    "form": {
+      "title": "Neue Windows-Dateisicherung",
+      "editTitle": "Windows-Dateisicherung bearbeiten",
+      "description": "Sichern Sie Ordner eines Windows-Clients oder -Servers mit dem AltaStor-Backup-Agent. Der Agent liest die Dateien und sendet sie über diesen Server in das Repository.",
+      "machine": "Windows-Gerät",
+      "machineHint": "Ein Gerät mit dem Backup-Agent. Den Agent installieren Sie unter Inventar, Windows Client / Server.",
+      "machineFixed": "Das Gerät wird beim Anlegen des Jobs gewählt.",
+      "chooseMachine": "Gerät wählen",
+      "loadingMachines": "Geräte werden geladen…",
+      "noMachine": "Noch kein Windows-Gerät hat den Backup-Agent. Installieren Sie ihn unter Inventar, Windows Client / Server, Agent herunterladen.",
+      "offline": "offline",
+      "drives": "Laufwerke: {{drives}}",
+      "paths": "Zu sichernde Ordner",
+      "pathsHint": "Ein vollständiger Pfad pro Zeile, z. B. C:\\Users oder D:\\Daten. Ein ganzes Laufwerk ist D:\\.",
+      "excludes": "Ausnahmen",
+      "excludesHint": "Eine pro Zeile. Ein Name mit * und ? (*.tmp) wird überall ausgelassen, ein Pfad (C:\\Users\\*\\AppData) nur dort.",
+      "excludeCount_one": "{{count}} Ausnahme",
+      "excludeCount_other": "{{count}} Ausnahmen",
+      "repository": "Repository",
+      "repositoryHint": "Wo die Sicherungen liegen. Die Dateien laufen über diesen Server, daher eignet sich jedes lokale, SMB- oder S3-Repository.",
+      "chooseRepository": "Repository wählen",
+      "noRepository": "Kein Repository kann Dateisicherungen aufnehmen. Fügen Sie zuerst ein lokales, SMB- oder S3-Repository hinzu.",
+      "keep": "Aufzubewahrende Sicherungen",
+      "keepHint": "Jeder Lauf ist eine Vollsicherung; ältere über diese Zahl hinaus werden nach einem erfolgreichen Lauf entfernt.",
+      "keepUnit_one": "Sicherung",
+      "keepUnit_other": "Sicherungen",
+      "keepValue_one": "{{count}} Sicherung",
+      "keepValue_other": "{{count}} Sicherungen"
+    },
+    "errors": {
+      "agent": "Wählen Sie das zu sichernde Windows-Gerät.",
+      "repository": "Wählen Sie das Repository für die Sicherungen.",
+      "paths": "Geben Sie mindestens einen zu sichernden Ordner an.",
+      "badPath": "{{path}} ist kein Ordner auf einem Laufwerk des Geräts: Geben Sie einen vollständigen Pfad wie C:\\Users an.",
+      "keep": "Bewahren Sie zwischen {{min}} und {{max}} Sicherungen auf."
+    },
+    "details": {
+      "keepHint_one": "bewahrt {{count}} Sicherung auf",
+      "keepHint_other": "bewahrt {{count}} Sicherungen auf",
+      "lastBackup": "Letzte Sicherung",
+      "never": "Noch keine Sicherung",
+      "files_one": "{{count}} Datei",
+      "files_other": "{{count}} Dateien",
+      "resultTitle": "Letzte Sicherung",
+      "noResult": "Der Job hat noch keine Sicherung abgelegt. Starten Sie ihn oder warten Sie auf seinen Zeitplan.",
+      "when": "Wann",
+      "content": "Gesichert",
+      "stored": "Abgelegt",
+      "skipped": "Übersprungen",
+      "skippedValue_one": "{{count}} Datei oder Ordner (siehe Warnungen der Sitzung)",
+      "skippedValue_other": "{{count}} Dateien oder Ordner (siehe Warnungen der Sitzung)",
+      "name": "Name im Repository"
     }
   }
 }
