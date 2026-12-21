@@ -6,6 +6,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { type ColumnDef } from "@tanstack/react-table";
 import {
+  Monitor,
   Plus,
   RefreshCw,
   Search,
@@ -31,10 +32,9 @@ import { Hint } from "@/components/ui/tooltip";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import { formatStorage } from "@/lib/format";
-import { totalVmSizeGB, vmSizeGB } from "@/lib/vmSize";
+import { totalVmSizeGB } from "@/lib/vmSize";
 import { TimeStamp } from "@/components/TimeStamp";
 import { PROTECTION_META } from "@/lib/status";
-import { countByProtection } from "@/store/selectors";
 import { useWorldStore } from "@/store/world";
 import { useUiStore } from "@/store/ui";
 import type { Environment, ProtectionStatus, VM } from "@/types";
@@ -51,7 +51,8 @@ import { EstateTree } from "./components/EstateTree";
 import { AddEnvironmentDialog } from "./components/AddEnvironmentDialog";
 import { EditEnvironmentDialog } from "./components/EditEnvironmentDialog";
 import { DeleteEnvironmentDialog } from "./components/DeleteEnvironmentDialog";
-import { WindowsAgentsCard } from "./components/WindowsAgents";
+import { WindowsAgentsCard, useAgents } from "./components/WindowsAgents";
+import { AGENT_SOURCE, agentRow, rowLink, vmRow, type MachineRow } from "./machines";
 import { InventoryBackupsDialog } from "@/features/inventory-backups/InventoryBackupsDialog";
 import { buildTree, collectVmIds, type TreeNode } from "./topology";
 import { restoreLink } from "@/features/restore/link";
@@ -111,6 +112,9 @@ export default function InventoryPage() {
   const jobs = useWorldStore((s) => s.jobs);
   const restorePoints = useWorldStore((s) => s.restorePoints);
   const rescanEnvironment = useWorldStore((s) => s.rescanEnvironment);
+  // Windows clients and servers, from their backup agents: machines of a
+  // source of their own, listed beside the VMs.
+  const { data: agents = [] } = useAgents();
   const canAdd = useCan("inventory.create");
   const canRescan = useCan("inventory.rescan");
   const canRestore = useCan("restore.start");
@@ -149,8 +153,6 @@ export default function InventoryPage() {
   );
   const hostName = useMemo(() => new Map(hosts.map((h) => [h.id, h.name])), [hosts]);
 
-  const counts = useMemo(() => countByProtection(vms), [vms]);
-
   // Map vmId -> first backup job that covers it, for the "Protect / Back up now" action.
   const jobForVm = useMemo(() => {
     const map = new Map<string, string>();
@@ -169,21 +171,56 @@ export default function InventoryPage() {
     return map;
   }, [restorePoints]);
 
+  // Every machine, whatever its source: the VMs of the platforms, then the
+  // Windows clients and servers of the agents.
+  const rows = useMemo<MachineRow[]>(() => {
+    const labels = {
+      source: t("machines.agentSource"),
+      location: t("machines.agentLocation"),
+      noJob: t("machines.agentNoJob"),
+      noBackupYet: t("machines.agentNoBackupYet"),
+      lastFailed: t("machines.agentLastFailed"),
+    };
+    return [
+      ...vms.map((v) =>
+        vmRow(
+          v,
+          envName.get(v.environmentId) ?? v.environmentId,
+          hostName.get(v.hostId) ?? v.hostId,
+          backupSizeByVm.get(v.id) ?? 0,
+        ),
+      ),
+      ...agents.map((a) => agentRow(a, jobs, labels)),
+    ];
+  }, [vms, agents, jobs, envName, hostName, backupSizeByVm, t]);
+
+  const counts = useMemo(() => {
+    const c: Record<ProtectionStatus, number> = { protected: 0, warning: 0, unprotected: 0 };
+    for (const r of rows) c[r.protection] += 1;
+    return c;
+  }, [rows]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
-    return vms.filter((v) => {
-      if (scopeVmIds && !scopeVmIds.has(v.id)) return false;
-      if (protection !== "all" && v.protection !== protection) return false;
-      if (envId !== "all" && v.environmentId !== envId) return false;
-      if (os !== "all" && v.osFamily !== os) return false;
-      if (power !== "all" && v.powerState !== power) return false;
+    return rows.filter((r) => {
+      // The estate tree holds the platforms only: a scope picked there shows
+      // its VMs.
+      if (scopeVmIds && !(r.vm && scopeVmIds.has(r.id))) return false;
+      if (protection !== "all" && r.protection !== protection) return false;
+      if (envId !== "all" && r.sourceId !== envId) return false;
+      if (os !== "all" && r.osFamily !== os) return false;
+      if (power !== "all") {
+        // An agent that reports counts as running, one that does not as off.
+        const state = r.vm ? r.vm.powerState : r.running ? "running" : "stopped";
+        if (state !== power) return false;
+      }
       if (q) {
-        const hay = `${v.name} ${v.guestOs} ${v.ipAddress}`.toLowerCase();
+        const hay = `${r.name} ${r.osLabel} ${r.detail} ${r.location}`.toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
-  }, [vms, scopeVmIds, protection, envId, os, power, search]);
+  }, [rows, scopeVmIds, protection, envId, os, power, search]);
 
   const setProtectionFilter = (next: ProtectionFilter) => {
     setProtection(next);
@@ -285,76 +322,67 @@ export default function InventoryPage() {
   const [backupsEnvTarget, setBackupsEnvTarget] = useState<Environment | null>(null);
   const [editEnvTarget, setEditEnvTarget] = useState<Environment | null>(null);
 
-  const columns = useMemo<ColumnDef<VM, unknown>[]>(
+  const columns = useMemo<ColumnDef<MachineRow, unknown>[]>(
     () => [
       {
         accessorKey: "name",
-        header: t("table.vm"),
+        header: t("table.machine"),
         cell: ({ row }) => {
-          const vm = row.original;
+          const r = row.original;
           return (
             <div className="flex items-center gap-2.5">
-              <VmIcon vm={vm} />
+              {r.vm ? <VmIcon vm={r.vm} /> : <AgentIcon running={r.running} />}
               <div className="min-w-0 max-w-[240px]">
                 <div className="flex items-center gap-1.5">
-                  <span className="truncate font-medium">{vm.name}</span>
-                  <ProxmoxVmMarks vm={vm} />
+                  <span className="truncate font-medium">{r.name}</span>
+                  {r.vm && <ProxmoxVmMarks vm={r.vm} />}
                 </div>
-                <span className="block truncate text-xs text-muted-foreground">
-                  {envName.get(vm.environmentId) ?? vm.environmentId} · {vm.ipAddress}
-                </span>
+                <span className="block truncate text-xs text-muted-foreground">{r.detail}</span>
               </div>
             </div>
           );
         },
       },
       {
-        id: "host",
-        header: t("table.host"),
-        accessorFn: (vm) => hostName.get(vm.hostId) ?? vm.hostId,
-        cell: ({ row }) => {
-          const host = hostName.get(row.original.hostId) ?? row.original.hostId;
-          return (
-            <Hint label={host}>
-              <span className="block max-w-[180px] truncate text-sm text-muted-foreground">
-                {host}
-              </span>
-            </Hint>
-          );
-        },
+        id: "location",
+        header: t("table.location"),
+        meta: { tooltip: t("table.locationHint") },
+        accessorFn: (r) => r.location,
+        cell: ({ row }) => (
+          <Hint label={row.original.location}>
+            <span className="block max-w-[180px] truncate text-sm text-muted-foreground">
+              {row.original.location}
+            </span>
+          </Hint>
+        ),
       },
       {
-        id: "vmSize",
-        header: t("table.vmSize"),
-        /* The orchestrator reports disk capacity but not per-VM used bytes, so this
-         * column falls back to provisioned. The header hint says which number the
-         * reader is looking at — the demo world does populate usedGB, and one
-         * unlabelled column that silently changes meaning between the two is
-         * exactly the kind of thing an operator sizes a repository against. */
-        meta: { tooltip: t("table.vmSizeHint") },
-        accessorFn: vmSizeGB,
+        id: "size",
+        header: t("table.size"),
+        /* The orchestrator reports disk capacity but not per-VM used bytes, so a
+         * VM's size falls back to provisioned; an agent reports the used space
+         * of its volumes. The header hint says which number the reader is
+         * looking at. */
+        meta: { tooltip: t("table.sizeHint") },
+        accessorFn: (r) => r.sizeGB,
         cell: ({ row }) => (
-          <span className="nums text-sm">
-            {formatStorage(vmSizeGB(row.original), 0)}
-          </span>
+          <span className="nums text-sm">{formatStorage(row.original.sizeGB, 0)}</span>
         ),
       },
       {
         id: "backupSize",
         header: t("table.backupSize"),
         meta: { tooltip: t("table.backupSizeHint") },
-        accessorFn: (vm) => backupSizeByVm.get(vm.id) ?? 0,
+        accessorFn: (r) => r.backupSizeGB,
         cell: ({ row }) => (
-          <span className="nums text-sm">
-            {formatStorage(backupSizeByVm.get(row.original.id) ?? 0, 0)}
-          </span>
+          <span className="nums text-sm">{formatStorage(row.original.backupSizeGB, 0)}</span>
         ),
       },
       {
         accessorKey: "protection",
         header: t("table.protection"),
         meta: { tooltip: t("table.protectionHint") },
-        // Severity order so descending surfaces the most exposed VMs first.
+        // Severity order so descending surfaces the most exposed machines first.
         sortingFn: (a, b) => {
           const rank: Record<ProtectionStatus, number> = {
             protected: 0,
@@ -364,11 +392,11 @@ export default function InventoryPage() {
           return rank[a.original.protection] - rank[b.original.protection];
         },
         cell: ({ row }) => {
-          const vm = row.original;
+          const r = row.original;
           return (
-            <Hint label={vm.protectionNote ?? PROTECTION_META[vm.protection].label}>
+            <Hint label={r.protectionNote ?? PROTECTION_META[r.protection].label}>
               <span className="inline-flex">
-                <StatusPill meta={PROTECTION_META[vm.protection]} size="sm" />
+                <StatusPill meta={PROTECTION_META[r.protection]} size="sm" />
               </span>
             </Hint>
           );
@@ -386,31 +414,35 @@ export default function InventoryPage() {
         cell: ({ row }) => <TimeStamp value={row.original.lastBackupAt} />,
       },
       {
-        accessorKey: "restorePointCount",
+        id: "points",
         header: t("table.points"),
         meta: { tooltip: t("table.pointsHint") },
-        cell: ({ row }) => (
-          <span className="nums text-sm">{row.original.restorePointCount}</span>
-        ),
+        accessorFn: (r) => r.points ?? -1,
+        cell: ({ row }) =>
+          row.original.points === null ? (
+            <span className="text-sm text-muted-foreground">—</span>
+          ) : (
+            <span className="nums text-sm">{row.original.points}</span>
+          ),
       },
-      // Guest OS sits at the END and carries only the family (Windows / Linux /
+      // OS sits at the END and carries only the family (Windows / Linux /
       // macOS) — the full product string ("Microsoft Windows Server 2022
       // (64-bit)") is the widest value in the table and the least often scanned,
       // so it lives in the hover tooltip instead of a wide column.
       {
-        id: "guestOs",
-        header: t("table.guestOs"),
+        id: "os",
+        header: t("table.os"),
         // Sort by the family shown, not the raw product string behind the
         // tooltip — sorting a column by a value it doesn't display is a
         // usability trap ("Windows 11" and "Windows Server 2022" would sort
         // apart under one identical-looking label).
-        accessorFn: (vm) => osFamilyLabel(vm.osFamily),
+        accessorFn: (r) => osFamilyLabel(r.osFamily),
         cell: ({ row }) => {
-          const vm = row.original;
+          const r = row.original;
           return (
-            <Hint label={vm.guestOs || osFamilyLabel(vm.osFamily)}>
+            <Hint label={r.osLabel || osFamilyLabel(r.osFamily)}>
               <span className="block truncate text-sm text-muted-foreground">
-                {osFamilyLabel(vm.osFamily)}
+                {osFamilyLabel(r.osFamily)}
               </span>
             </Hint>
           );
@@ -421,9 +453,24 @@ export default function InventoryPage() {
         header: "",
         enableSorting: false,
         cell: ({ row }) => {
-          const vm = row.original;
+          const r = row.original;
           // The row itself is clickable, so each link stops the click from also
           // reaching the row's own navigation.
+          if (r.agent) {
+            // A Windows machine opens its backup job on a click; only one
+            // without a job gets a button, to create one. Its files are not
+            // restored from here yet.
+            if (r.job || !canProtect) return null;
+            return (
+              <Button asChild variant="subtle" size="sm">
+                <Link to={rowLink(r)} onClick={(e) => e.stopPropagation()}>
+                  <Shield className="h-3.5 w-3.5" />
+                  {t("actions.protect")}
+                </Link>
+              </Button>
+            );
+          }
+          const vm = r.vm!;
           if (vm.protection === "protected") {
             if (!canRestore) return null;
             return (
@@ -458,27 +505,34 @@ export default function InventoryPage() {
         },
       },
     ],
-    [envName, hostName, jobForVm, backupSizeByVm, t, canRestore, canProtect, canViewJobs],
+    [jobForVm, t, canRestore, canProtect, canViewJobs],
   );
 
-  const runningCount = vms.filter((v) => v.powerState === "running").length;
-  // How much data is actually exposed, not just how many VMs are. A count of
-  // three unprotected VMs says nothing about whether that is a scratch box or
-  // the file server — the strip's percentage is a share, and this is its
-  // magnitude. Used bytes where the orchestrator reports them, provisioned
-  // where it doesn't, matching the VM size column's own fallback.
+  const runningCount = rows.filter((r) => r.running).length;
+  // How much data is actually exposed, not just how many machines are. A count
+  // of three unprotected machines says nothing about whether that is a scratch
+  // box or the file server — the strip's percentage is a share, and this is its
+  // magnitude. Used bytes where the source reports them, provisioned where it
+  // doesn't, matching the Size column's own fallback; a VM listed by two
+  // environments counts once.
   const exposedGB = useMemo(
-    () => totalVmSizeGB(vms.filter((v) => v.protection !== "protected")),
-    [vms],
+    () =>
+      totalVmSizeGB(vms.filter((v) => v.protection !== "protected")) +
+      rows
+        .filter((r) => r.kind === "agent" && r.protection !== "protected")
+        .reduce((sum, r) => sum + r.sizeGB, 0),
+    [vms, rows],
   );
+  // The platforms, and the agents as one source of their own.
+  const sourceCount = environments.length + (agents.length > 0 ? 1 : 0);
 
   return (
     <div className="space-y-4">
       <PageHeader
         title={t("page.title")}
         description={t("header.description", {
-          vms: countOf("virtualMachine", vms.length),
-          envs: countOf("environment", environments.length),
+          machines: countOf("machine", rows.length),
+          sources: countOf("source", sourceCount),
           running: runningCount,
         })}
         actions={
@@ -510,7 +564,7 @@ export default function InventoryPage() {
       {/* One compact coverage line — proportion + %, not a KPI grid restating the dashboard. */}
       <ProtectionCoverageStrip
         counts={counts}
-        total={vms.length}
+        total={rows.length}
         running={runningCount}
         exposedGB={exposedGB}
       />
@@ -528,7 +582,7 @@ export default function InventoryPage() {
         <ProtectionFilterChips
           value={protection}
           counts={counts}
-          total={vms.length}
+          total={rows.length}
           onChange={setProtectionFilter}
         />
 
@@ -541,9 +595,9 @@ export default function InventoryPage() {
             <Input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={t("search.vmsPlaceholder")}
+              placeholder={t("search.placeholder")}
               className="pl-9"
-              aria-label={t("search.vmsAria")}
+              aria-label={t("search.aria")}
             />
           </div>
 
@@ -563,6 +617,9 @@ export default function InventoryPage() {
                     {e.name}
                   </SelectItem>
                 ))}
+                {agents.length > 0 && (
+                  <SelectItem value={AGENT_SOURCE}>{t("machines.agentSource")}</SelectItem>
+                )}
               </SelectContent>
             </Select>
 
@@ -603,7 +660,9 @@ export default function InventoryPage() {
         </div>
       </div>
 
-      {/* Body: the estate tree on the left, scoping the VM list on the right. */}
+      {/* Body: the sources on the left — the estate tree of the platforms,
+          scoping the list, and the agents' Windows machines — and every
+          machine on the right. */}
       <div
         ref={treeRow.rowRef}
         className="grid gap-4 lg:grid-cols-[var(--estate-w)_minmax(0,1fr)]"
@@ -614,7 +673,7 @@ export default function InventoryPage() {
         <div className="flex h-max min-w-0 flex-col gap-4">
           {/* `relative` anchors the drag strip, which sits in the grid gap. */}
           <Card className="relative h-max overflow-visible">
-            <ScopeHeader scope={scope} onClear={() => setScope(null)} total={vms.length} />
+            <ScopeHeader scope={scope} onClear={() => setScope(null)} total={rows.length} />
             <div className="max-h-[64vh] overflow-y-auto overflow-x-hidden p-2">
               <EstateTree
                 tree={tree}
@@ -641,23 +700,28 @@ export default function InventoryPage() {
             columns={columns}
             data={filtered}
             // Two environments can list one VM (an ESXi host and its vCenter).
-            getRowId={(v) => `${v.environmentId}:${v.id}`}
-            onRowClick={(v) => navigate(`/inventory/${v.id}`)}
+            getRowId={(r) => r.key}
+            onRowClick={(r) => navigate(rowLink(r))}
             initialSorting={[{ id: "protection", desc: true }]}
             pageSize={10}
             // Narrowing the estate should show the result from the top; a
-            // background refresh of the same VMs should not move the page.
+            // background refresh of the same machines should not move the page.
             resetPageKey={`${scope?.key ?? ""}|${protection}|${envId}|${os}|${power}|${search.trim()}`}
             rowClassName={() => "group/row"}
             emptyState={
               <EmptyState
                 icon={Server}
-                title={hasActiveFilters ? t("empty.vmsFilteredTitle") : t("empty.vmsTitle")}
-                description={hasActiveFilters ? t("empty.vmsFilteredDesc") : t("empty.vmsDesc")}
+                title={hasActiveFilters ? t("empty.filteredTitle") : t("empty.title")}
+                description={hasActiveFilters ? t("empty.filteredDesc") : t("empty.desc")}
                 action={
                   hasActiveFilters ? (
                     <Button variant="outline" size="sm" onClick={resetFilters}>
                       {t("empty.clearFilters")}
+                    </Button>
+                  ) : canAdd ? (
+                    <Button size="sm" onClick={() => setAddEnvOpen(true)}>
+                      <Plus className="h-3.5 w-3.5" />
+                      {t("actions.addEnvironment")}
                     </Button>
                   ) : undefined
                 }
@@ -708,7 +772,7 @@ function ScopeHeader({
         )}
       >
         <Server className="h-4 w-4" />
-        {t("scope.allVms")}
+        {t("scope.all")}
         <span className="nums text-xs text-muted-foreground">{total}</span>
       </button>
       {scope !== null && (
@@ -721,3 +785,26 @@ function ScopeHeader({
   );
 }
 
+
+/** A Windows machine backed up through its agent: the Windows mark, with a dot
+ *  for whether the agent reports, as a VM's icon has one for its power. */
+function AgentIcon({ running }: { running: boolean }) {
+  const { t } = useTranslation("inventory");
+  const status = running ? t("windowsAgents.online") : t("machines.agentOffline");
+  return (
+    <Hint label={`${t("machines.agentSource")} · ${status}`}>
+      <span
+        className="relative flex h-7 w-7 shrink-0 items-center justify-center bg-muted/60 text-muted-foreground"
+        aria-label={`${t("machines.agentSource")}, ${status}`}
+      >
+        <Monitor className="h-3.5 w-3.5" />
+        <span
+          className={cn(
+            "absolute -bottom-0.5 -right-0.5 h-2 w-2 rounded-full ring-2 ring-card",
+            running ? "bg-success" : "bg-muted-foreground/50",
+          )}
+        />
+      </span>
+    </Hint>
+  );
+}

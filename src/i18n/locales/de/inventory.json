@@ -3,7 +3,7 @@
     "title": "Inventar"
   },
   "header": {
-    "description": "{{vms}} in {{envs}} · {{running}} eingeschaltet",
+    "description": "{{machines}} aus {{sources}} · {{running}} in Betrieb",
     "physicalSuffix_one": " · {{count}} physischer Server",
     "physicalSuffix_other": " · {{count}} physische Server"
   },
@@ -23,13 +23,13 @@
   "filters": {
     "byProtection": "Nach Schutzstatus filtern",
     "clear": "Filter zurücksetzen",
-    "environment": "Umgebung",
+    "environment": "Quelle",
     "os": "Betriebssystem",
-    "power": "Betriebszustand",
-    "placeholderEnvironment": "Umgebung",
+    "power": "Zustand",
+    "placeholderEnvironment": "Quelle",
     "placeholderOs": "Betriebssystem",
     "placeholderPower": "Zustand",
-    "allEnvironments": "Alle Umgebungen",
+    "allEnvironments": "Alle Quellen",
     "allOs": "Alle Betriebssysteme",
     "windows": "Windows",
     "linux": "Linux",
@@ -38,10 +38,10 @@
     "anyPower": "Beliebiger Zustand"
   },
   "search": {
-    "vmsPlaceholder": "VMs suchen…",
     "serversPlaceholder": "Server suchen…",
-    "vmsAria": "Virtuelle Maschinen suchen",
-    "serversAria": "Physische Server suchen"
+    "serversAria": "Physische Server suchen",
+    "placeholder": "Maschinen suchen…",
+    "aria": "Maschinen suchen"
   },
   "bulk": {
     "selected": "{{count}} ausgewählt",
@@ -53,21 +53,22 @@
   "table": {
     "selectAllVms": "Alle VMs auswählen",
     "selectRow": "{{name}} auswählen",
-    "vm": "Virtuelle Maschine",
-    "guestOs": "Gastbetriebssystem",
-    "host": "Host",
-    "vmSize": "VM-Größe",
     "backupSize": "Sicherungsgröße",
     "protection": "Schutz",
     "lastBackup": "Letztes Backup",
     "points": "Punkte",
     "server": "Server",
     "agentStatus": "Agent {{status}}",
-    "vmSizeHint": "Gesamte bereitgestellte Festplattenkapazität dieser VM. Der Orchestrator meldet keinen belegten Speicher pro VM — dies ist also der zugewiesene, nicht der beschriebene Platz.",
-    "backupSizeHint": "Gesamtgröße aller für diese VM gespeicherten Wiederherstellungspunkte, nach Deduplizierung und Komprimierung.",
+    "backupSizeHint": "Gesamtgröße der für diese Maschine gespeicherten Backups, nach Deduplizierung und Komprimierung.",
     "protectionHint": "Aktueller Schutzstatus, basierend auf Backup-Abdeckung und Wiederherstellungspunkten.",
     "lastBackupHint": "Wann das letzte Backup abgeschlossen wurde.",
-    "pointsHint": "Anzahl der für diese VM gespeicherten Wiederherstellungspunkte."
+    "pointsHint": "Anzahl der für diese Maschine gespeicherten Wiederherstellungspunkte. Windows-Dateibackups zählen sie noch nicht.",
+    "machine": "Maschine",
+    "location": "Standort",
+    "locationHint": "Wo die Maschine läuft: der Host einer VM oder der Backup-Agent eines Windows-Clients oder -Servers.",
+    "size": "Größe",
+    "sizeHint": "Speicherplatz der Maschine. Bei einer VM die bereitgestellte Kapazität, da die Plattform den belegten Platz pro VM nicht meldet; bei einem Windows-Client oder -Server der belegte Platz seiner Volumes, wie sein Agent ihn meldet.",
+    "os": "Betriebssystem"
   },
   "actions": {
     "restore": "Wiederherstellen",
@@ -83,24 +84,24 @@
     "rescanAll": "Neu scannen"
   },
   "empty": {
-    "vmsFilteredTitle": "Keine VMs entsprechen diesen Filtern",
-    "vmsTitle": "Keine virtuellen Maschinen gefunden",
-    "vmsFilteredDesc": "Erweitern Sie die Suche, setzen Sie einen Filter zurück oder wählen Sie einen größeren Bereich.",
-    "vmsDesc": "Verwenden Sie „Quelle hinzufügen“, um eine vCenter-, ESXi- oder Hyper-V-Plattform zu verbinden.",
     "serversFilteredTitle": "Keine Server entsprechen diesen Filtern",
     "serversTitle": "Keine physischen Server",
     "serversFilteredDesc": "Erweitern Sie die Suche oder setzen Sie einen Filter zurück.",
     "serversDesc": "Verwenden Sie „Quelle hinzufügen“, um einen Windows- oder Linux-Server zu registrieren — AltaStor stellt seinen Agenten bereit und inventarisiert die Datenträger.",
-    "clearFilters": "Filter zurücksetzen"
+    "clearFilters": "Filter zurücksetzen",
+    "title": "Noch keine Maschinen",
+    "desc": "Verbinden Sie über „Umgebung hinzufügen“ eine Plattform (VMware vSphere, Microsoft Hyper-V, Proxmox VE) oder installieren Sie den Backup-Agent auf einem Windows-Client oder -Server.",
+    "filteredTitle": "Keine Maschinen entsprechen diesen Filtern",
+    "filteredDesc": "Erweitern Sie die Suche, setzen Sie einen Filter zurück oder wählen Sie einen größeren Bereich."
   },
   "scope": {
-    "allVms": "Alle VMs",
     "showingVms": "<1>{{shown}}</1> von <2>{{total}}</2> VMs werden angezeigt",
     "showingServers": "<1>{{shown}}</1> von <2>{{total}}</2> Servern werden angezeigt",
     "inScopeVms_one": "<1>{{count}}</1> VM im Bereich",
     "inScopeVms_other": "<1>{{count}}</1> VMs im Bereich",
     "inScopeServers_one": "<1>{{count}}</1> Server im Bereich",
-    "inScopeServers_other": "<1>{{count}}</1> Server im Bereich"
+    "inScopeServers_other": "<1>{{count}}</1> Server im Bereich",
+    "all": "Alle Maschinen"
   },
   "scopeKind": {
     "datacenter": "Rechenzentrum",
@@ -110,8 +111,6 @@
     "physicalHost": "Physischer Server"
   },
   "coverage": {
-    "vms_one": "VM",
-    "vms_other": "VMs",
     "sources": "Quellen",
     "running": "aktiv",
     "vmsRunning": "VMs aktiv",
@@ -124,7 +123,9 @@
       "exposed": "Ungeschützte Daten",
       "exposedHint_one": "Über {{count}} ungeschützte oder gefährdete {{noun}}",
       "exposedHint_other": "Über {{count}} ungeschützte oder gefährdete {{noun}}"
-    }
+    },
+    "machines_one": "Maschine",
+    "machines_other": "Maschinen"
   },
   "estate": {
     "navigator": "Bestandsnavigator",
@@ -135,7 +136,7 @@
     "settingsFor": "Einstellungen für {{name}}",
     "empty": "leer",
     "protectedSr": "geschützt",
-    "description": "Ihre virtuelle Umgebung — Plattformen, Rechenzentren, Cluster und Hosts. Sehen Sie Kapazität, Konnektivität und genau, wo jede VM läuft.",
+    "description": "Ihre Quellen: die Plattformen mit ihren Rechenzentren, Clustern und Hosts sowie die Windows-Clients und -Server, die über den Agent gesichert werden.",
     "resizeLabel": "Breite des Bestandsbereichs ändern",
     "componentVersion": "AltaStor {{version}}",
     "componentVersionTitle": "AltaStor-Komponenten (abr-pve-backup) {{version}} auf diesem Knoten"
@@ -434,7 +435,7 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs erkannt",
       "discoveryFailed": "{{platform}} registriert, aber die Erkennung ist fehlgeschlagen"
     },
-    "description": "Registrieren Sie einen VMware vCenter Server, einen eigenständigen ESXi-Host, einen Hyper-V-Host bzw. -Cluster oder einen Proxmox-VE-Cluster, damit AltaStor dessen VMs erkennen und schützen kann.",
+    "description": "Verbinden Sie eine Plattform (VMware vSphere, Microsoft Hyper-V oder Proxmox VE) oder Windows-Clients und -Server über den Backup-Agent, damit AltaStor ihre Maschinen erkennen und schützen kann.",
     "windows": {
       "step1": "Laden Sie den Agent herunter: eine abr-agent.msi, in der dieser Server und ein Anmelde-Token bereits eingetragen sind.",
       "step2": "Installieren Sie ihn auf dem Windows-Gerät: per Doppelklick oder mit dem msiexec-Befehl für eine Softwareverteilung.",
@@ -712,5 +713,13 @@
     "removed": "{{name}} entfernt",
     "removeFailed": "Maschine konnte nicht entfernt werden",
     "backUp": "{{name}} sichern"
+  },
+  "machines": {
+    "agentSource": "Windows Client / Server",
+    "agentLocation": "Backup-Agent",
+    "agentNoJob": "Noch kein Backup-Job schützt diese Maschine.",
+    "agentNoBackupYet": "Ein Backup-Job ist eingerichtet, aber noch kein Backup gespeichert.",
+    "agentLastFailed": "Das letzte Backup ist fehlgeschlagen; das vorherige bleibt erhalten.",
+    "agentOffline": "Offline"
   }
 }

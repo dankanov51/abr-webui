@@ -70,7 +70,7 @@ export function ProtectionDonut({ summary, onSegment }: Props) {
     : null;
   const nonZeroCount = data.filter((datum) => datum.value > 0).length;
   const chartLabel = total === 0
-    ? `${t("dashboard:donut.title")}: ${t("inventory:empty.vmsTitle")}.`
+    ? `${t("dashboard:donut.title")}: ${t("inventory:empty.title")}.`
     : t("dashboard:donut.ariaLabel", {
         coverage: Math.round(summary.protectionCoverage),
         total,

@@ -14,7 +14,9 @@ export type CountNoun =
   | "job"
   | "backup"
   | "day"
-  | "core";
+  | "core"
+  | "machine"
+  | "source";
 
 /**
  * A number with its noun in the current language, the noun agreeing with the

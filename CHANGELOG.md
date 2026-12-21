@@ -15,6 +15,13 @@ All notable changes to the AltaStor WebUI are documented in this file.
   default). The job's page shows the machine, the folders and the last backup stored. Add environment lists
   "Windows Client / Server", which explains the agent and leads to its download or to a new file backup, since a
   Windows machine signs itself up instead of being registered. Needs abr-core with `/api/v1/jobs/file-backup`.
+- Inventory lists every machine, whatever its source: the VMs of the platforms and the Windows clients and servers of
+  the agent, in one table with the same columns (Machine, Location, Size, Backup size, Protection, Last backup, Points,
+  Operating system). A Windows machine is unprotected without a file backup job, at risk while its job has stored
+  nothing yet or its latest run failed, and protected otherwise; a click opens its job, or a new one. The source
+  filter offers "Windows Client / Server", the state filter counts a reporting agent as running, and the header and
+  coverage count machines and sources. The wording no longer assumes VMs: "No machines yet" with a hint that names
+  the platforms and the agent replaces "No virtual machines found", in all four languages.
 - Configuration backups in the console (ABR-786): the encrypted export of the appliance's catalog, kept in repositories.
   Needs abr-core with config-backup jobs, `GET /system/config-backups` and `repo_id` in the catalog export and import.
   - Configuration backup jobs store it in one or more repositories daily, weekly, monthly, periodically or when started
