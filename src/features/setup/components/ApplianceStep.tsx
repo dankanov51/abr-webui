@@ -34,7 +34,7 @@ export function ApplianceStep({ form, info, onChange }: ApplianceStepProps) {
           value={form.hostname}
           onChange={(e) => onChange({ hostname: e.target.value })}
           onBlur={() => setTouched(true)}
-          placeholder="altastor-01"
+          placeholder="sys-protect-01"
           autoComplete="off"
           spellCheck={false}
           className={cn("max-w-sm font-mono", showError && "border-danger")}

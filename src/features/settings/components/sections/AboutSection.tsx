@@ -195,10 +195,11 @@ export function AboutSection() {
         <div aria-hidden className="basalt-lattice pointer-events-none absolute inset-0" />
         <div className="relative flex flex-col gap-4 p-6 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-4">
-            <Logo className="scale-125 pl-1" />
+            <Logo size="lg" />
           </div>
           <div className="sm:text-right">
             <p className="text-sm font-medium">{t("about.brand.tagline")}</p>
+            <p className="mt-1 max-w-sm text-xs text-muted-foreground">{t("about.brand.basedOn")}</p>
           </div>
         </div>
       </div>

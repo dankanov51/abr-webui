@@ -43,7 +43,7 @@ const COPY: Record<ReplicaConfirmKind, Copy> = {
     title: (r) => `Fail back to ${r.sourceVmName}?`,
     description: (r) => (
       <>
-        AltaStor syncs changes made on the replica back to the original source, powers the replica
+        SYS-PROTECT syncs changes made on the replica back to the original source, powers the replica
         down, and returns <span className="font-medium text-foreground">{r.sourceVmName}</span> to
         production. The replica goes back to standby and resumes protecting the source.
       </>

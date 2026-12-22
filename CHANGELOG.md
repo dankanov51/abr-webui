@@ -4,6 +4,11 @@ All notable changes to the AltaStor WebUI are documented in this file.
 
 ## Unreleased
 
+### Changed
+- The console is branded SYS-PROTECT: logo, favicon, sign-in animation, page title, texts in every language and the
+  names of downloaded files. Settings → About says that it is based on AltaStor. Identifiers shared with abr-core and
+  the nodes keep their names (the Proxmox VE role AltaStorBackup, paths, packages).
+
 ### Added
 - Backup mode of a backup job: Full (always a full backup), Incremental (one full, then only incrementals) or
   Differential (one full, then only differentials), when creating and editing it, on the job's page and in its summary.
@@ -11,7 +16,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
   says what an incremental job without them costs. Windows file backup jobs have the same choice, with a new full
   every so many days; the form says when a machine's agent is too old for it. Runs, restore points and a Windows
   machine's backups are marked Differential. Needs abr-core with `backup_mode`, and agent 1.3.0 for files.
-- Inventory → Windows Client / Server: the Windows machines backed up through the AltaStor agent, with whether each
+- Inventory → Windows Client / Server: the Windows machines backed up through the SYS-PROTECT agent, with whether each
   reports in, under the estate tree. Its title opens the download: the appliance makes a registration token and hands
   out `abr-agent.msi` with itself, its certificate fingerprint and the token written in, so a double click on the
   machine installs and signs up the agent; the plain installer and its `msiexec` line are there for a software

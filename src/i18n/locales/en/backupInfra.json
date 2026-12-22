@@ -1,7 +1,7 @@
 {
   "page": {
     "title": "Backup infrastructure",
-    "description": "Your AltaStor appliances and the storage your backups live in — the fleet's nodes, arrays and pools, and the repositories your backups target.",
+    "description": "Your SYS-PROTECT appliances and the storage your backups live in — the fleet's nodes, arrays and pools, and the repositories your backups target.",
     "navAria": "Backup infrastructure sections"
   },
   "sections": {
@@ -11,7 +11,7 @@
     },
     "appliances": {
       "label": "Appliances",
-      "blurb": "AltaStor nodes, storage & tiers"
+      "blurb": "SYS-PROTECT nodes, storage & tiers"
     }
   },
   "fleet": {
@@ -74,12 +74,12 @@
     },
     "empty": {
       "title": "No repositories yet",
-      "description": "Point AltaStor at storage you already own."
+      "description": "Point SYS-PROTECT at storage you already own."
     }
   },
   "addAppliance": {
     "title": "Add appliance",
-    "description": "Deploy AltaStor on the new node first, then register its address here. The appliance keeps managing itself — this console shows its health and storage alongside this one.",
+    "description": "Deploy SYS-PROTECT on the new node first, then register its address here. The appliance keeps managing itself — this console shows its health and storage alongside this one.",
     "addressLabel": "Address",
     "addressHint": "Host or host:port — the control plane defaults to port 4980.",
     "nameLabel": "Name (optional)",

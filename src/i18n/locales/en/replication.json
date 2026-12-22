@@ -268,7 +268,7 @@
   "confirm": {
     "failback": {
       "title": "Fail back to {{name}}?",
-      "description": "AltaStor syncs changes made on the replica back to the original source, powers the replica down, and returns <1>{{name}}</1> to production. The replica goes back to standby and resumes protecting the source.",
+      "description": "SYS-PROTECT syncs changes made on the replica back to the original source, powers the replica down, and returns <1>{{name}}</1> to production. The replica goes back to standby and resumes protecting the source.",
       "confirm": "Fail back",
       "pending": "Failing back…",
       "toastTitle": "{{name}} is back in production",
@@ -311,7 +311,7 @@
     },
     "banner": {
       "unplanned": "<1>No final sync.</1> Writes made to {{source}} after the chosen point are lost. Use this only when the source is unreachable.",
-      "planned": "AltaStor runs one last incremental sync, powers the source down, then brings the replica up on {{platform}}. Failback later returns control to the source."
+      "planned": "SYS-PROTECT runs one last incremental sync, powers the source down, then brings the replica up on {{platform}}. Failback later returns control to the source."
     },
     "pending": "Failing over…",
     "confirmUnplanned": "Fail over now",

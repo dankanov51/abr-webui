@@ -76,7 +76,7 @@ const iso = (daysAgo: number) => new Date(Date.now() - daysAgo * 86_400_000).toI
  */
 export const DEFAULT_SETTINGS: AppSettings = {
   general: {
-    applianceName: "AltaStor Appliance",
+    applianceName: "SYS-PROTECT Appliance",
     hostname: "",
     organization: "",
     contactEmail: "",
@@ -228,7 +228,14 @@ function hydrate(): AppSettings {
     if (parsed?.v !== SETTINGS_VERSION || !parsed.settings) return DEFAULT_SETTINGS;
     const saved = parsed.settings;
     return {
-      general: { ...DEFAULT_SETTINGS.general, ...saved.general },
+      general: {
+        ...DEFAULT_SETTINGS.general,
+        ...saved.general,
+        // The default name from before the SYS-PROTECT rebrand, saved unedited.
+        ...(saved.general?.applianceName === "AltaStor Appliance" && {
+          applianceName: DEFAULT_SETTINGS.general.applianceName,
+        }),
+      },
       appearance: { ...DEFAULT_SETTINGS.appearance, ...saved.appearance },
       notifications: {
         ...DEFAULT_SETTINGS.notifications,

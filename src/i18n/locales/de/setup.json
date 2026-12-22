@@ -106,7 +106,7 @@
   },
   "hypervisors": {
     "title": "Hypervisoren",
-    "description": "Verbinden Sie die Umgebungen, die AltaStor schützen soll. Optional – Sie können Umgebungen auch später über das Inventar verbinden.",
+    "description": "Verbinden Sie die Umgebungen, die SYS-PROTECT schützen soll. Optional – Sie können Umgebungen auch später über das Inventar verbinden.",
     "environmentN": "Umgebung {{n}}",
     "removeEnvironment": "Umgebung {{n}} entfernen",
     "typeLabel": "Typ",

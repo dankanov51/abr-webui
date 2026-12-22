@@ -510,7 +510,7 @@ function AddRepositoryDialogBody() {
                   id="repo-prefix"
                   value={prefix}
                   onChange={(e) => withResultCleared(setPrefix)(e.target.value)}
-                  placeholder="altastor/backups"
+                  placeholder="sys-protect/backups"
                   className="nums"
                 />
               </div>
