@@ -10,6 +10,14 @@ All notable changes to the AltaStor WebUI are documented in this file.
   the nodes keep their names (the Proxmox VE role AltaStorBackup, paths, packages).
 
 ### Added
+- Group Backup (Backup → Add Group Backup): one backup job for several devices, VMs of one environment and Windows
+  machines with the agent, on one schedule, in one repository and backup mode. Any backup job can take Windows machines,
+  with their folders, exclusions and backups to keep. The job's page lists each machine with its last backup. Needs
+  abr-core with `file_backup` in backup jobs.
+- Add backup job no longer waits for an environment, only for a repository, and backup jobs and Windows file backups can
+  be saved without a device; devices are added by editing the job, which cannot be run until then.
+- A Windows file backup takes any number of machines, which can be changed later.
+- The form refuses VMs of several environments in one job, which the appliance does not take.
 - Backup mode of a backup job: Full (always a full backup), Incremental (one full, then only incrementals) or
   Differential (one full, then only differentials), when creating and editing it, on the job's page and in its summary.
   Schedules of further full backups are now optional for backup jobs, off in a new one, and gone in full mode; the form

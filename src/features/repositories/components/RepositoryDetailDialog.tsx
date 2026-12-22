@@ -380,7 +380,9 @@ function RepositoryDetailBody({
                         <span className="nums shrink-0 text-xs text-muted-foreground">
                           {job.type === "config-backup" || job.type === "inventory-backup"
                             ? jobTypeMeta(job.type).label
-                            : countOf("vm", job.vmIds.length)}
+                            : job.fileBackup
+                              ? countOf("machine", job.vmIds.length + job.fileBackup.agents.length)
+                              : countOf("vm", job.vmIds.length)}
                         </span>
                       </span>
                       <ArrowRight className="h-3.5 w-3.5 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5" />

@@ -8,6 +8,7 @@ import type {
   BackupJob,
   FileBackupJobInput,
   FileBackupSettings,
+  FileBackupStored,
   Repository,
   WindowsAgent,
 } from "@/types";
@@ -141,14 +142,20 @@ export function demoFileJob(
 
 /** Takes a form's input into a job's settings, as the appliance does: what a change leaves out stays. */
 export function demoFileSettings(
-  input: Partial<FileBackupJobInput>,
+  input: Partial<Omit<FileBackupJobInput, "name" | "description" | "enabled">>,
   world: { repositories: readonly Repository[]; agents: readonly WindowsAgent[] },
   previous?: FileBackupSettings,
 ): FileBackupSettings {
   const repositoryId = input.repositoryId ?? previous?.repository.id ?? null;
-  const agentId = previous?.agent.id ?? input.agentId ?? null;
+  const known = new Map(previous?.agents.map((agent) => [agent.id, agent]));
   return {
-    agent: previous?.agent ?? { id: agentId, name: world.agents.find((a) => a.id === agentId)?.hostname ?? null },
+    agents:
+      input.agentIds?.map(
+        (id) =>
+          known.get(id) ?? { id, name: world.agents.find((a) => a.id === id)?.hostname ?? null, lastResult: null },
+      ) ??
+      previous?.agents ??
+      [],
     repository: { id: repositoryId, name: world.repositories.find((r) => r.id === repositoryId)?.name ?? null },
     paths: input.paths ?? previous?.paths ?? [],
     excludes: input.excludes ?? previous?.excludes ?? [],
@@ -156,6 +163,27 @@ export function demoFileSettings(
     backupMode: input.backupMode ?? previous?.backupMode ?? "full",
     fullEveryDays: input.fullEveryDays ?? previous?.fullEveryDays ?? 0,
     schedule: input.schedule === undefined ? (previous?.schedule ?? null) : input.schedule,
-    lastResult: previous?.lastResult ?? null,
+  };
+}
+
+/** The settings once a run has stored a backup of every machine. */
+export function demoFilesStored(settings: FileBackupSettings, at: string): FileBackupSettings {
+  const stored = (index: number, last: FileBackupStored | null): FileBackupStored => {
+    const type = last ? settings.backupMode : "full";
+    const share = type === "full" ? 1 : 0.03;
+    const bytes = Math.round((38 / (index + 1)) * GiB * share);
+    return {
+      at,
+      name: `demo_${at.replace(/[-:]|\.\d+/g, "")}.tar`,
+      type,
+      sizeBytes: bytes,
+      files: Math.round((184_213 / (index + 1)) * share),
+      bytes,
+      skipped: 0,
+    };
+  };
+  return {
+    ...settings,
+    agents: settings.agents.map((agent, index) => ({ ...agent, lastResult: stored(index, agent.lastResult) })),
   };
 }

@@ -71,7 +71,8 @@
     "backupCopy": "Copie de sauvegarde",
     "backup": "Sauvegarde",
     "configBackup": "Sauvegarde de configuration",
-    "fileBackup": "Sauvegarde de fichiers Windows"
+    "fileBackup": "Sauvegarde de fichiers Windows",
+    "groupBackup": "Sauvegarde de groupe"
   },
   "runType": {
     "full": "Complète",
@@ -102,7 +103,8 @@
       "differential": "La première exécution est une sauvegarde complète. Les suivantes stockent les fichiers modifiés depuis cette complète, et une restauration ne demande que la complète et une différentielle."
     },
     "filesNoFulls": "Sans autre sauvegarde complète, chaque nouvelle sauvegarde a besoin de toutes les précédentes : aucune ne peut être supprimée, quel que soit le nombre à conserver. Pour l’éviter, indiquez ci-dessous un nombre de jours.",
-    "agentTooOld": "{{name}} a l’agent {{version}}. Les sauvegardes incrémentielles et différentielles demandent l’agent 1.3.0 ou ultérieur ; d’ici sa mise à jour, chaque exécution est stockée comme complète."
+    "agentTooOld": "{{name}} a l’agent {{version}}. Les sauvegardes incrémentielles et différentielles demandent l’agent 1.3.0 ou ultérieur ; d’ici sa mise à jour, chaque exécution est stockée comme complète.",
+    "agentsTooOld": "{{names}} ont un agent antérieur à la version 1.3.0. Les sauvegardes incrémentielles et différentielles nécessitent l’agent 1.3.0 ou ultérieur ; d’ici leur mise à jour, chacune de leurs exécutions est stockée comme sauvegarde complète."
   },
   "state": {
     "on": "Activé",
@@ -196,12 +198,11 @@
     "title": "Sauvegarde",
     "description": "Toutes les tâches de sauvegarde et les points de restauration associés.",
     "addJob": "Ajouter une tâche de sauvegarde",
-    "addJobNeedsBoth": "Connectez un environnement et ajoutez un dépôt avant de créer une tâche de sauvegarde.",
-    "addJobNeedsEnv": "Connectez un environnement avant de créer une tâche de sauvegarde.",
     "addJobNeedsRepo": "Ajoutez un dépôt avant de créer une tâche de sauvegarde.",
     "addConfigJob": "Ajouter une tâche de sauvegarde de configuration",
     "addConfigJobNeedsRepo": "Ajoutez d’abord un référentiel : les sauvegardes de configuration sont stockées dans des référentiels.",
     "addFileJob": "Ajouter une sauvegarde de fichiers Windows",
+    "addGroupJob": "Ajouter une sauvegarde de groupe",
     "addFileJobNeedsRepo": "Ajoutez d'abord un dépôt : les sauvegardes de fichiers sont stockées dans des dépôts."
   },
   "addMenu": {
@@ -789,6 +790,7 @@
     "searchVmsLabel": "Rechercher des machines virtuelles",
     "clearSearch": "Effacer la recherche",
     "noVmsMatch": "Aucune VM ne correspond à « {{query}} ». Essayez un autre terme de recherche.",
+    "noVmsYet": "Aucune machine virtuelle dans l’inventaire pour l’instant. Elles pourront être ajoutées à la tâche plus tard.",
     "selectAllCountIn_one": "Sélectionner la VM de {{env}}",
     "selectAllCountIn_other": "Sélectionner les {{count}} VM de {{env}}, y compris celles non affichées",
     "selectVm": "Sélectionner {{name}}",
@@ -886,8 +888,7 @@
     "vm": {
       "title": "Nouvelle tâche de sauvegarde",
       "editTitle": "Modifier la tâche de sauvegarde",
-      "description": "Choisissez ce qu’il faut sauvegarder et où le stocker, puis configurez la planification. Ajustez les paramètres préconfigurés selon vos besoins.",
-      "scopeError": "Sélectionnez au moins une VM à sauvegarder."
+      "description": "Choisissez ce qu’il faut sauvegarder et où le stocker, puis configurez la planification. Ajustez les paramètres préconfigurés selon vos besoins."
     },
     "disk": {
       "title": "Nouvelle tâche de sauvegarde de disque",
@@ -922,6 +923,7 @@
       "filesPaths": "Ajoutez au moins un chemin sur chaque serveur sélectionné.",
       "targetEnv": "Choisissez un environnement cible pour la réplique.",
       "repository": "Choisissez un référentiel où stocker les sauvegardes.",
+      "oneEnvironment": "Les VM d’une tâche doivent provenir d’un seul environnement. Créez une seconde tâche pour les autres.",
       "scheduleDays": "Choisissez au moins un jour pour la planification des sauvegardes.",
       "hypervRepository": "Les VMs Hyper-V ont besoin d’un référentiel S3 ou SMB, ou d’un référentiel local partagé : abr-vhdx-tool écrit leurs disques depuis l’hôte Hyper-V, qui ne peut pas atteindre {{repository}}, un dossier non partagé de cette appliance. Choisissez un autre référentiel, ou partagez celui-ci dans ses paramètres sous Référentiels.",
       "pveRepository": "Les VMs Proxmox VE ont besoin d’un référentiel S3 ou SMB, ou d’un référentiel local partagé : les nœuds PVE écrivent eux-mêmes les sauvegardes et n’atteignent pas {{repository}}, que seule cette appliance atteint. Choisissez un autre référentiel, ou partagez celui-ci dans ses paramètres sous Référentiels.",
@@ -966,7 +968,6 @@
     "descPlaceholderReplication": "par ex. Maintient la couche SQL à chaud sur le site de reprise",
     "descPlaceholderBackup": "par ex. Protection nocturne de la couche SQL de production",
     "whatToReplicate": "Quoi répliquer",
-    "whatToBackUp": "Sélectionner les objets à sauvegarder",
     "replicateTo": "Répliquer vers",
     "targetEnvironment": "Environnement cible",
     "chooseTargetEnv": "Choisissez un environnement cible",
@@ -1271,14 +1272,11 @@
       "title": "Nouvelle sauvegarde de fichiers Windows",
       "editTitle": "Modifier la sauvegarde de fichiers Windows",
       "description": "Sauvegardez des dossiers d'un client ou serveur Windows équipé de l'agent de sauvegarde SYS-PROTECT. L'agent lit les fichiers et les envoie au dépôt via ce serveur.",
-      "machine": "Machine Windows",
-      "machineHint": "Une machine avec l'agent de sauvegarde. Installez l'agent depuis Inventaire, Windows Client / Server.",
-      "machineFixed": "La machine est choisie à la création de la tâche.",
-      "chooseMachine": "Choisir une machine",
+      "machines": "Machines Windows",
+      "machinesHint": "Autant de machines que vous voulez avec l’agent de sauvegarde ; chacune a ses propres sauvegardes. Vous pouvez aussi les ajouter plus tard. Installez l’agent depuis Inventaire, Windows Client / Server.",
       "loadingMachines": "Chargement des machines…",
       "noMachine": "Aucune machine Windows n'a encore l'agent de sauvegarde. Installez-le depuis Inventaire, Windows Client / Server, Télécharger l'agent.",
       "offline": "hors ligne",
-      "drives": "Lecteurs : {{drives}}",
       "paths": "Dossiers à sauvegarder",
       "pathsHint": "Un chemin complet par ligne, comme C:\\Users ou D:\\Data. Un lecteur entier est D:\\.",
       "excludes": "Exclusions",
@@ -1305,7 +1303,6 @@
       "fullEveryNever": "Jamais, seule la première est complète"
     },
     "errors": {
-      "agent": "Choisissez la machine Windows à sauvegarder.",
       "repository": "Choisissez le dépôt des sauvegardes.",
       "paths": "Indiquez au moins un dossier à sauvegarder.",
       "badPath": "{{path}} n'est pas un dossier sur un lecteur de la machine : indiquez un chemin complet comme C:\\Users.",
@@ -1329,6 +1326,35 @@
       "skippedValue_one": "{{count}} fichier ou dossier (voir les avertissements de la session)",
       "skippedValue_other": "{{count}} fichiers ou dossiers (voir les avertissements de la session)",
       "name": "Nom dans le dépôt"
+    }
+  },
+  "machines": {
+    "count_one": "{{count}} machine Windows",
+    "count_other": "{{count}} machines Windows",
+    "noneYet": "Aucune machine pour l’instant",
+    "search": "Rechercher des machines par nom…",
+    "noMatch": "Aucune machine ne correspond à « {{query}} ».",
+    "selectAll": "Sélectionner toutes les machines Windows",
+    "selected_one": "machine sélectionnée",
+    "selected_other": "machines sélectionnées",
+    "addLater": "Aucune sélection. Vous pouvez ajouter des machines plus tard.",
+    "vms": "Machines virtuelles",
+    "vmsHint": "Les VM d’un environnement. Vous pouvez aussi les ajouter plus tard.",
+    "toggle": "Sauvegarder aussi des machines Windows",
+    "toggleHint": "Dossiers de clients et serveurs Windows dotés de l’agent de sauvegarde, selon la planification, le dépôt et le mode de sauvegarde de cette tâche.",
+    "keep": "Sauvegardes à conserver par machine",
+    "keepHint": "La rétention ci-dessous ne concerne que les VM.",
+    "notEncrypted": "Le chiffrement de cette tâche couvre ses sauvegardes de VM. Les fichiers des machines Windows sont stockés sans chiffrement.",
+    "repositoryType": "Le dépôt {{repository}} ne peut pas contenir les fichiers de machines Windows. Choisissez un dépôt local, SMB ou S3.",
+    "emptyPlan": "Rien n’est encore sélectionné. La tâche est enregistrée et sauvegardera dès que vous ajouterez des machines.",
+    "emptyJob": "Cette tâche n’a encore aucune machine : il n’y a rien à exécuter. Modifiez-la pour ajouter des machines.",
+    "split": "{{vms}} · {{machines}}",
+    "noVmsTitle": "Aucune VM dans cette tâche",
+    "noVmsDescription": "Modifiez la tâche pour ajouter des VM.",
+    "group": {
+      "title": "Nouvelle sauvegarde de groupe",
+      "editTitle": "Modifier la sauvegarde de groupe",
+      "description": "Un plan de sauvegarde pour plusieurs machines : attribuez des VM et des machines Windows de l’inventaire, maintenant ou plus tard. Elles partagent la planification, le dépôt et le mode de sauvegarde."
     }
   }
 }

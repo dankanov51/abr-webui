@@ -24,7 +24,7 @@ import { copyJobVmIds } from "@/lib/backup-copy";
 import { settingsFromInput } from "@/lib/replication";
 import { jobRepositoryIds } from "@/lib/config-backup";
 import { createSimConfigBackups, DEMO_USERS, demoConfigJob, demoConfigSettings, type DemoCounts } from "@/mock/configBackups";
-import { createSimAgents, demoFileJob, demoFileSettings } from "@/mock/agents";
+import { createSimAgents, demoFileJob, demoFileSettings, demoFilesStored } from "@/mock/agents";
 import { createSimHistory } from "@/mock/history";
 import { ApiError } from "@/services/api.http";
 import {
@@ -38,6 +38,9 @@ import type {
   Alert,
   ApplyImmutabilityResult,
   BackupJob,
+  BackupMode,
+  FileBackupSettings,
+  GroupFilesInput,
   ConfigBackupResult,
   InventoryBackupResult,
   Environment,
@@ -470,6 +473,17 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
   const simConfigBackups = createSimConfigBackups();
   const simInventoryBackups = createSimInventoryBackups();
   const simAgents = createSimAgents();
+  /** A group's Windows machines, with the repository and mode of their backup job. */
+  const groupSettings = (
+    state: Pick<WorldState, "repositories">,
+    job: { repositoryId: string; backupMode?: BackupMode; files?: GroupFilesInput },
+    previous?: FileBackupSettings,
+  ): FileBackupSettings =>
+    demoFileSettings(
+      { ...job.files, repositoryId: job.repositoryId, backupMode: job.backupMode ?? "incremental", schedule: null },
+      { repositories: state.repositories, agents: simAgents.list() },
+      previous,
+    );
   /* The VMs of removed environments, with their platform: what the appliance
    * keeps in each point, so their points still restore to a new location. */
   const removedVms = new Map<string, { vm: VM; platform: Hypervisor }>();
@@ -805,6 +819,11 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         if (jb.inventoryBackup && inventoryRun) {
           return demoInventoryJob(ended, { ...jb.inventoryBackup, lastResults: inventoryRun }, true);
         }
+        if (jb.fileBackup && !fin.synthetic) {
+          const fileBackup = demoFilesStored(jb.fileBackup, fin.finishedAt ?? nowIso());
+          if (jb.type === "file-backup") return demoFileJob(ended, fileBackup, true);
+          return { ...ended, fileBackup, nextRunAt: jb.manual ? null : computeNextRun(jb.schedule) };
+        }
         return { ...ended, nextRunAt: computeNextRun(jb.schedule) };
       });
     }
@@ -920,13 +939,17 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
 
       // A copy job that picked no VMs copies every VM of its sources.
       const inScope = copyJobVmIds(job, state);
-      const scope = inScope.slice(0, Math.min(inScope.length, 10));
+      const machines = job.fileBackup?.agents ?? [];
+      if ((job.type === "backup" || job.type === "file-backup") && !inScope.length && !machines.length) {
+        return Promise.resolve(null);
+      }
+      const scope = [...inScope.slice(0, 10), ...machines.map((machine) => machine.id)];
       const id = uid("sess");
       const vmResults: VmRunResult[] = scope.map((vmId, idx) => {
         const vm = state.vms.find((v) => v.id === vmId);
         return {
           vmId,
-          vmName: vm?.name ?? vmId,
+          vmName: vm?.name ?? machines.find((machine) => machine.id === vmId)?.name ?? vmId,
           status: idx === 0 ? "running" : "pending",
           processedGB: 0,
           transferredGB: 0,
@@ -941,7 +964,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       // asked for an active full even though one already exists.
       const needsFull =
         job.type === "backup" &&
-        (forceFull || job.backupMode === "full" || scope.some((vmId) => !state.vms.find((v) => v.id === vmId)?.lastBackupAt));
+        (forceFull || job.backupMode === "full" || inScope.some((vmId) => !state.vms.find((v) => v.id === vmId)?.lastBackupAt));
 
       const session: Session = {
         id,
@@ -1053,6 +1076,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           ? { replication: simReplicationSettings(state, input.replication) }
           : {}),
         ...(input.type === "backup-copy" && input.copy ? { copy: input.copy } : {}),
+        ...(input.type === "backup" && input.files ? { fileBackup: groupSettings(state, input) } : {}),
       };
       handle.set({ jobs: [job, ...state.jobs], revision: state.revision + 1 });
       if (input.runNow) {
@@ -1074,11 +1098,14 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           existing?.type === "replication" && patch.type !== undefined && patch.type !== "replication";
         const jobs = state.jobs.map((j) => {
           if (j.id !== jobId) return j;
-          const { replication, ...rest } = patch;
+          const { replication, files, ...rest } = patch;
           const next: BackupJob = {
             ...j,
             ...rest,
             ...(replication ? { replication: simReplicationSettings(state, replication, j.replication) } : {}),
+            ...(j.type === "backup" && (files || j.fileBackup)
+              ? { fileBackup: groupSettings(state, { ...j, ...rest, files }, j.fileBackup) }
+              : {}),
           };
           if (flippedOff) delete next.replicaTarget;
           // Like the appliance, only a schedule that was sent gets a new next
@@ -1172,7 +1199,6 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
 
     createFileBackupJob: (input) => {
       const state = handle.get();
-      if (!input.agentId) return Promise.reject(simRefusal(422, "invalid_job", "A file-backup job needs the Windows machine it backs up"));
       const settings = demoFileSettings(input, { repositories: state.repositories, agents: simAgents.list() });
       const job = demoFileJob(
         { id: uid("job"), name: input.name, description: input.description || undefined, createdAt: nowIso() },
@@ -1206,7 +1232,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
           if (j.id !== jobId) return j;
           if (j.configBackup) return demoConfigJob(j, j.configBackup, enabled);
           if (j.inventoryBackup) return demoInventoryJob(j, j.inventoryBackup, enabled);
-          if (j.fileBackup) return demoFileJob(j, j.fileBackup, enabled);
+          if (j.type === "file-backup" && j.fileBackup) return demoFileJob(j, j.fileBackup, enabled);
           return {
             ...j,
             state: enabled ? "idle" : "disabled",

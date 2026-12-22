@@ -71,7 +71,8 @@
     "backupCopy": "Copia de la copia de seguridad",
     "backup": "Copia de seguridad",
     "configBackup": "Copia de configuración",
-    "fileBackup": "Copia de archivos de Windows"
+    "fileBackup": "Copia de archivos de Windows",
+    "groupBackup": "Copia de grupo"
   },
   "runType": {
     "full": "Completa",
@@ -102,7 +103,8 @@
       "differential": "La primera ejecución es una copia completa. Las siguientes guardan los archivos que cambiaron desde esa completa, y una restauración solo necesita la completa y una diferencial."
     },
     "filesNoFulls": "Sin más copias completas, cada copia nueva necesita todas las anteriores, así que no se puede eliminar ninguna, sea cual sea el número que conservar. Para evitarlo, indique abajo un número de días.",
-    "agentTooOld": "{{name}} tiene el agente {{version}}. Las copias incrementales y diferenciales necesitan el agente 1.3.0 o posterior; hasta que se actualice, cada ejecución se guarda como copia completa."
+    "agentTooOld": "{{name}} tiene el agente {{version}}. Las copias incrementales y diferenciales necesitan el agente 1.3.0 o posterior; hasta que se actualice, cada ejecución se guarda como copia completa.",
+    "agentsTooOld": "{{names}} tienen un agente anterior a la versión 1.3.0. Las copias incrementales y diferenciales necesitan el agente 1.3.0 o posterior; hasta que se actualicen, cada una de sus ejecuciones se guarda como copia completa."
   },
   "state": {
     "on": "Activado",
@@ -196,12 +198,11 @@
     "title": "Copia de seguridad",
     "description": "Todos los trabajos de copia de seguridad y sus puntos de restauración asociados.",
     "addJob": "Añadir trabajo de copia de seguridad",
-    "addJobNeedsBoth": "Conecta un entorno y añade un repositorio antes de crear un trabajo de copia de seguridad.",
-    "addJobNeedsEnv": "Conecta un entorno antes de crear un trabajo de copia de seguridad.",
     "addJobNeedsRepo": "Añade un repositorio antes de crear un trabajo de copia de seguridad.",
     "addConfigJob": "Añadir trabajo de copia de configuración",
     "addConfigJobNeedsRepo": "Añada primero un repositorio: las copias de configuración se guardan en repositorios.",
     "addFileJob": "Añadir copia de archivos de Windows",
+    "addGroupJob": "Añadir copia de grupo",
     "addFileJobNeedsRepo": "Añada primero un repositorio: las copias de archivos se guardan en repositorios."
   },
   "addMenu": {
@@ -789,6 +790,7 @@
     "searchVmsLabel": "Buscar máquinas virtuales",
     "clearSearch": "Borrar búsqueda",
     "noVmsMatch": "Ninguna VM coincide con «{{query}}». Prueba con otro término de búsqueda.",
+    "noVmsYet": "Aún no hay máquinas virtuales en el inventario. Se pueden añadir al trabajo más tarde.",
     "selectAllCountIn_one": "Seleccionar la VM de {{env}}",
     "selectAllCountIn_other": "Seleccionar las {{count}} VMs de {{env}}, también las no mostradas",
     "selectVm": "Seleccionar {{name}}",
@@ -886,8 +888,7 @@
     "vm": {
       "title": "Nuevo trabajo de copia de seguridad",
       "editTitle": "Editar trabajo de copia de seguridad",
-      "description": "Selecciona qué respaldar y dónde almacenar las copias de seguridad, y configura la programación. Ajusta los valores preconfigurados según sea necesario.",
-      "scopeError": "Selecciona al menos una VM que respaldar."
+      "description": "Selecciona qué respaldar y dónde almacenar las copias de seguridad, y configura la programación. Ajusta los valores preconfigurados según sea necesario."
     },
     "disk": {
       "title": "Nuevo trabajo de copia de seguridad de disco",
@@ -922,6 +923,7 @@
       "filesPaths": "Añade al menos una ruta en cada servidor seleccionado.",
       "targetEnv": "Elige un entorno de destino para la réplica.",
       "repository": "Elige un repositorio donde guardar las copias de seguridad.",
+      "oneEnvironment": "Las VMs de un trabajo deben proceder de un solo entorno. Crea un segundo trabajo para las demás.",
       "scheduleDays": "Elija al menos un día para la planificación de copias.",
       "hypervRepository": "Las VMs de Hyper-V necesitan un repositorio S3 o SMB, o uno local compartido: abr-vhdx-tool escribe sus discos desde el host de Hyper-V, que no puede llegar a {{repository}}, una carpeta sin compartir de este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
       "pveRepository": "Las VMs de Proxmox VE necesitan un repositorio S3 o SMB, o uno local compartido: los nodos de PVE escriben las copias ellos mismos y no llegan a {{repository}}, al que solo llega este appliance. Elija otro repositorio, o comparta este en sus ajustes, en Repositorios.",
@@ -966,7 +968,6 @@
     "descPlaceholderReplication": "p. ej. Mantiene la capa SQL activa en el sitio de recuperación ante desastres",
     "descPlaceholderBackup": "p. ej. Protección nocturna de la capa SQL de producción",
     "whatToReplicate": "Qué replicar",
-    "whatToBackUp": "Selecciona los objetos que respaldar",
     "replicateTo": "Replicar en",
     "targetEnvironment": "Entorno de destino",
     "chooseTargetEnv": "Elige un entorno de destino",
@@ -1271,14 +1272,11 @@
       "title": "Nueva copia de archivos de Windows",
       "editTitle": "Editar copia de archivos de Windows",
       "description": "Haga copia de carpetas de un cliente o servidor Windows con el agente de copia de SYS-PROTECT. El agente lee los archivos y los envía al repositorio a través de este servidor.",
-      "machine": "Equipo Windows",
-      "machineHint": "Un equipo con el agente de copia. Instale el agente desde Inventario, Windows Client / Server.",
-      "machineFixed": "El equipo se elige al crear el trabajo.",
-      "chooseMachine": "Elegir un equipo",
+      "machines": "Equipos Windows",
+      "machinesHint": "Cualquier número de equipos con el agente de copia; cada uno tiene sus propias copias. También puedes añadirlos más tarde. Instala el agente desde Inventario, Windows Client / Server.",
       "loadingMachines": "Cargando los equipos…",
       "noMachine": "Ningún equipo Windows tiene aún el agente de copia. Instálelo desde Inventario, Windows Client / Server, Descargar agente.",
       "offline": "sin conexión",
-      "drives": "Unidades: {{drives}}",
       "paths": "Carpetas de las que hacer copia",
       "pathsHint": "Una ruta completa por línea, como C:\\Users o D:\\Datos. Una unidad entera es D:\\.",
       "excludes": "Exclusiones",
@@ -1305,7 +1303,6 @@
       "fullEveryNever": "Nunca, solo la primera copia es completa"
     },
     "errors": {
-      "agent": "Elija el equipo Windows del que hacer copia.",
       "repository": "Elija el repositorio de las copias.",
       "paths": "Indique al menos una carpeta.",
       "badPath": "{{path}} no es una carpeta de una unidad del equipo: indique una ruta completa como C:\\Users.",
@@ -1329,6 +1326,35 @@
       "skippedValue_one": "{{count}} archivo o carpeta (vea las advertencias de la sesión)",
       "skippedValue_other": "{{count}} archivos o carpetas (vea las advertencias de la sesión)",
       "name": "Nombre en el repositorio"
+    }
+  },
+  "machines": {
+    "count_one": "{{count}} equipo Windows",
+    "count_other": "{{count}} equipos Windows",
+    "noneYet": "Aún sin equipos",
+    "search": "Buscar equipos por nombre…",
+    "noMatch": "Ningún equipo coincide con «{{query}}».",
+    "selectAll": "Seleccionar todos los equipos Windows",
+    "selected_one": "equipo seleccionado",
+    "selected_other": "equipos seleccionados",
+    "addLater": "Ninguno seleccionado. Puedes añadir equipos más tarde.",
+    "vms": "Máquinas virtuales",
+    "vmsHint": "Las VMs de un entorno. También puedes añadirlas más tarde.",
+    "toggle": "Respaldar también equipos Windows",
+    "toggleHint": "Carpetas de clientes y servidores Windows con el agente de copia, con la programación, el repositorio y el modo de copia de este trabajo.",
+    "keep": "Copias que conservar por equipo",
+    "keepHint": "La retención de más abajo se aplica solo a las VMs.",
+    "notEncrypted": "El cifrado de este trabajo cubre sus copias de VMs. Los archivos de los equipos Windows se guardan sin cifrar.",
+    "repositoryType": "El repositorio {{repository}} no puede guardar archivos de equipos Windows. Elige un repositorio local, SMB o S3.",
+    "emptyPlan": "Aún no hay nada seleccionado. El trabajo se guarda y empezará a respaldar cuando añadas equipos.",
+    "emptyJob": "Este trabajo aún no tiene equipos, así que no hay nada que ejecutar. Edítalo para añadir equipos.",
+    "split": "{{vms}} · {{machines}}",
+    "noVmsTitle": "No hay VMs en este trabajo",
+    "noVmsDescription": "Edita el trabajo para añadir VMs.",
+    "group": {
+      "title": "Nueva copia de grupo",
+      "editTitle": "Editar copia de grupo",
+      "description": "Un plan de copia para varios equipos: asigna VMs y equipos Windows del inventario, ahora o más tarde. Comparten la programación, el repositorio y el modo de copia."
     }
   }
 }

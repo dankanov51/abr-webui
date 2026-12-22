@@ -11,6 +11,7 @@ import {
   Globe,
   HardDriveDownload,
   Layers,
+  Monitor,
   Play,
   Server,
   Timer,
@@ -48,6 +49,10 @@ export interface SummaryReplication {
 export interface SummaryData {
   name: string;
   vmCount: number;
+  /** A backup job with Windows machines: how many. */
+  machineCount?: number;
+  /** A backup job with nothing to back up yet: it can be saved, not run. */
+  empty?: boolean;
   totalSizeGB: number;
   /** Effective MB/s used for the backup-window estimate — measured from recent
    *  real runs when available (see CreateJobPage), so the estimate reflects this
@@ -134,10 +139,15 @@ export function JobSummaryPanel({ data, editMode, submitting, onCreate, onCreate
           </>
         ) : (
           <>
-            <SummaryRow icon={Server} label={t("summary.objects")}>
+            <SummaryRow icon={Server} label={t(data.machineCount === undefined ? "summary.objects" : "machines.vms")}>
               <span className="nums font-medium">{data.vmCount}</span>
               <span className="text-muted-foreground"> · {formatStorage(data.totalSizeGB)}</span>
             </SummaryRow>
+            {data.machineCount !== undefined && (
+              <SummaryRow icon={Monitor} label={t("fileBackup.form.machines")}>
+                <span className="nums font-medium">{data.machineCount}</span>
+              </SummaryRow>
+            )}
 
             <SummaryRow icon={Timer} label={t("summary.estBackupWindow")}>
               <span className="nums font-medium">{estSeconds > 0 ? `~${formatDuration(estSeconds)}` : t("common:generic.na")}</span>
@@ -249,12 +259,14 @@ export function JobSummaryPanel({ data, editMode, submitting, onCreate, onCreate
           </div>
         )}
 
+        {data.empty && <p className="text-xs text-muted-foreground">{t("machines.emptyPlan")}</p>}
+
         {/* CTAs */}
         <div className="space-y-2 pt-1">
           <Button className="w-full" disabled={!valid || submitting} onClick={onCreate}>
             {editMode ? t("summary.saveChanges") : isReplication ? t("summary.createReplication") : t("summary.createJob")}
           </Button>
-          {!editMode && (
+          {!editMode && !data.empty && (
             <Button variant="outline" className="w-full" disabled={!valid || submitting} onClick={onCreateAndRun}>
               <Play className="h-4 w-4" />
               {t("summary.createAndRun")}

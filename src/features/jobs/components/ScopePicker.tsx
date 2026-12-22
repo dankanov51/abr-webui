@@ -107,7 +107,7 @@ export function ScopePicker({ selected, onChange }: ScopePickerProps) {
         {groups.length === 0 ? (
           <div className="flex items-center justify-center gap-2 py-10 text-sm text-muted-foreground">
             <Server className="h-4 w-4" />
-            {t("scope.noVmsMatch", { query })}
+            {q ? t("scope.noVmsMatch", { query }) : t("scope.noVmsYet")}
           </div>
         ) : (
           groups.map(([envId, envVms]) => {

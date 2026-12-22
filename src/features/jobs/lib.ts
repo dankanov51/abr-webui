@@ -9,10 +9,12 @@ import {
   Cluster,
   Monitor,
   type LucideIcon,
+  Layers,
 } from "@/lib/icons";
 import type {
   AccentKey,
   BackupJob,
+  VM,
   CopyWindowRule,
   FullBackupSchedule,
   JobType,
@@ -319,6 +321,35 @@ export function jobTypeMeta(type: JobType): JobTypeMeta {
     default:
       return { label: i18n.t("jobs:type.backup"), icon: DatabaseBackup };
   }
+}
+
+/** Whether a job is a group: a backup job with Windows machines beside its VMs, or made to have some. */
+export function isGroupBackup(job: Pick<BackupJob, "type" | "fileBackup">): boolean {
+  return job.type === "backup" && Boolean(job.fileBackup);
+}
+
+/** The kind of a job as its row and page name it. */
+export function jobMeta(job: Pick<BackupJob, "type" | "fileBackup">): JobTypeMeta {
+  return isGroupBackup(job) ? { label: i18n.t("jobs:type.groupBackup"), icon: Layers } : jobTypeMeta(job.type);
+}
+
+/** A backup plan that has no VM and no Windows machine yet: there is nothing to run. */
+export function isEmptyPlan(job: BackupJob): boolean {
+  return (
+    (job.type === "backup" || job.type === "file-backup") && !job.vmIds.length && !job.fileBackup?.agents.length
+  );
+}
+
+/** Whether VMs come from more than one environment. A VM that two of them list counts for both. */
+export function spansEnvironments(vms: readonly VM[], selected: ReadonlySet<string>): boolean {
+  const byEnvironment = new Map<string, Set<string>>();
+  const known = new Set<string>();
+  for (const vm of vms) {
+    if (!selected.has(vm.id)) continue;
+    known.add(vm.id);
+    byEnvironment.set(vm.environmentId, (byEnvironment.get(vm.environmentId) ?? new Set()).add(vm.id));
+  }
+  return known.size > 0 && ![...byEnvironment.values()].some((ids) => ids.size === known.size);
 }
 
 /** Cycle accents so created jobs get a varied dot color. */

@@ -15,16 +15,17 @@ const PROBLEMS: RunProblem[] = ["failed", "stopped", "warning"];
 function useRunSummary(run: JobLastRun | null | undefined): string | null {
   const { t } = useTranslation("jobs");
   if (!run) return null;
+  const noun = run.withMachines ? "machine" : "vm";
   if (run.result === "running") {
     return t("runResult.running", {
       done: run.vmCount - run.running,
       total: run.vmCount,
-      vms: countOf("vm", run.vmCount),
+      vms: countOf(noun, run.vmCount),
     });
   }
   const worst = PROBLEMS.find((result) => run[result] > 0);
   return worst
-    ? t(`runResult.${worst}`, { count: run[worst], total: run.vmCount, vms: countOf("vm", run.vmCount) })
+    ? t(`runResult.${worst}`, { count: run[worst], total: run.vmCount, vms: countOf(noun, run.vmCount) })
     : null;
 }
 

@@ -17,6 +17,8 @@ import type { BackupJob } from "@/types";
  *  out what the signed-in role does not allow. */
 interface JobActionsMenuProps {
   job: BackupJob;
+  /** The job has nothing to back up yet, so it cannot be started. */
+  runBlocked?: boolean;
   onRun?: () => void;
   onRunFull?: () => void;
   /** Stop the job's in-flight run. Absent when it has none — the item is then
@@ -33,6 +35,7 @@ interface JobActionsMenuProps {
 /** Per-row actions. Clicks stop propagation so the row's navigation doesn't fire. */
 export function JobActionsMenu({
   job,
+  runBlocked = false,
   onRun,
   onRunFull,
   onStopRun,
@@ -59,7 +62,7 @@ export function JobActionsMenu({
       <DropdownMenuContent align="end" onClick={stop}>
         {onRun && (
           <DropdownMenuItem
-            disabled={running || disabled}
+            disabled={running || disabled || runBlocked}
             onSelect={(e) => {
               e.preventDefault();
               onRun();
@@ -71,7 +74,7 @@ export function JobActionsMenu({
         )}
         {runFull && (
           <DropdownMenuItem
-            disabled={running || disabled}
+            disabled={running || disabled || runBlocked}
             onSelect={(e) => {
               e.preventDefault();
               runFull();

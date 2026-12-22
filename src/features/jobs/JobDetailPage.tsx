@@ -49,7 +49,8 @@ import {
   fullScheduleLabel,
   jobHasActiveRun,
   jobScheduleLabel,
-  jobTypeMeta,
+  isEmptyPlan,
+  jobMeta,
   retentionLabel,
 } from "./lib";
 import { ActiveRunPanel } from "./components/ActiveRunPanel";
@@ -58,6 +59,7 @@ import { LastRunSummary } from "./components/LastRunSummary";
 import { LastRunProblems, lastRunAsSession } from "./components/RunOutcome";
 import { ThroughputChart } from "./components/ThroughputChart";
 import { RunHistoryTable } from "./components/RunHistoryTable";
+import { countOf } from "@/lib/count";
 import { JobObjectsTab } from "./components/JobObjectsTab";
 import { JobSettingsTab } from "./components/JobSettingsTab";
 import { DeleteJobDialog, deletedDescription, replicaOf } from "./components/DeleteJobDialog";
@@ -166,7 +168,7 @@ export default function JobDetailPage() {
   // Wider than `running`: also the last run the page shows as Running, and a
   // session of this job that is queued or running but not yet counted.
   const deleteBlocked = jobHasActiveRun(job, jobSessions);
-  const { icon: TypeIcon, label: typeLabel } = jobTypeMeta(job.type);
+  const { icon: TypeIcon, label: typeLabel } = jobMeta(job);
   const copy = job.copy;
   // A copy job that picked no VMs covers every VM its sources back up.
   const vmCount = copyJobVmIds(job, { jobs, restorePoints, vms }).length;
@@ -187,8 +189,11 @@ export default function JobDetailPage() {
    * one takes the right to open inventory backups, which hold a cluster's keys. */
   const inventory = job.inventoryBackup;
   /** A job that backs up configuration, not VMs. */
-  /* A file-backup job backs up folders of a Windows machine, through its agent. */
-  const files = job.fileBackup;
+  /* A file-backup job backs up folders of Windows machines, through their agents. */
+  const files = job.type === "file-backup" ? job.fileBackup : undefined;
+  /* A group has such machines beside its VMs. */
+  const machineCount = job.fileBackup?.agents.length ?? 0;
+  const empty = isEmptyPlan(job);
   const noVms = Boolean(config || inventory || files);
   const canEdit = mayEdit && (!config || mayExport) && (!inventory || mayOpenInventoryBackups);
 
@@ -271,7 +276,7 @@ export default function JobDetailPage() {
                 <Button
                   variant="default"
                   onClick={() => handleRun()}
-                  disabled={running}
+                  disabled={running || empty}
                   title={copy ? t("actions.runNowCopyHint") : t("actions.runNowHint")}
                 >
                   <Play className="h-4 w-4" />
@@ -281,7 +286,7 @@ export default function JobDetailPage() {
                   <DropdownMenuTrigger asChild>
                     <Button
                       variant="default"
-                      disabled={running}
+                      disabled={running || empty}
                       aria-label={t("actions.runOptions")}
                       className="border-l border-primary-foreground/20 px-2"
                     >
@@ -316,7 +321,7 @@ export default function JobDetailPage() {
               <Button
                 variant="default"
                 onClick={() => handleRun()}
-                disabled={running}
+                disabled={running || empty}
                 title={config ? t("actions.runNowConfigHint") : inventory ? t("inventoryBackups:details.runNowHint") : t("actions.runNowHint")}
               >
                 <Play className="h-4 w-4" />
@@ -369,6 +374,12 @@ export default function JobDetailPage() {
           </div>
         </div>
       ) : null}
+      {empty && (
+        <div className="flex items-start gap-2.5 border border-info/30 bg-info/[0.06] px-3 py-2.5" role="status">
+          <Server className="mt-0.5 h-4 w-4 shrink-0 text-info" aria-hidden="true" />
+          <p className="min-w-0 flex-1 text-xs text-foreground">{t("machines.emptyJob")}</p>
+        </div>
+      )}
       <LastRunProblems run={job.lastRun} />
       {waitingForWindow && copy && (
         <div className="flex items-start gap-2.5 border border-info/30 bg-info/[0.06] px-3 py-2.5" role="status">
@@ -456,10 +467,12 @@ export default function JobDetailPage() {
           icon={Server}
           tone="neutral"
           label={t("detailStats.objects")}
-          value={<span className="nums">{vmCount}</span>}
+          value={<span className="nums">{vmCount + machineCount}</span>}
           hint={
             copy && !job.vmIds.length
               ? t("copy.scope.allVms")
+              : machineCount
+              ? t("machines.split", { vms: countOf("vm", vmCount), machines: t("machines.count", { count: machineCount }) })
               : t("detailStats.inScope", { noun: vmCount === 1 ? "VM" : "VMs" })
           }
         />
@@ -583,7 +596,10 @@ export default function JobDetailPage() {
                     </>
                   ) : files ? (
                     <>
-                      <Detail label={t("fileBackup.form.machine")} value={files.agent.name ?? files.agent.id ?? t("common:generic.na")} />
+                      <Detail
+                        label={t("fileBackup.form.machines")}
+                        value={files.agents.map((agent) => agent.name ?? agent.id).join(", ") || t("machines.noneYet")}
+                      />
                       <Detail label={t("fileBackup.form.repository")} value={files.repository.name ?? files.repository.id ?? t("common:generic.na")} />
                       <Detail label={t("backupMode.title")} value={t(`runType.${files.backupMode}`)} />
                       {files.backupMode !== "full" && (
