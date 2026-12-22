@@ -5,6 +5,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 ## Unreleased
 
 ### Changed
+- Adding an SMB / CIFS share needs only its path and an account: the appliance mounts the share itself, and again after
+  a restart. The folder is asked for only with "Already mounted on this appliance" on, for a share mounted by hand.
 - The console is branded SYS-PROTECT: logo, favicon, sign-in animation, page title, texts in every language and the
   names of downloaded files. Settings → About says that it is based on AltaStor. Identifiers shared with abr-core and
   the nodes keep their names (the Proxmox VE role AltaStorBackup, paths, packages).

@@ -1365,6 +1365,7 @@ function mapRepository(r: Dict): Repository {
             hostUsername: strOrNull(r.host_username),
           }
         : null,
+    mountedByAppliance: str(r.type) === "smb" && asDict(r.metadata).managed_mount === true,
     isDefault: r.default === true,
     isInitial: r.initial === true,
     shared: r.support_hyperv === true,
@@ -3306,11 +3307,11 @@ export async function createRepository(
   if (wireType === "s3" && input.s3) {
     body.s3 = s3ConfigWireBody(input.s3);
   }
-  // An SMB repository's address is its share; the path is where the
-  // appliance mounts it.
+  // An SMB repository's address is its share. A path is only sent for a share
+  // mounted by hand; without one the appliance mounts the share itself.
   if (wireType === "smb" && input.share) {
     delete body.address;
-    Object.assign(body, { path: input.path }, shareWireFields(input.share));
+    Object.assign(body, input.path ? { path: input.path } : {}, shareWireFields(input.share));
     if (input.hostAccount?.username) Object.assign(body, hostAccountWireFields(input.hostAccount));
   }
   if (input.force) body.force = true;
@@ -3388,12 +3389,13 @@ export async function testS3RepositoryConnection(s3: S3RepositoryConfig): Promis
 /**
  * Pre-create SMB test (POST /repositories/test-smb), the same check an add
  * runs without adding anything: that the folder is the share mounted on this
- * appliance, that the account opens it from a Hyper-V host, and with a host
- * account, that the share locks sessions (a probe session opened, written,
- * locked and refused every change, as both accounts).
+ * appliance (without a path, the appliance mounts it for the test), that the
+ * account opens it from a Hyper-V host, and with a host account, that the share
+ * locks sessions (a probe session opened, written, locked and refused every
+ * change, as both accounts).
  */
 export async function testSmbRepositoryConnection(input: SmbConnectionTestInput): Promise<S3ConnectionTestResult> {
-  const body: Dict = { type: "smb", path: input.path, ...shareWireFields(input.share) };
+  const body: Dict = { type: "smb", ...(input.path && { path: input.path }), ...shareWireFields(input.share) };
   if (input.hostAccount?.username) Object.assign(body, hostAccountWireFields(input.hostAccount));
   const res = asDict(await request<Dict>("/repositories/test-smb", { method: "POST", body: JSON.stringify(body) }));
   return {
