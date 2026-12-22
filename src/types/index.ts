@@ -581,7 +581,10 @@ export interface JobLastRun {
   failed: number;
   stopped: number;
   running: number;
+  /** Its VMs, and its Windows machines. */
   vms: JobLastRunVm[];
+  /** The run covered Windows machines too, so what it counts are not only VMs. */
+  withMachines?: boolean;
 }
 
 /** How a backup job goes on after its first full backup: a full every time,
@@ -649,18 +652,42 @@ export interface BackupJob {
    *  whose configuration they back up, where to and under which secrets.
    *  Such a job has no VMs, retention, full schedules or options either. */
   inventoryBackup?: InventoryBackupSettings;
-  /** For file-backup jobs (type === "file-backup"): the Windows machine whose
-   *  agent backs up the folders, and where to. No VMs, retention or options. */
+  /** For file-backup jobs (type === "file-backup"): the Windows machines whose
+   *  agents back up the folders, and where to. No VMs, retention or options.
+   *  A backup job has it too when it is a group: Windows machines beside its
+   *  VMs, with the job's schedule, repository and backup mode. */
   fileBackup?: FileBackupSettings;
 }
 
 /* -------------------- file backups of Windows machines -------------------- */
 
-/** What a file-backup job does: the backup agent of one Windows machine reads
- *  the folders, leaves out the exclusions and sends them through the server
- *  into one repository, which keeps the newest `keep`. */
+/** The last backup of a machine stored; `type` is null when the appliance
+ *  recorded none. */
+export interface FileBackupStored {
+  at: string | null;
+  name: string | null;
+  type: BackupMode | null;
+  sizeBytes: number;
+  files: number;
+  bytes: number;
+  skipped: number;
+}
+
+/** One Windows machine of a job. Each has backups of its own. */
+export interface FileBackupMachine {
+  id: string;
+  name: string | null;
+  /** Null before its first backup. */
+  lastResult: FileBackupStored | null;
+}
+
+/** What a file-backup job does: the backup agent of each of its Windows
+ *  machines reads the folders, leaves out the exclusions and sends them
+ *  through the server into one repository, which keeps the newest `keep` of
+ *  every machine. */
 export interface FileBackupSettings {
-  agent: { id: string | null; name: string | null };
+  /** Also none: machines can be added later. */
+  agents: FileBackupMachine[];
   repository: { id: string | null; name: string | null };
   /** "C:\Users", "D:\Data" */
   paths: string[];
@@ -671,27 +698,28 @@ export interface FileBackupSettings {
   /** Days until an incremental or differential job takes a new full backup;
    *  0: only its first one is full. */
   fullEveryDays: number;
-  /** Null: the job runs only when started. */
+  /** Null: the job runs only when started. Also null in a backup job, whose
+   *  own schedule counts. */
   schedule: FullBackupSchedule | null;
-  /** The last backup stored; null before the first. `type` is null when the
-   *  appliance recorded none. */
-  lastResult: {
-    at: string | null;
-    name: string | null;
-    type: BackupMode | null;
-    sizeBytes: number;
-    files: number;
-    bytes: number;
-    skipped: number;
-  } | null;
+}
+
+/** The Windows machines of a backup job as its form sends them. */
+export interface GroupFilesInput {
+  /** Empty takes every machine out. */
+  agentIds: string[];
+  /** Left out when no machine is to be backed up: what the job has stays. */
+  paths?: string[];
+  excludes?: string[];
+  keep?: number;
+  fullEveryDays?: number;
 }
 
 /** A file-backup job as its form sends it (POST /jobs/file-backup, PATCH). */
 export interface FileBackupJobInput {
   name: string;
   description: string;
-  /** On creation only: the machine cannot be changed afterwards. */
-  agentId?: string;
+  /** The machines; none are needed yet. */
+  agentIds: string[];
   repositoryId: string;
   paths: string[];
   excludes: string[];

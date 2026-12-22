@@ -77,6 +77,7 @@ export const router = createBrowserRouter([
       { path: "jobs", element: <JobsPage /> },
       { path: "jobs/new", element: <Navigate to="/jobs/new/backup" replace /> },
       { path: "jobs/new/backup", element: <CreateJobPage kind="backup" /> },
+      { path: "jobs/new/group", element: <CreateJobPage key="group" kind="backup" group /> },
       { path: "jobs/new/backup-copy", element: <CreateJobPage kind="backup-copy" /> },
       { path: "jobs/new/replication", element: <CreateJobPage kind="replication" /> },
       { path: "jobs/new/config-backup", element: <ConfigBackupJobPage /> },

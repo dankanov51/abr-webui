@@ -53,7 +53,7 @@ import { DatabaseBackup } from "@/lib/icons";
 import { copyJobVmIds } from "@/lib/backup-copy";
 import { sourceJobProblem, vmPlatformLookup } from "@/lib/replication";
 import { deletedDescription, replicaOf } from "./components/DeleteJobDialog";
-import { accentColor, jobHasActiveRun, jobScheduleLabel, jobTypeMeta } from "./lib";
+import { accentColor, isEmptyPlan, jobHasActiveRun, jobMeta, jobScheduleLabel, jobTypeMeta } from "./lib";
 import { JobActionsMenu } from "./components/JobActionsMenu";
 import { CancelRunDialog } from "@/components/CancelRunButton";
 import { DeleteJobDialog } from "./components/DeleteJobDialog";
@@ -162,19 +162,11 @@ export default function JobsPage() {
     return map;
   }, [repositories]);
 
-  // A backup job needs somewhere to read from and somewhere to write to —
-  // gate the create action rather than let the wizard open onto a dead end
-  // (no VMs to select, no repository to store into).
-  const noEnvironments = environments.length === 0;
+  // A backup job needs somewhere to write to. What it backs up is chosen in
+  // the wizard, or added to the job later, so an empty inventory is no reason
+  // to refuse one.
   const noRepositories = repositories.length === 0;
-  const addJobBlockedReason =
-    noEnvironments && noRepositories
-      ? t("page.addJobNeedsBoth")
-      : noEnvironments
-        ? t("page.addJobNeedsEnv")
-        : noRepositories
-          ? t("page.addJobNeedsRepo")
-          : null;
+  const addJobBlockedReason = noRepositories ? t("page.addJobNeedsRepo") : null;
   // A copy job needs backups to copy, and a repository other than theirs.
   const addCopyJobBlockedReason =
     !jobs.some((j) => j.type === "backup") && restorePoints.length === 0
@@ -398,7 +390,7 @@ export default function JobsPage() {
         accessorFn: (j) => `${j.name} ${j.scopeSummary}${j.state === "disabled" ? ` ${JOB_DISABLED_META.label}` : ""}`,
         cell: ({ row }) => {
           const job = row.original;
-          const { icon: TypeIcon, label } = jobTypeMeta(job.type);
+          const { icon: TypeIcon, label } = jobMeta(job);
           /* Enablement rides with the job's identity, not with its last result —
              that column is about the run, and only the run. It reads as the whole
              row going quiet (see `rowClassName`), so the accent drops out here
@@ -544,14 +536,14 @@ export default function JobsPage() {
         id: "objects",
         header: t("table.objects"),
         meta: { tooltip: t("table.objectsHint") },
-        accessorFn: (j) => vmCountByJob.get(j.id) ?? j.vmIds.length,
+        accessorFn: (j) => (vmCountByJob.get(j.id) ?? j.vmIds.length) + (j.fileBackup?.agents.length ?? 0),
         // The configuration is no VM: a 0 there would read as a job that
         // protects nothing.
-        cell: ({ row }) => (
+        cell: ({ row, getValue }) => (
           <span className="nums text-sm tabular-nums">
-            {row.original.type === "config-backup" || row.original.type === "inventory-backup" || row.original.type === "file-backup"
+            {row.original.type === "config-backup" || row.original.type === "inventory-backup"
               ? "—"
-              : (vmCountByJob.get(row.original.id) ?? row.original.vmIds.length)}
+              : getValue<number>()}
           </span>
         ),
       },
@@ -582,6 +574,7 @@ export default function JobsPage() {
           <div className="flex justify-end">
             <JobActionsMenu
               job={row.original}
+              runBlocked={isEmptyPlan(row.original)}
               onRun={canStart ? () => handleRun(row.original) : undefined}
               onRunFull={canStart ? () => handleRun(row.original, true) : undefined}
               onStopRun={
@@ -609,7 +602,7 @@ export default function JobsPage() {
       <PageHeader
         title={t("page.title")}
         description={t("page.description")}
-        /* Five buttons need the whole line until the window is very wide:
+        /* Seven buttons need the whole line until the window is very wide:
            beside the title they take over a thousand pixels. */
         className="sm:flex-col sm:items-start min-[1760px]:flex-row min-[1760px]:items-end"
         actions={
@@ -657,6 +650,12 @@ export default function JobsPage() {
                     blockedReason={addCopyJobBlockedReason}
                     onClick={() => navigate("/jobs/new/backup-copy")}
                     label={t("page.addCopyJob")}
+                    variant="outline"
+                  />
+                  <AddJobButton
+                    blockedReason={addJobBlockedReason}
+                    onClick={() => navigate("/jobs/new/group")}
+                    label={t("page.addGroupJob")}
                     variant="outline"
                   />
                   <AddJobButton blockedReason={addJobBlockedReason} onClick={() => navigate("/jobs/new/backup")} />

@@ -220,6 +220,7 @@ function toJobPatchPayload(patch: JobPatch): Partial<api.CreateJobPayload> {
   if (patch.accent !== undefined) out.accent = patch.accent;
   if (patch.replication !== undefined) out.replication = patch.replication;
   if (patch.copy !== undefined) out.copy = patch.copy;
+  if (patch.files !== undefined) out.files = patch.files;
   return out;
 }
 

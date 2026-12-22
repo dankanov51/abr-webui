@@ -32,6 +32,7 @@ import { currentZoneName, displayTimeZone } from "@/lib/time";
 import { deleteRunName, fileRestoreRunName, restoreRunName, verifyRunName } from "@/lib/format";
 import { readableApplianceText } from "@/lib/applianceText";
 import { uniqueVms } from "@/lib/vmSize";
+import i18n from "@/i18n";
 import { copyScopeSummary, mapBackupCopy, mapCopySource, windowRuleToWire } from "@/lib/backup-copy";
 import { configBackupScopeSummary } from "@/lib/config-backup";
 import { inventoryBackupScopeSummary } from "@/lib/inventory-backup";
@@ -64,6 +65,7 @@ import type {
   InventoryBackupGuideRequest,
   FileBackupJobInput,
   FileBackupSettings,
+  FileBackupStored,
   InventoryBackupJobInput,
   InventoryBackupJobSaved,
   InventoryBackupList,
@@ -90,6 +92,7 @@ import type {
   EnvironmentVsphereAccess,
   EnvironmentType,
   FullBackupSchedule,
+  GroupFilesInput,
   Host,
   Hypervisor,
   HyperVVmDetails,
@@ -1121,10 +1124,13 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   const replication = type === "replication" ? mapReplication(job.replication, job.schedule != null) : undefined;
   const configBackup = type === "config-backup" ? mapConfigBackup(job) : undefined;
   const inventoryBackup = type === "inventory-backup" ? mapInventoryBackupSettings(job) : undefined;
-  const fileBackup = type === "file-backup" ? mapFileBackupSettings(job) : undefined;
+  // A backup job has one when it is a group, with Windows machines beside its VMs.
+  const fileBackup =
+    type === "file-backup" || (type === "backup" && job.file_backup != null) ? mapFileBackupSettings(job) : undefined;
+  const filesOnly = type === "file-backup" ? fileBackup : undefined;
 
-  const scopeSummary = fileBackup
-    ? fileBackupScopeSummary(fileBackup)
+  const scopeSummary = filesOnly
+    ? fileBackupScopeSummary(filesOnly)
     : configBackup
     ? configBackupScopeSummary(configBackup)
     : inventoryBackup
@@ -1133,7 +1139,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     ? copyScopeSummary(copy, vmIds.length)
     : replication
       ? replicationScopeSummary(replication)
-      : (str(inventory.name) ? `${str(inventory.name)} · ` : "") + `${vmCount} VM${vmCount === 1 ? "" : "s"}`;
+      : groupScopeSummary(str(inventory.name), vmCount, fileBackup?.agents.length ?? 0);
 
   return {
     id,
@@ -1144,7 +1150,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     scopeSummary,
     repositoryId: str(repo.id),
     schedule: mapSchedule(asDict(job.schedule)),
-    ...((type === "backup" || configBackup || inventoryBackup || fileBackup) && job.schedule == null ? { manual: true } : {}),
+    ...((type === "backup" || configBackup || inventoryBackup || filesOnly) && job.schedule == null ? { manual: true } : {}),
     ...(type === "backup" ? { backupMode: backupModeOf(job.backup_mode, "incremental") } : {}),
     activeFullSchedule: mapFullSchedule(job.active_full_schedule),
     syntheticFullSchedule: mapFullSchedule(job.synthetic_full_schedule),
@@ -1163,7 +1169,12 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     // It counts VMs. A config-backup job has none: its run counts as one
     // nameless VM, and `configBackup.lastResults` says what went where.
     // So does an inventory-backup job's (ABR-813), with `inventoryBackup.lastResults`.
-    lastRun: configBackup || inventoryBackup || fileBackup ? null : lastRun,
+    // A file-backup job of several machines says what became of each.
+    lastRun: configBackup || inventoryBackup || (filesOnly && filesOnly.agents.length < 2)
+        ? null
+        : lastRun && fileBackup
+          ? { ...lastRun, withMachines: true }
+          : lastRun,
     lastRunAt: strOrNull(job.last_run_at),
     clockWarnings: (Array.isArray(job.clock_anomalies) ? job.clock_anomalies : [])
       .map((anomaly) => str(asDict(anomaly).message))
@@ -1192,33 +1203,57 @@ function backupModeOf<T extends BackupMode | null>(raw: unknown, fallback: T): B
 /** A file-backup job's `file_backup` and schedule → the console shape. */
 function mapFileBackupSettings(job: Dict): FileBackupSettings {
   const raw = asDict(job.file_backup);
-  const agent = asDict(raw.agent);
   const repository = asDict(raw.repository);
-  const last = raw.last_result == null ? null : asDict(raw.last_result);
+  // An appliance from when a job had one machine names it alone
+  const machines = Array.isArray(raw.agents)
+    ? raw.agents.map(asDict)
+    : [{ ...asDict(raw.agent), last_result: raw.last_result }];
   return {
-    agent: { id: strOrNull(agent.id), name: strOrNull(agent.name) },
+    agents: machines
+      .filter((machine) => str(machine.id))
+      .map((machine) => ({
+        id: str(machine.id),
+        name: strOrNull(machine.name),
+        lastResult: machine.last_result == null ? null : mapFileBackupStored(asDict(machine.last_result)),
+      })),
     repository: { id: strOrNull(repository.id), name: strOrNull(repository.name) },
     paths: strList(raw.paths),
     excludes: strList(raw.excludes),
     keep: num(raw.keep, 14),
     backupMode: backupModeOf(raw.backup_mode, "full"),
     fullEveryDays: num(raw.full_every_days),
-    schedule: mapFullSchedule(job.schedule),
-    lastResult: last && {
-      at: strOrNull(last.at),
-      name: strOrNull(last.name),
-      type: backupModeOf(last.type, null),
-      sizeBytes: num(last.size_bytes),
-      files: num(last.files),
-      bytes: num(last.bytes),
-      skipped: num(last.skipped_count),
-    },
+    schedule: str(job.job_type) === "file-backup" ? mapFullSchedule(job.schedule) : null,
   };
 }
 
-/** "FS01 · C:\Users, D:\Data" */
+function mapFileBackupStored(last: Dict): FileBackupStored {
+  return {
+    at: strOrNull(last.at),
+    name: strOrNull(last.name),
+    type: backupModeOf(last.type, null),
+    sizeBytes: num(last.size_bytes),
+    files: num(last.files),
+    bytes: num(last.bytes),
+    skipped: num(last.skipped_count),
+  };
+}
+
+/** "FS01, WS17 · C:\Users, D:\Data"; past three machines, how many there are. */
 export function fileBackupScopeSummary(settings: FileBackupSettings): string {
-  return [settings.agent.name ?? settings.agent.id ?? "?", settings.paths.join(", ")].filter(Boolean).join(" · ");
+  const { agents } = settings;
+  const machines =
+    agents.length > 0 && agents.length <= 3
+      ? agents.map((agent) => agent.name ?? agent.id).join(", ")
+      : i18n.t("jobs:machines.count", { count: agents.length });
+  return [machines, settings.paths.join(", ")].filter(Boolean).join(" · ");
+}
+
+/** "vCenter · 3 VMs", with the Windows machines of a group: "… + 2 Windows machines". */
+export function groupScopeSummary(inventoryName: string, vmCount: number, machineCount: number): string {
+  if (!vmCount && !machineCount) return i18n.t("jobs:machines.noneYet");
+  const vms = (inventoryName ? `${inventoryName} · ` : "") + `${vmCount} VM${vmCount === 1 ? "" : "s"}`;
+  const machines = i18n.t("jobs:machines.count", { count: machineCount });
+  return [vmCount ? vms : "", machineCount ? machines : ""].filter(Boolean).join(" + ");
 }
 
 /** A config-backup job's `config_backup` and schedule → the console shape. */
@@ -2280,6 +2315,8 @@ export interface CreateJobPayload {
   copy?: BackupCopySettings;
   /** Replication jobs: source, target and when they run. */
   replication?: ReplicationInput;
+  /** Backup jobs: the Windows machines of a group. Omitted leaves them as they are. */
+  files?: GroupFilesInput;
 }
 
 /** Domain Schedule → orchestrator schedule dict. */
@@ -2403,6 +2440,18 @@ function createJobBody(payload: Partial<CreateJobPayload>): Dict {
     body.vms = vmIds;
     body.vm_ids = vmIds;
     body.vm_names = vmNames;
+  } else if (payload.vmIds && (payload.type ?? "backup") === "backup") {
+    // A backup job may have no VM: a new one gets them later, an edit takes them out
+    body.vms = [];
+  }
+  if (payload.files) {
+    body.file_backup = {
+      agent_ids: payload.files.agentIds,
+      paths: payload.files.paths,
+      excludes: payload.files.excludes,
+      keep: payload.files.keep,
+      full_every_days: payload.files.fullEveryDays,
+    };
   }
   if (inventoryId) body.inventory_id = inventoryId;
   if (payload.repositoryId) body.repo_id = payload.repositoryId;
@@ -2656,12 +2705,12 @@ const FILE_BACKUP_SCHEDULE: FullBackupSchedule = {
   dayOfMonth: 1,
 };
 
-/** A new file-backup job (`POST /jobs/file-backup`) for a Windows machine with the backup agent. */
+/** A new file-backup job (`POST /jobs/file-backup`) for Windows machines with the backup agent. */
 export async function createFileBackupJob(input: FileBackupJobInput): Promise<BackupJob> {
   const body: Dict = {
     name: input.name,
     description: input.description,
-    agent_id: input.agentId,
+    agent_ids: input.agentIds,
     repo_id: input.repositoryId,
     paths: input.paths,
     excludes: input.excludes,
@@ -2685,7 +2734,7 @@ export async function createFileBackupJob(input: FileBackupJobInput): Promise<Ba
   return mapJob(created, useWorldStore.getState().sessions);
 }
 
-/** Changes a file-backup job; its machine stays, and so does an unchanged schedule. */
+/** Changes a file-backup job; an unchanged schedule stays as it is. */
 export async function updateFileBackupJob(id: string, patch: Partial<FileBackupJobInput>): Promise<BackupJob> {
   const current = useWorldStore.getState().jobs.find((j) => j.id === id);
   const enabled = patch.enabled ?? current?.state !== "disabled";
@@ -2693,6 +2742,7 @@ export async function updateFileBackupJob(id: string, patch: Partial<FileBackupJ
   if (patch.name !== undefined) body.name = patch.name;
   if (patch.description !== undefined) body.description = patch.description;
   if (patch.repositoryId) body.repo_id = patch.repositoryId;
+  if (patch.agentIds !== undefined) body.agent_ids = patch.agentIds;
   if (patch.paths !== undefined) body.paths = patch.paths;
   if (patch.excludes !== undefined) body.excludes = patch.excludes;
   if (patch.keep !== undefined) body.keep = patch.keep;

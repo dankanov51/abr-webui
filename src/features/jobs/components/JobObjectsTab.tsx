@@ -20,6 +20,7 @@ import { copyJobVmIds } from "@/lib/backup-copy";
 import type { BackupJob, ProtectionStatus, RestorePoint, VM } from "@/types";
 import type { VmDetailOrigin } from "@/features/inventory/VmDetailPage";
 import { VmIcon } from "@/features/inventory/components/VmIcon";
+import { FileBackupResult } from "./FileBackupJobDetails";
 import { osFamilyLabel } from "@/features/inventory/components/vm-presentation";
 
 interface Props {
@@ -213,12 +214,14 @@ export function JobObjectsTab({ job }: Props) {
         emptyState={
           <EmptyState
             icon={Server}
-            title={t("objects.vmEmptyTitle")}
-            description={t("objects.vmEmptyDescription")}
+            title={t(job.type === "backup" ? "machines.noVmsTitle" : "objects.vmEmptyTitle")}
+            description={t(job.type === "backup" ? "machines.noVmsDescription" : "objects.vmEmptyDescription")}
             compact
           />
         }
       />
+
+      {job.fileBackup && <FileBackupResult settings={job.fileBackup} group />}
     </div>
   );
 }

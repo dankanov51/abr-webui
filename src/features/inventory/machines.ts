@@ -9,7 +9,7 @@
  * so both are listed together, with the same columns: the column that differs
  * by source (the host of a VM, the agent of a Windows machine) is "Location".
  */
-import type { BackupJob, ProtectionStatus, VM, WindowsAgent } from "@/types";
+import type { BackupJob, FileBackupStored, ProtectionStatus, VM, WindowsAgent } from "@/types";
 // Relative, so `npm test` (plain Node) can load this module.
 import { vmSizeGB } from "../../lib/vmSize.ts";
 
@@ -81,13 +81,27 @@ export interface AgentLabels {
   lastFailed: string;
 }
 
-/** The file-backup jobs of an agent's machine. */
+/** The jobs that back up an agent's machine: file-backup jobs, and backup jobs that have it beside their VMs. */
 export function jobsOfAgent(agent: WindowsAgent, jobs: readonly BackupJob[]): BackupJob[] {
-  return jobs.filter((j) => j.type === "file-backup" && j.fileBackup?.agent.id === agent.id);
+  return jobs.filter((j) => j.fileBackup?.agents.some((a) => a.id === agent.id));
 }
 
-function resultTime(job: BackupJob): number {
-  const at = job.fileBackup?.lastResult?.at;
+/** The last backup a job stored of this machine. */
+function lastOf(job: BackupJob, agent: WindowsAgent): FileBackupStored | null {
+  return job.fileBackup?.agents.find((a) => a.id === agent.id)?.lastResult ?? null;
+}
+
+/** Whether the job's last run failed for this machine. Its other machines and VMs do not count, where the appliance
+ *  tells them apart. */
+function failedFor(job: BackupJob, agent: WindowsAgent): boolean {
+  if (!job.lastRun) return job.lastStatus === "failed";
+  return job.lastRun.vms.some(
+    (vm) => vm.result === "failed" && (vm.vmId === agent.id || vm.vmName === agent.hostname),
+  );
+}
+
+function resultTime(last: FileBackupStored | null): number {
+  const at = last?.at;
   const time = at ? new Date(at).getTime() : NaN;
   return Number.isNaN(time) ? 0 : time;
 }
@@ -100,8 +114,8 @@ export function agentRow(
   const own = jobsOfAgent(agent, jobs);
   // The job with the newest stored backup speaks for the machine; before the
   // first backup, the first job.
-  const job = [...own].sort((a, b) => resultTime(b) - resultTime(a))[0];
-  const last = job?.fileBackup?.lastResult ?? null;
+  const job = [...own].sort((a, b) => resultTime(lastOf(b, agent)) - resultTime(lastOf(a, agent)))[0];
+  const last = job ? lastOf(job, agent) : null;
 
   let protection: ProtectionStatus = "unprotected";
   let protectionNote: string | undefined = labels.noJob;
@@ -109,7 +123,7 @@ export function agentRow(
     if (!last?.at) {
       protection = "warning";
       protectionNote = labels.noBackupYet;
-    } else if (job.lastStatus === "failed") {
+    } else if (failedFor(job, agent)) {
       protection = "warning";
       protectionNote = labels.lastFailed;
     } else {
@@ -122,7 +136,7 @@ export function agentRow(
     (sum, v) => sum + Math.max(0, (v.sizeBytes ?? 0) - (v.freeBytes ?? 0)),
     0,
   );
-  const backupBytes = own.reduce((sum, j) => sum + (j.fileBackup?.lastResult?.sizeBytes ?? 0), 0);
+  const backupBytes = own.reduce((sum, j) => sum + (lastOf(j, agent)?.sizeBytes ?? 0), 0);
 
   return {
     key: `agent:${agent.id}`,

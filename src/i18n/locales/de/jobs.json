@@ -71,7 +71,8 @@
     "backupCopy": "Backup-Kopie",
     "backup": "Backup",
     "configBackup": "Konfigurationssicherung",
-    "fileBackup": "Windows-Dateisicherung"
+    "fileBackup": "Windows-Dateisicherung",
+    "groupBackup": "Group Backup"
   },
   "runType": {
     "full": "Vollständig",
@@ -102,7 +103,8 @@
       "differential": "Der erste Lauf ist eine Vollsicherung. Jeder weitere Lauf speichert die Dateien, die sich seit dieser Vollsicherung geändert haben. Eine Wiederherstellung braucht nur die Vollsicherung und eine differenzielle Sicherung."
     },
     "filesNoFulls": "Ohne weitere Vollsicherungen braucht jede neue Sicherung alle früheren, daher kann keine entfernt werden, egal wie viele aufbewahrt werden sollen. Geben Sie unten eine Anzahl Tage an, um das zu vermeiden.",
-    "agentTooOld": "{{name}} hat den Agent {{version}}. Inkrementelle und differenzielle Sicherungen brauchen den Agent 1.3.0 oder neuer. Bis zum Update wird jeder Lauf als Vollsicherung gespeichert."
+    "agentTooOld": "{{name}} hat den Agent {{version}}. Inkrementelle und differenzielle Sicherungen brauchen den Agent 1.3.0 oder neuer. Bis zum Update wird jeder Lauf als Vollsicherung gespeichert.",
+    "agentsTooOld": "{{names}} haben einen Agent älter als 1.3.0. Inkrementelle und differenzielle Sicherungen brauchen Agent 1.3.0 oder neuer; bis zur Aktualisierung wird jeder ihrer Läufe als Vollsicherung abgelegt."
   },
   "state": {
     "on": "Ein",
@@ -196,12 +198,11 @@
     "title": "Backup",
     "description": "Alle Backup-Jobs und die zugehörigen Wiederherstellungspunkte.",
     "addJob": "Backup-Job hinzufügen",
-    "addJobNeedsBoth": "Verbinden Sie eine Umgebung und fügen Sie ein Repository hinzu, bevor Sie einen Backup-Job erstellen.",
-    "addJobNeedsEnv": "Verbinden Sie eine Umgebung, bevor Sie einen Backup-Job erstellen.",
     "addJobNeedsRepo": "Fügen Sie ein Repository hinzu, bevor Sie einen Backup-Job erstellen.",
     "addConfigJob": "Konfigurationssicherungs-Job hinzufügen",
     "addConfigJobNeedsRepo": "Fügen Sie zuerst ein Repository hinzu: Konfigurationssicherungen liegen in Repositories.",
     "addFileJob": "Windows-Dateisicherung hinzufügen",
+    "addGroupJob": "Group Backup hinzufügen",
     "addFileJobNeedsRepo": "Fügen Sie zuerst ein Repository hinzu: Dateisicherungen liegen in Repositories."
   },
   "addMenu": {
@@ -789,6 +790,7 @@
     "searchVmsLabel": "Virtuelle Maschinen suchen",
     "clearSearch": "Suche zurücksetzen",
     "noVmsMatch": "Keine VMs entsprechen „{{query}}“. Versuchen Sie einen anderen Suchbegriff.",
+    "noVmsYet": "Noch keine virtuellen Maschinen im Inventar. Sie können dem Job später hinzugefügt werden.",
     "selectAllCountIn_one": "Die {{count}} VM in {{env}} auswählen",
     "selectAllCountIn_other": "Alle {{count}} VMs in {{env}} auswählen, auch die nicht aufgeführten",
     "selectVm": "{{name}} auswählen",
@@ -886,8 +888,7 @@
     "vm": {
       "title": "Neuer Backup-Job",
       "editTitle": "Backup-Job bearbeiten",
-      "description": "Wählen Sie, was gesichert werden soll und wo die Backups gespeichert werden, und richten Sie den Zeitplan ein. Passen Sie die vorkonfigurierten Einstellungen bei Bedarf an.",
-      "scopeError": "Wählen Sie mindestens eine VM zum Sichern aus."
+      "description": "Wählen Sie, was gesichert werden soll und wo die Backups gespeichert werden, und richten Sie den Zeitplan ein. Passen Sie die vorkonfigurierten Einstellungen bei Bedarf an."
     },
     "disk": {
       "title": "Neuer Datenträger-Backup-Job",
@@ -922,6 +923,7 @@
       "filesPaths": "Fügen Sie auf jedem ausgewählten Server mindestens einen Pfad hinzu.",
       "targetEnv": "Wählen Sie eine Zielumgebung für das Replikat.",
       "repository": "Wählen Sie ein Repository für die Backups aus.",
+      "oneEnvironment": "Die VMs eines Jobs müssen aus einer Umgebung stammen. Legen Sie für die übrigen einen zweiten Job an.",
       "scheduleDays": "Wählen Sie mindestens einen Tag für den Sicherungsplan.",
       "hypervRepository": "Hyper-V-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: abr-vhdx-tool schreibt ihre Datenträger vom Hyper-V-Host aus, der {{repository}}, einen nicht freigegebenen Ordner dieser Appliance, nicht erreichen kann. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
       "pveRepository": "Proxmox-VE-VMs benötigen ein S3- oder SMB-Repository oder ein freigegebenes lokales: Die PVE-Knoten schreiben die Backups selbst und erreichen {{repository}} nicht, das nur diese Appliance erreicht. Wählen Sie ein anderes Repository oder geben Sie dieses in seinen Einstellungen unter Repositorys frei.",
@@ -966,7 +968,6 @@
     "descPlaceholderReplication": "z. B. Hält die SQL-Ebene am DR-Standort warm",
     "descPlaceholderBackup": "z. B. Nächtlicher Schutz für die produktive SQL-Ebene",
     "whatToReplicate": "Was replizieren",
-    "whatToBackUp": "Objekte zum Sichern auswählen",
     "replicateTo": "Replizieren nach",
     "targetEnvironment": "Zielumgebung",
     "chooseTargetEnv": "Wählen Sie eine Zielumgebung",
@@ -1271,14 +1272,11 @@
       "title": "Neue Windows-Dateisicherung",
       "editTitle": "Windows-Dateisicherung bearbeiten",
       "description": "Sichern Sie Ordner eines Windows-Clients oder -Servers mit dem SYS-PROTECT-Backup-Agent. Der Agent liest die Dateien und sendet sie über diesen Server in das Repository.",
-      "machine": "Windows-Gerät",
-      "machineHint": "Ein Gerät mit dem Backup-Agent. Den Agent installieren Sie unter Inventar, Windows Client / Server.",
-      "machineFixed": "Das Gerät wird beim Anlegen des Jobs gewählt.",
-      "chooseMachine": "Gerät wählen",
+      "machines": "Windows-Geräte",
+      "machinesHint": "Beliebig viele Geräte mit dem Backup-Agent; jedes erhält eigene Sicherungen. Sie können sie auch später hinzufügen. Den Agent installieren Sie unter Inventar, Windows Client / Server.",
       "loadingMachines": "Geräte werden geladen…",
       "noMachine": "Noch kein Windows-Gerät hat den Backup-Agent. Installieren Sie ihn unter Inventar, Windows Client / Server, Agent herunterladen.",
       "offline": "offline",
-      "drives": "Laufwerke: {{drives}}",
       "paths": "Zu sichernde Ordner",
       "pathsHint": "Ein vollständiger Pfad pro Zeile, z. B. C:\\Users oder D:\\Daten. Ein ganzes Laufwerk ist D:\\.",
       "excludes": "Ausnahmen",
@@ -1305,7 +1303,6 @@
       "fullEveryNever": "Nie, nur die erste Sicherung ist voll"
     },
     "errors": {
-      "agent": "Wählen Sie das zu sichernde Windows-Gerät.",
       "repository": "Wählen Sie das Repository für die Sicherungen.",
       "paths": "Geben Sie mindestens einen zu sichernden Ordner an.",
       "badPath": "{{path}} ist kein Ordner auf einem Laufwerk des Geräts: Geben Sie einen vollständigen Pfad wie C:\\Users an.",
@@ -1329,6 +1326,35 @@
       "skippedValue_one": "{{count}} Datei oder Ordner (siehe Warnungen der Sitzung)",
       "skippedValue_other": "{{count}} Dateien oder Ordner (siehe Warnungen der Sitzung)",
       "name": "Name im Repository"
+    }
+  },
+  "machines": {
+    "count_one": "{{count}} Windows-Gerät",
+    "count_other": "{{count}} Windows-Geräte",
+    "noneYet": "Noch keine Geräte",
+    "search": "Geräte nach Namen suchen…",
+    "noMatch": "Keine Geräte entsprechen „{{query}}“.",
+    "selectAll": "Alle Windows-Geräte auswählen",
+    "selected_one": "Gerät ausgewählt",
+    "selected_other": "Geräte ausgewählt",
+    "addLater": "Keines ausgewählt. Sie können Geräte später hinzufügen.",
+    "vms": "Virtuelle Maschinen",
+    "vmsHint": "Die VMs einer Umgebung. Sie können sie auch später hinzufügen.",
+    "toggle": "Auch Windows-Geräte sichern",
+    "toggleHint": "Ordner von Windows-Clients und -Servern mit dem Backup-Agent, nach dem Zeitplan, im Repository und im Backup-Modus dieses Jobs.",
+    "keep": "Aufzubewahrende Sicherungen je Gerät",
+    "keepHint": "Die Aufbewahrung weiter unten gilt nur für die VMs.",
+    "notEncrypted": "Die Verschlüsselung dieses Jobs gilt für seine VM-Backups. Die Dateien der Windows-Geräte werden unverschlüsselt abgelegt.",
+    "repositoryType": "Das Repository {{repository}} kann keine Dateien von Windows-Geräten aufnehmen. Wählen Sie ein lokales, SMB- oder S3-Repository.",
+    "emptyPlan": "Noch ist nichts ausgewählt. Der Job wird gespeichert und sichert, sobald Sie Geräte hinzufügen.",
+    "emptyJob": "Dieser Job hat noch keine Geräte, es gibt also nichts zu starten. Bearbeiten Sie ihn, um Geräte hinzuzufügen.",
+    "split": "{{vms}} · {{machines}}",
+    "noVmsTitle": "Keine VMs in diesem Job",
+    "noVmsDescription": "Bearbeiten Sie den Job, um VMs hinzuzufügen.",
+    "group": {
+      "title": "Neues Group Backup",
+      "editTitle": "Group Backup bearbeiten",
+      "description": "Ein Backup-Plan für mehrere Geräte: Weisen Sie VMs und Windows-Geräte aus dem Inventar zu, jetzt oder später. Sie teilen sich Zeitplan, Repository und Backup-Modus."
     }
   }
 }

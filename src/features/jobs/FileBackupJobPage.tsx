@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import type React from "react";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Navigate, useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -26,51 +25,25 @@ import type { BackupJob, BackupMode, FileBackupJobInput } from "@/types";
 import { FormCard, ScheduleFields } from "./ConfigBackupJobPage";
 import { BackupModePicker } from "./components/BackupModeFields";
 import { ToggleRow, WizardSkeleton } from "./components/FormBits";
+import {
+  ExcludesField,
+  FullEveryField,
+  KeepField,
+  MachinePicker,
+  PathsField,
+  useOldAgentsWarning,
+  useWindowsFiles,
+  windowsFilesForm,
+  type WindowsFilesForm,
+} from "./components/WindowsFilesFields";
 import { fullScheduleForm, toFullSchedule, type FullScheduleForm } from "./components/FullScheduleFields";
 import { SummaryRow } from "./components/JobSummaryPanel";
 import { fullScheduleLabel, uniqueJobName } from "./lib";
 
-/** A plain multi-line field, styled as the console's inputs. */
-function Textarea({ className, ...props }: React.TextareaHTMLAttributes<HTMLTextAreaElement>) {
-  return (
-    <textarea
-      spellCheck={false}
-      autoComplete="off"
-      {...props}
-      className={cn(
-        "block w-full resize-y border border-input bg-background/40 px-3 py-2 leading-5 transition-colors duration-250",
-        "placeholder:text-muted-foreground",
-        className,
-      )}
-    />
-  );
-}
-
-export const FILE_BACKUP_KEEP = { min: 1, max: 3650, default: 14 };
-/** Days between the full backups of a job that takes only changes; 0: the first alone is full. */
-export const FILE_BACKUP_FULL_EVERY = { min: 0, max: 3650, default: 0 };
-/** The first agent that can leave out unchanged files. An older one sends all, and the run is stored as a full. */
-const CHANGES_AGENT = [1, 3];
-
-function agentTakesChanges(version: string): boolean {
-  const [major = 0, minor = 0] = version.split(".").map((part) => Number.parseInt(part, 10) || 0);
-  return major > CHANGES_AGENT[0] || (major === CHANGES_AGENT[0] && minor >= CHANGES_AGENT[1]);
-}
-
-/** What a new job leaves out unless the form says otherwise: temporary files and the profile's caches. */
-const DEFAULT_EXCLUDES = ["*.tmp", "~$*", "Thumbs.db", "C:\\Users\\*\\AppData\\Local\\Temp"];
-/** A folder on one of the machine's drives, as the server takes it. */
-const WINDOWS_PATH = /^[A-Za-z]:\\(?:[^<>:"/\\|?*\x00-\x1f]+\\?)*$/;
-
-/** One per line; empty lines and repeats are dropped. */
-function lines(text: string): string[] {
-  return [...new Set(text.split(/[\r\n;]+/).map((line) => line.trim()).filter(Boolean))];
-}
-
 /**
- * The form of a file-backup job: which Windows machine (one with the backup
+ * The form of a file-backup job: which Windows machines (ones with the backup
  * agent), which folders and exclusions, into which repository, how many
- * backups to keep and when. The machine is chosen when the job is made.
+ * backups to keep and when. The job may start without a machine.
  */
 export default function FileBackupJobPage() {
   const { t } = useTranslation("jobs");
@@ -85,16 +58,11 @@ export default function FileBackupJobPage() {
   return <FileBackupForm existing={existing} />;
 }
 
-interface FormState {
+interface FormState extends WindowsFilesForm {
   name: string;
   description: string;
-  agentId: string;
   repositoryId: string;
-  paths: string;
-  excludes: string;
-  keep: string;
   backupMode: BackupMode;
-  fullEveryDays: string;
   schedule: FullScheduleForm;
   enabled: boolean;
 }
@@ -111,26 +79,19 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
   const updateJob = useWorldStore((s) => s.updateFileBackupJob);
   const runJob = useWorldStore((s) => s.runJob);
   const canStart = useCan("job.start");
-  const { data: agents = [], isLoading: agentsLoading } = useAgents();
+  const { data: agents = [] } = useAgents();
   const stored = existing?.fileBackup;
   // Repositories the server can keep file backups in: folders and S3, not NFS
   const usable = useMemo(() => repositories.filter((r) => r.type !== "nfs"), [repositories]);
 
   const [form, setForm] = useState<FormState>(() => {
-    const agentId = stored?.agent.id ?? search.get("agent") ?? "";
-    const agentName = agents.find((a) => a.id === agentId)?.hostname;
+    const preselected = search.get("agent");
     return {
-      name:
-        existing?.name ??
-        uniqueJobName(agentName ? `Files ${agentName}` : "Windows files", new Set(jobs.map((j) => j.name.trim().toLowerCase()))),
+      ...windowsFilesForm(stored, { agentIds: preselected ? [preselected] : [] }),
+      name: existing?.name ?? "",
       description: existing?.description ?? "",
-      agentId,
       repositoryId: stored?.repository.id ?? (usable.length === 1 ? usable[0].id : ""),
-      paths: (stored?.paths ?? ["C:\\Users"]).join("\n"),
-      excludes: (stored?.excludes ?? DEFAULT_EXCLUDES).join("\n"),
-      keep: String(stored?.keep ?? FILE_BACKUP_KEEP.default),
       backupMode: stored?.backupMode ?? "full",
-      fullEveryDays: String(stored?.fullEveryDays ?? FILE_BACKUP_FULL_EVERY.default),
       schedule: {
         ...fullScheduleForm(stored?.schedule, { on: true, frequency: "daily", atTime: "22:00", daysOfWeek: [1, 2, 3, 4, 5], dayOfMonth: 1 }),
         on: existing ? Boolean(stored?.schedule) : true,
@@ -138,36 +99,36 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
       enabled: existing ? existing.state !== "disabled" : true,
     };
   });
+  // A new job is named after its machine until a name is typed.
+  const [nameEdited, setNameEdited] = useState(!!existing);
   const [touched, setTouched] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const set = (patch: Partial<FormState>) => setForm((f) => ({ ...f, ...patch }));
   const setSchedule = (patch: Partial<FullScheduleForm>) => setForm((f) => ({ ...f, schedule: { ...f.schedule, ...patch } }));
 
-  const agent = agents.find((a) => a.id === form.agentId);
-  const agentName = stored?.agent.name ?? agent?.hostname ?? null;
+  const machineName = (id: string) =>
+    agents.find((a) => a.id === id)?.hostname ?? stored?.agents.find((a) => a.id === id)?.name ?? id;
+  const machineNames = form.agentIds.map(machineName).sort((a, b) => a.localeCompare(b));
+  const name = nameEdited
+    ? form.name
+    : uniqueJobName(
+        machineNames.length === 1 ? `Files ${machineNames[0]}` : "Windows files",
+        new Set(jobs.map((j) => j.name.trim().toLowerCase())),
+      );
   const repository = repositories.find((r) => r.id === form.repositoryId);
-  const paths = lines(form.paths).map((path) => (/^[A-Za-z]:$/.test(path) ? `${path}\\` : path));
-  const excludes = lines(form.excludes);
+  const takesChanges = form.backupMode !== "full";
+  const files = useWindowsFiles(form, takesChanges);
+  const { paths, excludes, keep, keepValid } = files;
+  const oldAgents = useOldAgentsWarning(form.agentIds, takesChanges);
 
   /* ------------------------------ validation ----------------------------- */
-  const nameProblem = resourceNameProblem(form.name);
+  const nameProblem = resourceNameProblem(name);
   const nameErrorKey = resourceNameErrorKey(nameProblem);
   const nameError = nameProblem ? (nameErrorKey ? tCommon(nameErrorKey) : t("create.errors.name")) : null;
-  const badPath = paths.find((path) => !WINDOWS_PATH.test(path) || path.includes("\\..\\") || path.endsWith("\\.."));
-  const keep = Number(form.keep);
-  const keepValid = Number.isInteger(keep) && keep >= FILE_BACKUP_KEEP.min && keep <= FILE_BACKUP_KEEP.max;
-  const takesChanges = form.backupMode !== "full";
-  const fullEvery = form.fullEveryDays.trim() === "" ? NaN : Number(form.fullEveryDays);
-  const fullEveryValid =
-    Number.isInteger(fullEvery) && fullEvery >= FILE_BACKUP_FULL_EVERY.min && fullEvery <= FILE_BACKUP_FULL_EVERY.max;
   const errors = [
     nameError,
-    !existing && !form.agentId && t("fileBackup.errors.agent"),
     !form.repositoryId && t("fileBackup.errors.repository"),
-    paths.length === 0 && t("fileBackup.errors.paths"),
-    badPath && t("fileBackup.errors.badPath", { path: badPath }),
-    !keepValid && t("fileBackup.errors.keep", { min: FILE_BACKUP_KEEP.min, max: FILE_BACKUP_KEEP.max }),
-    takesChanges && !fullEveryValid && t("fileBackup.errors.fullEvery", { max: FILE_BACKUP_FULL_EVERY.max }),
+    ...files.errors,
     form.schedule.on && form.schedule.frequency === "weekly" && !form.schedule.daysOfWeek.length && t("create.errors.scheduleDays"),
   ].filter((error): error is string => Boolean(error));
 
@@ -186,15 +147,15 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
     if (errors.length) return;
     setSubmitting(true);
     const input: FileBackupJobInput = {
-      name: form.name,
+      name,
       description: form.description.trim(),
+      agentIds: form.agentIds,
       repositoryId: form.repositoryId,
       paths,
       excludes,
       keep,
       backupMode: form.backupMode,
-      // Hidden in full mode, where it changes nothing: whatever it was stays
-      fullEveryDays: takesChanges || fullEveryValid ? fullEvery : FILE_BACKUP_FULL_EVERY.default,
+      fullEveryDays: files.fullEveryDays,
       schedule,
       enabled: form.enabled,
     };
@@ -208,7 +169,7 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
         navigate(`/jobs/${existing.id}`);
         return;
       }
-      const job = await createJob({ ...input, agentId: form.agentId });
+      const job = await createJob(input);
       const started = runNow ? await runJob(job.id) : null;
       toast.success(t(started ? "create.toast.createdRun" : "create.toast.created", { name: job.name }), {
         description: `${job.scopeSummary} · ${schedule ? fullScheduleLabel(schedule) : t("schedule.manual")}`,
@@ -237,8 +198,11 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
                 <Label htmlFor="file-job-name">{t("create.jobName")}</Label>
                 <Input
                   id="file-job-name"
-                  value={form.name}
-                  onChange={(e) => set({ name: e.target.value })}
+                  value={name}
+                  onChange={(e) => {
+                    setNameEdited(true);
+                    set({ name: e.target.value });
+                  }}
                   aria-invalid={nameError !== null}
                   className={cn(nameError && "border-danger")}
                 />
@@ -251,64 +215,16 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
             </CardContent>
           </Card>
 
-          <FormCard icon={Monitor} title={t("fileBackup.form.machine")} hint={t(existing ? "fileBackup.form.machineFixed" : "fileBackup.form.machineHint")}>
-            {existing ? (
-              <p className="text-sm font-medium">{agentName ?? stored?.agent.id ?? "—"}</p>
-            ) : agentsLoading ? (
-              <p className="text-sm text-muted-foreground">{t("fileBackup.form.loadingMachines")}</p>
-            ) : agents.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t("fileBackup.form.noMachine")}</p>
-            ) : (
-              <Select
-                value={form.agentId}
-                onValueChange={(agentId) => {
-                  const host = agents.find((a) => a.id === agentId)?.hostname;
-                  const taken = new Set(jobs.map((j) => j.name.trim().toLowerCase()));
-                  set({ agentId, ...(host && !touched ? { name: uniqueJobName(`Files ${host}`, taken) } : {}) });
-                }}
-              >
-                <SelectTrigger className="sm:w-80" aria-label={t("fileBackup.form.machine")}>
-                  <SelectValue placeholder={t("fileBackup.form.chooseMachine")} />
-                </SelectTrigger>
-                <SelectContent>
-                  {agents.map((a) => (
-                    <SelectItem key={a.id} value={a.id}>
-                      {a.hostname} · {a.osName}
-                      {a.status === "offline" ? ` (${t("fileBackup.form.offline")})` : ""}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            )}
-            {agent && agent.volumes.length > 0 && (
-              <p className="text-xs text-muted-foreground">
-                {t("fileBackup.form.drives", { drives: agent.volumes.map((v) => v.mountPoint).join("  ") })}
-              </p>
-            )}
+          <FormCard icon={Monitor} title={t("fileBackup.form.machines")} hint={t("fileBackup.form.machinesHint")}>
+            <MachinePicker selected={form.agentIds} stored={stored?.agents} onChange={(agentIds) => set({ agentIds })} />
           </FormCard>
 
           <FormCard icon={FolderOpen} title={t("fileBackup.form.paths")} hint={t("fileBackup.form.pathsHint")}>
-            <Textarea
-              id="file-job-paths"
-              rows={4}
-              className={cn("font-mono text-sm", touched && (paths.length === 0 || badPath) && "border-danger")}
-              value={form.paths}
-              aria-label={t("fileBackup.form.paths")}
-              onChange={(e) => set({ paths: e.target.value })}
-              placeholder={"C:\\Users\nD:\\Data"}
-            />
-            {badPath && <p className="text-xs text-danger">{t("fileBackup.errors.badPath", { path: badPath })}</p>}
+            <PathsField form={form} value={files} onChange={set} touched={touched} />
           </FormCard>
 
           <FormCard icon={Filter} title={t("fileBackup.form.excludes")} hint={t("fileBackup.form.excludesHint")}>
-            <Textarea
-              id="file-job-excludes"
-              rows={4}
-              className="font-mono text-sm"
-              value={form.excludes}
-              aria-label={t("fileBackup.form.excludes")}
-              onChange={(e) => set({ excludes: e.target.value })}
-            />
+            <ExcludesField form={form} onChange={set} />
           </FormCard>
 
           <FormCard icon={Database} title={t("fileBackup.form.repository")} hint={t("fileBackup.form.repositoryHint")}>
@@ -336,51 +252,17 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
               onChange={(backupMode) => set({ backupMode })}
               note={t(`backupMode.files.${form.backupMode}`)}
               warning={
-                takesChanges && agent && !agentTakesChanges(agent.agentVersion)
-                  ? t("backupMode.agentTooOld", { name: agent.hostname, version: agent.agentVersion })
-                  : form.backupMode === "incremental" && fullEvery === 0
-                    ? t("backupMode.filesNoFulls")
-                    : null
+                oldAgents ??
+                (form.backupMode === "incremental" && files.fullEveryValid && files.fullEveryDays === 0
+                  ? t("backupMode.filesNoFulls")
+                  : null)
               }
             />
-            {takesChanges && (
-              <div className="space-y-1.5">
-                <Label htmlFor="file-job-full-every">{t("fileBackup.form.fullEvery")}</Label>
-                <div className="flex items-center gap-2">
-                  <Input
-                    id="file-job-full-every"
-                    type="number"
-                    inputMode="numeric"
-                    min={FILE_BACKUP_FULL_EVERY.min}
-                    max={FILE_BACKUP_FULL_EVERY.max}
-                    className={cn("w-28", !fullEveryValid && "border-danger")}
-                    value={form.fullEveryDays}
-                    onChange={(e) => set({ fullEveryDays: e.target.value })}
-                  />
-                  <span className="text-sm text-muted-foreground">
-                    {t("fileBackup.form.fullEveryUnit", { count: fullEveryValid ? fullEvery : 0 })}
-                  </span>
-                </div>
-                <p className="text-xs text-muted-foreground">{t("fileBackup.form.fullEveryHint")}</p>
-              </div>
-            )}
+            {takesChanges && <FullEveryField form={form} value={files} onChange={set} />}
           </FormCard>
 
           <FormCard icon={Layers} title={t("fileBackup.form.keep")} hint={t(takesChanges ? "fileBackup.form.keepHintChanges" : "fileBackup.form.keepHint")}>
-            <div className="flex items-center gap-2">
-              <Input
-                id="file-job-keep"
-                type="number"
-                inputMode="numeric"
-                min={FILE_BACKUP_KEEP.min}
-                max={FILE_BACKUP_KEEP.max}
-                className={cn("w-28", !keepValid && "border-danger")}
-                value={form.keep}
-                aria-label={t("fileBackup.form.keep")}
-                onChange={(e) => set({ keep: e.target.value })}
-              />
-              <span className="text-sm text-muted-foreground">{t("fileBackup.form.keepUnit", { count: keepValid ? keep : 0 })}</span>
-            </div>
+            <KeepField form={form} value={files} onChange={set} />
           </FormCard>
 
           <FormCard icon={Clock} title={t("create.howOften")}>
@@ -398,11 +280,11 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
           <Card className="overflow-hidden lg:sticky lg:top-4">
             <div className="border-b border-border bg-muted/20 px-4 py-3">
               <p className="label-overline">{t(existing ? "summary.reviewChanges" : "summary.yourNewJob")}</p>
-              <p className="mt-0.5 truncate text-sm font-semibold">{form.name || t("summary.untitled")}</p>
+              <p className="mt-0.5 truncate text-sm font-semibold">{name || t("summary.untitled")}</p>
             </div>
             <div className="space-y-3 p-4">
-              <SummaryRow icon={Monitor} label={t("fileBackup.form.machine")} wrap>
-                <span className="font-medium">{agentName ?? tCommon("generic.na")}</span>
+              <SummaryRow icon={Monitor} label={t("fileBackup.form.machines")} wrap>
+                <span className="font-medium">{machineNames.join(", ") || t("machines.noneYet")}</span>
               </SummaryRow>
               <SummaryRow icon={FolderOpen} label={t("fileBackup.form.paths")} wrap>
                 <span className="break-all font-medium">{paths.join(", ") || tCommon("generic.na")}</span>
@@ -441,7 +323,7 @@ function FileBackupForm({ existing }: { existing?: BackupJob }) {
                 <Button className="w-full" disabled={submitting} onClick={() => void submit(false)}>
                   {t(existing ? "summary.saveChanges" : "summary.createJob")}
                 </Button>
-                {!existing && canStart && form.enabled && (
+                {!existing && canStart && form.enabled && form.agentIds.length > 0 && (
                   <Button variant="outline" className="w-full" disabled={submitting} onClick={() => void submit(true)}>
                     <Play className="h-4 w-4" />
                     {t("summary.createAndRun")}

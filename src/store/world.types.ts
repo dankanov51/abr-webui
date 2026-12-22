@@ -20,6 +20,7 @@ import type {
   AuditEvent,
   BackupCopySettings,
   BackupJob,
+  GroupFilesInput,
   CatalogImportResult,
   ConfigBackupJobInput,
   InventoryBackupCheck,
@@ -281,12 +282,15 @@ export interface CreateJobInput {
   copy?: BackupCopySettings;
   /** For replication jobs — what they replicate, where to and when. */
   replication?: ReplicationInput;
+  /** Backup jobs only: the Windows machines of a group. */
+  files?: GroupFilesInput;
 }
 
 /** A change to a job. A replication job's settings go as the form's input,
  *  which the appliance resolves into the job's `replication`. */
-export type JobPatch = Partial<Omit<BackupJob, "replication" | "type" | "configBackup">> & {
+export type JobPatch = Partial<Omit<BackupJob, "replication" | "type" | "configBackup" | "fileBackup">> & {
   type?: VmJobType;
+  files?: GroupFilesInput;
   replication?: ReplicationInput;
 };
 

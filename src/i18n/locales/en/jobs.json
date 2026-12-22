@@ -71,7 +71,8 @@
     "backup": "Backup",
     "configBackup": "Configuration backup",
     "inventoryBackup": "Inventory backup",
-    "fileBackup": "Windows file backup"
+    "fileBackup": "Windows file backup",
+    "groupBackup": "Group Backup"
   },
   "runType": {
     "full": "Full",
@@ -103,7 +104,8 @@
       "differential": "The first run is a full backup. Every later run stores the files that changed since that full, and a restore needs only the full and one differential."
     },
     "filesNoFulls": "With no further full backup, every new backup needs all the earlier ones, so none can be removed, whatever the number to keep. Set a number of days below to avoid that.",
-    "agentTooOld": "{{name}} has agent {{version}}. Incremental and differential backups need agent 1.3.0 or later; until it is updated, each run is stored as a full backup."
+    "agentTooOld": "{{name}} has agent {{version}}. Incremental and differential backups need agent 1.3.0 or later; until it is updated, each run is stored as a full backup.",
+    "agentsTooOld": "{{names}} have an agent older than 1.3.0. Incremental and differential backups need agent 1.3.0 or later; until they are updated, each of their runs is stored as a full backup."
   },
   "state": {
     "on": "On",
@@ -198,8 +200,6 @@
     "title": "Backup",
     "description": "All backup jobs and associated restore points.",
     "addJob": "Add backup job",
-    "addJobNeedsBoth": "Connect an environment and add a repository before creating a backup job.",
-    "addJobNeedsEnv": "Connect an environment before creating a backup job.",
     "addJobNeedsRepo": "Add a repository before creating a backup job.",
     "addCopyJob": "Add backup copy job",
     "addCopyJobNeedsBackups": "There is nothing to copy yet: create a backup job first.",
@@ -212,6 +212,7 @@
     "addInventoryJobNeedsInventory": "Connect a Proxmox VE environment first: inventory backups are made of its cluster configuration.",
     "addInventoryJobNeedsRepo": "Add a repository first: inventory backups are stored in repositories.",
     "addFileJob": "Add Windows file backup",
+    "addGroupJob": "Add Group Backup",
     "addFileJobNeedsRepo": "Add a repository first: file backups are stored in repositories."
   },
   "addMenu": {
@@ -818,6 +819,7 @@
     "searchVmsLabel": "Search virtual machines",
     "clearSearch": "Clear search",
     "noVmsMatch": "No VMs match “{{query}}”. Try a different search term.",
+    "noVmsYet": "No virtual machines in the inventory yet. They can be added to the job later.",
     "selectAllCountIn_one": "Select the {{count}} VM in {{env}}",
     "selectAllCountIn_other": "Select all {{count}} VMs in {{env}}, also those not listed",
     "selectVm": "Select {{name}}",
@@ -915,8 +917,7 @@
     "vm": {
       "title": "New backup job",
       "editTitle": "Edit backup job",
-      "description": "Select what to back up, where to store the backups, and configure the schedule. Adjust the preconfigured settings as needed.",
-      "scopeError": "Select at least one VM to back up."
+      "description": "Select what to back up, where to store the backups, and configure the schedule. Adjust the preconfigured settings as needed."
     },
     "disk": {
       "title": "New disk backup job",
@@ -950,6 +951,7 @@
       "filesPaths": "Add at least one path on every selected server.",
       "targetEnv": "Pick a target environment for the replica.",
       "repository": "Pick a repository to store backups in.",
+      "oneEnvironment": "The VMs of one job must come from one environment. Make a second job for the others.",
       "scheduleDays": "Pick at least one day for the backup schedule.",
       "hypervRepository": "Hyper-V VMs need an S3 or SMB repository, or a shared local one: abr-vhdx-tool writes their disks from the Hyper-V host, which cannot reach {{repository}}, an unshared folder of this appliance. Pick another repository, or share this one in its settings under Repositories.",
       "pveRepository": "Proxmox VE VMs need an S3 repository, an SMB repository or a shared local one: the PVE nodes write the backups themselves and cannot reach {{repository}}, which only this appliance reaches. Pick another repository, or share this one in its settings under Repositories.",
@@ -982,7 +984,6 @@
     "nameHelp": "A name helps you find this job later.",
     "description": "Description",
     "descPlaceholderBackup": "e.g. Nightly protection for the production SQL tier",
-    "whatToBackUp": "Select objects to back up",
     "replicateTo": "Replicate to",
     "targetEnvironment": "Target environment",
     "chooseTargetEnv": "Choose a target environment",
@@ -1591,14 +1592,11 @@
       "title": "New Windows file backup",
       "editTitle": "Edit Windows file backup",
       "description": "Back up folders of a Windows client or server that has the SYS-PROTECT backup agent. The agent reads the files and sends them through this server into the repository.",
-      "machine": "Windows machine",
-      "machineHint": "A machine with the backup agent. Install the agent from Inventory, Windows Client / Server.",
-      "machineFixed": "The machine is chosen when the job is created.",
-      "chooseMachine": "Choose a machine",
+      "machines": "Windows machines",
+      "machinesHint": "Any number of machines with the backup agent; each gets backups of its own. You can also add them later. Install the agent from Inventory, Windows Client / Server.",
       "loadingMachines": "Loading the machines…",
       "noMachine": "No Windows machine has the backup agent yet. Install it from Inventory, Windows Client / Server, Download agent.",
       "offline": "offline",
-      "drives": "Drives: {{drives}}",
       "paths": "Folders to back up",
       "pathsHint": "One full path per line, such as C:\\Users or D:\\Data. A whole drive is D:\\.",
       "excludes": "Exclusions",
@@ -1625,7 +1623,6 @@
       "fullEveryNever": "Never, only the first backup is full"
     },
     "errors": {
-      "agent": "Choose the Windows machine to back up.",
       "repository": "Choose the repository the backups go into.",
       "paths": "Give at least one folder to back up.",
       "badPath": "{{path}} is not a folder on one of the machine's drives: give a full path such as C:\\Users.",
@@ -1649,6 +1646,35 @@
       "skippedValue_one": "{{count}} file or folder (see the session's warnings)",
       "skippedValue_other": "{{count}} files or folders (see the session's warnings)",
       "name": "Name in the repository"
+    }
+  },
+  "machines": {
+    "count_one": "{{count}} Windows machine",
+    "count_other": "{{count}} Windows machines",
+    "noneYet": "No devices yet",
+    "search": "Search machines by name…",
+    "noMatch": "No machines match “{{query}}”.",
+    "selectAll": "Select all Windows machines",
+    "selected_one": "machine selected",
+    "selected_other": "machines selected",
+    "addLater": "None selected. You can add machines later.",
+    "vms": "Virtual machines",
+    "vmsHint": "The VMs of one environment. You can also add them later.",
+    "toggle": "Back up Windows machines too",
+    "toggleHint": "Folders of Windows clients and servers with the backup agent, on this job's schedule, in its repository and backup mode.",
+    "keep": "Backups to keep per machine",
+    "keepHint": "The retention below counts for the VMs only.",
+    "notEncrypted": "The encryption of this job covers its VM backups. The files of the Windows machines are stored unencrypted.",
+    "repositoryType": "Repository {{repository}} cannot hold the files of Windows machines. Choose a local, SMB or S3 repository.",
+    "emptyPlan": "Nothing is selected yet. The job is saved and starts backing up once you add devices.",
+    "emptyJob": "This job has no devices yet, so there is nothing to run. Edit it to add devices.",
+    "split": "{{vms}} · {{machines}}",
+    "noVmsTitle": "No VMs in this job",
+    "noVmsDescription": "Edit the job to add VMs.",
+    "group": {
+      "title": "New Group Backup",
+      "editTitle": "Edit Group Backup",
+      "description": "One backup plan for several devices: assign VMs and Windows machines from the inventory, now or later. They share the schedule, the repository and the backup mode."
     }
   }
 }

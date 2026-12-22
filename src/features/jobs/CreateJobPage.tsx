@@ -17,6 +17,7 @@ import {
   Globe,
   HardDriveDownload,
   Layers,
+  Monitor,
   Network,
   Repeat,
   RotateCw,
@@ -49,7 +50,7 @@ import {
 } from "@/lib/synthetic-full";
 import { resourceNameErrorKey, resourceNameProblem } from "@/lib/resource-name";
 import { encryptionKeyProblem } from "@/lib/encryption-key";
-import { apiErrorCode, apiErrorMessage, fullScheduleKey } from "@/services/api.http";
+import { apiErrorCode, apiErrorMessage, fullScheduleKey, groupScopeSummary } from "@/services/api.http";
 import { NotPermitted } from "@/components/FeatureUnavailable";
 import { useCan } from "@/store/permissions";
 import { useServerClockStore } from "@/store/serverClock";
@@ -63,6 +64,7 @@ import type {
   CopyMode,
   CopyWindowRule,
   FullBackupSchedule,
+  GroupFilesInput,
   JobOptions,
   QuiesceFailureAction,
   ReplicaNetworkMapping,
@@ -84,6 +86,7 @@ import {
   pickAccent,
   retentionLabel,
   scheduleLabel,
+  spansEnvironments,
   uniqueJobName,
 } from "./lib";
 import ConfigBackupJobPage from "./ConfigBackupJobPage";
@@ -95,6 +98,17 @@ import { JobSummaryPanel, type SummaryData } from "./components/JobSummaryPanel"
 import { EncryptionKeyField } from "./components/EncryptionKeyField";
 import { BackupModePicker } from "./components/BackupModeFields";
 import { HelpHint, PresetChip, ToggleRow, WizardSkeleton } from "./components/FormBits";
+import {
+  ExcludesField,
+  FullEveryField,
+  KeepField,
+  MachinePicker,
+  PathsField,
+  useOldAgentsWarning,
+  useWindowsFiles,
+  windowsFilesForm,
+  type WindowsFilesForm,
+} from "./components/WindowsFilesFields";
 import {
   DAY_KEYS,
   FULL_BACKUP_DEFAULT_DAY,
@@ -161,6 +175,10 @@ const NO_JOB = "none";
 // plain ASCII and is NOT run through i18n: a translated "Täglich" / "Réplique"
 // would be rejected on the accent alone. Please keep it that way.
 const DEFAULT_JOB_NAME = "New job";
+const DEFAULT_GROUP_NAME = "Group backup";
+/** Days between full backups of the Windows machines of a new group, whose runs take only changes: without another
+ *  full, none of their backups could ever be removed. */
+const GROUP_FULL_EVERY_DAYS = 7;
 
 interface FormState {
   name: string;
@@ -278,7 +296,8 @@ function firstRunLabel(form: FormState): string {
   }
 }
 
-export default function CreateJobPage({ kind: kindProp }: { kind?: JobTypeChoice } = {}) {
+/** `group`: a new backup job that starts with its Windows machines switched on. */
+export default function CreateJobPage({ kind: kindProp, group = false }: { kind?: JobTypeChoice; group?: boolean } = {}) {
   const { t } = useTranslation("jobs");
   const { jobId } = useParams<{ jobId: string }>();
   const ready = useWorldStore((s) => s.ready);
@@ -302,15 +321,17 @@ export default function CreateJobPage({ kind: kindProp }: { kind?: JobTypeChoice
     return ready ? <Navigate to="/jobs" replace /> : <WizardSkeleton title={t("create.loadingJob")} />;
   }
 
-  return <JobWizard kindProp={kindProp} jobId={jobId} existingJob={existingJob} />;
+  return <JobWizard kindProp={kindProp} group={group} jobId={jobId} existingJob={existingJob} />;
 }
 
 function JobWizard({
   kindProp,
+  group,
   jobId,
   existingJob,
 }: {
   kindProp?: JobTypeChoice;
+  group: boolean;
   jobId?: string;
   existingJob?: BackupJob;
 }) {
@@ -486,9 +507,22 @@ function JobWizard({
     // a replication job's VM is its source job's.
     if (isCopy || isReplication) return new Set();
     if (preselectVmId && vms.some((v) => v.id === preselectVmId)) return new Set([preselectVmId]);
-    // Default: pre-select the 'production' tag.
-    return new Set(vms.filter((v) => v.tags.includes("production")).map((v) => v.id));
+    // The devices of a group are picked by hand.
+    if (group) return new Set();
+    // Default: pre-select the 'production' tag, in the environment that has
+    // most of it: a job's VMs come from one.
+    const production = vms.filter((v) => v.tags.includes("production"));
+    const perEnvironment = new Map<string, string[]>();
+    for (const vm of production) perEnvironment.set(vm.environmentId, [...(perEnvironment.get(vm.environmentId) ?? []), vm.id]);
+    return new Set([...perEnvironment.values()].reduce((most, ids) => (ids.length > most.length ? ids : most), []));
   });
+  /* The Windows machines of a backup job. Switched off, the job has none. */
+  const storedFiles = existingJob?.type === "backup" ? existingJob.fileBackup : undefined;
+  const [filesOn, setFilesOn] = useState(group || !!storedFiles);
+  const [filesForm, setFilesForm] = useState<WindowsFilesForm>(() =>
+    windowsFilesForm(storedFiles, { fullEveryDays: GROUP_FULL_EVERY_DAYS }),
+  );
+  const [filesTouched, setFilesTouched] = useState(false);
   const [advancedOpen, setAdvancedOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   /* The appliance's refusal of the repository (`repository_without_account`,
@@ -802,12 +836,19 @@ function JobWizard({
   const autoName = useMemo(
     () =>
       uniqueJobName(
-        DEFAULT_JOB_NAME,
+        group ? DEFAULT_GROUP_NAME : DEFAULT_JOB_NAME,
         new Set(jobs.filter((j) => j.id !== existingJob?.id).map((j) => j.name.trim().toLowerCase())),
       ),
-    [jobs, existingJob?.id],
+    [jobs, existingJob?.id, group],
   );
   const jobName = nameEdited ? form.name : autoName;
+
+  // ----- Windows machines -----
+  const hasFiles = !isCopy && !isReplication && filesOn;
+  const filesTakeChanges = form.backupMode !== "full";
+  const files = useWindowsFiles(filesForm, filesTakeChanges);
+  const machineCount = hasFiles ? filesForm.agentIds.length : 0;
+  const oldAgents = useOldAgentsWarning(filesForm.agentIds, filesTakeChanges);
 
   // ----- validation -----
   const errors: string[] = [];
@@ -832,7 +873,13 @@ function JobWizard({
   // block below already applied to its own weekly pickers.
   if (showSchedule && form.preset === "weekly" && form.daysOfWeek.length === 0)
     errors.push(t("create.errors.scheduleDays"));
-  if (selected.size === 0 && !isCopy && !isReplication) errors.push(t("create.vm.scopeError"));
+  // A backup job may be saved without a VM or machine: they can be added later.
+  if (!isCopy && !isReplication && spansEnvironments(vms, selected)) errors.push(t("create.errors.oneEnvironment"));
+  if (hasFiles) {
+    errors.push(...files.errors);
+    if (machineCount > 0 && repository?.type === "nfs")
+      errors.push(t("machines.repositoryType", { repository: repository.name }));
+  }
   if (!isReplication && !repository) errors.push(isCopy ? t("copy.errors.destination") : t("create.errors.repository"));
   // The appliance's own checks on a replication job (validate_replication_settings
   // in replication_settings.py), made here so the form names them first. The
@@ -1104,7 +1151,13 @@ function JobWizard({
     : undefined;
   /** The VMs the job covers, as a count or "every VM of the sources". */
   const objectsLabel = (count: number) =>
-    isCopy && form.copyAllVms ? t("copy.scope.allVms") : t("create.scope.vmSummary", { count });
+    isCopy
+      ? form.copyAllVms
+        ? t("copy.scope.allVms")
+        : t("create.scope.vmSummary", { count })
+      : isReplication
+        ? t("create.scope.vmSummary", { count })
+        : groupScopeSummary("", count, machineCount);
 
   /** A backup job with no regular schedule. */
   const manual = !isCopy && !isReplication && form.preset === "manual";
@@ -1124,7 +1177,21 @@ function JobWizard({
     const ids = isReplication ? (replVmId ? [replVmId] : []) : isCopy && form.copyAllVms ? [] : [...selected];
     const scopeSummary = isReplication
       ? t("repl.scope", { vm: replVmName || t("common:generic.na"), target: targetEnv?.name ?? t("common:generic.na") })
-      : t("create.scope.vmSummary", { count: ids.length });
+      : isCopy
+        ? t("create.scope.vmSummary", { count: ids.length })
+        : groupScopeSummary("", ids.length, machineCount);
+    // Switched off, the machines the job had are taken out; their backups stay.
+    const filesInput: GroupFilesInput | undefined = hasFiles
+      ? {
+          agentIds: filesForm.agentIds,
+          paths: files.paths,
+          excludes: files.excludes,
+          keep: files.keep,
+          fullEveryDays: files.fullEveryDays,
+        }
+      : storedFiles?.agents.length
+        ? { agentIds: [] }
+        : undefined;
 
     // GFS long-term retention is a backup-only concept — replicas keep N points, no archival tail.
     const gfs =
@@ -1168,12 +1235,14 @@ function JobWizard({
       runNow,
       copy: copySettings,
       replication: replicationInput,
+      ...(filesInput ? { files: filesInput } : {}),
     };
   };
 
   const handleSubmit = async (runNow: boolean) => {
     setNameTouched(true);
     setKeyTouched(true);
+    setFilesTouched(true);
     if (errors.length) {
       toast.error(t("create.toast.almostThere"), { id: FORM_ERROR_TOAST, description: errors[0] });
       return;
@@ -1203,6 +1272,7 @@ function JobWizard({
           options: input.options,
           ...(isReplication ? { replication: input.replication } : {}),
           ...(isCopy ? { copy: input.copy } : {}),
+          ...(input.files ? { files: input.files } : {}),
         });
         toast.success(t("create.toast.updated"), {
           description: t("create.toast.updatedDesc", { name: input.name, objects: objectsLabel(input.vmIds.length) }),
@@ -1258,6 +1328,8 @@ function JobWizard({
   const summary: SummaryData = {
     name: jobName,
     vmCount: isCopy ? copiedVmIds.length : selected.size,
+    machineCount: hasFiles ? machineCount : undefined,
+    empty: !isCopy && !isReplication && selected.size + machineCount === 0,
     totalSizeGB,
     effectiveMBps,
     compressionLevel: form.options.compression,
@@ -1344,8 +1416,8 @@ function JobWizard({
                 ? t("copy.form.editTitle")
                 : t("copy.form.title")
               : editMode
-                ? t("create.vm.editTitle")
-                : t("create.vm.title")
+                ? t(storedFiles ? "machines.group.editTitle" : "create.vm.editTitle")
+                : t(group ? "machines.group.title" : "create.vm.title")
         }
         description={
           isReplication
@@ -1360,7 +1432,7 @@ function JobWizard({
                 : t("copy.form.description")
               : editMode
                 ? t("create.editDescription")
-                : t("create.vm.description")
+                : t(group ? "machines.group.description" : "create.vm.description")
         }
       />
 
@@ -1480,18 +1552,93 @@ function JobWizard({
               </Card>
             </>
           ) : (
-            <Card>
-              <CardHeader className="pb-3">
-                <CardTitle className="flex items-center gap-2 text-base">
-                  <Database className="h-4 w-4 text-muted-foreground" />
-                  {t("create.whatToBackUp")}
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="pt-0">
-                <ScopePicker selected={selected} onChange={setSelected} />
-                <ProxmoxScopeNote vms={selectedVms} />
-              </CardContent>
-            </Card>
+            <>
+              <Card>
+                <CardHeader className="pb-3">
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Database className="h-4 w-4 text-muted-foreground" />
+                    {t("machines.vms")}
+                  </CardTitle>
+                  <CardDescription className="text-xs">{t("machines.vmsHint")}</CardDescription>
+                </CardHeader>
+                <CardContent className="pt-0">
+                  <ScopePicker selected={selected} onChange={setSelected} />
+                  <ProxmoxScopeNote vms={selectedVms} />
+                </CardContent>
+              </Card>
+              <Card data-testid="group-machines">
+                <CardHeader className="pb-3">
+                  <CardTitle className="flex items-center gap-2 text-base">
+                    <Monitor className="h-4 w-4 text-muted-foreground" />
+                    {t("fileBackup.form.machines")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4 pt-0">
+                  <ToggleRow
+                    label={t("machines.toggle")}
+                    hint={t("machines.toggleHint")}
+                    checked={filesOn}
+                    onChange={setFilesOn}
+                  />
+                  {filesOn && (
+                    <>
+                      <MachinePicker
+                        selected={filesForm.agentIds}
+                        stored={storedFiles?.agents}
+                        onChange={(agentIds) => setFilesForm((f) => ({ ...f, agentIds }))}
+                      />
+                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                        <div className="space-y-1.5">
+                          <Label htmlFor="file-job-paths">{t("fileBackup.form.paths")}</Label>
+                          <PathsField
+                            form={filesForm}
+                            value={files}
+                            onChange={(patch) => setFilesForm((f) => ({ ...f, ...patch }))}
+                            touched={filesTouched}
+                          />
+                          <p className="text-xs text-muted-foreground">{t("fileBackup.form.pathsHint")}</p>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="file-job-excludes">{t("fileBackup.form.excludes")}</Label>
+                          <ExcludesField form={filesForm} onChange={(patch) => setFilesForm((f) => ({ ...f, ...patch }))} />
+                          <p className="text-xs text-muted-foreground">{t("fileBackup.form.excludesHint")}</p>
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label htmlFor="file-job-keep">{t("machines.keep")}</Label>
+                          <KeepField
+                            form={filesForm}
+                            value={files}
+                            onChange={(patch) => setFilesForm((f) => ({ ...f, ...patch }))}
+                          />
+                          <p className="text-xs text-muted-foreground">{t("machines.keepHint")}</p>
+                        </div>
+                        {filesTakeChanges && (
+                          <FullEveryField
+                            form={filesForm}
+                            value={files}
+                            onChange={(patch) => setFilesForm((f) => ({ ...f, ...patch }))}
+                          />
+                        )}
+                      </div>
+                      {[
+                        oldAgents,
+                        form.backupMode === "incremental" && files.fullEveryValid && files.fullEveryDays === 0
+                          ? t("backupMode.filesNoFulls")
+                          : null,
+                        form.options.encryption ? t("machines.notEncrypted") : null,
+                      ]
+                        .filter((warning): warning is string => !!warning)
+                        .map((warning) => (
+                          <p key={warning} className="flex items-start gap-1.5 text-xs text-warning-text">
+                            <AlertTriangle className="mt-px h-3.5 w-3.5 shrink-0" />
+                            {warning}
+                          </p>
+                        ))}
+                    </>
+                  )}
+                </CardContent>
+              </Card>
+            </>
           )}
 
           {/* Where — repository (backup) OR replica target (replication) */}

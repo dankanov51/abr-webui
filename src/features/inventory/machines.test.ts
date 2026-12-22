@@ -42,13 +42,18 @@ function fileJob(id: string, at: string | null, lastStatus: BackupJob["lastStatu
     type: "file-backup",
     lastStatus,
     fileBackup: {
-      agent: { id: agentId, name: null },
+      agents: [
+        {
+          id: agentId,
+          name: null,
+          lastResult: at ? { at, name: "x.tar", sizeBytes: 2 * GiB, files: 1, bytes: 1, skipped: 0 } : null,
+        },
+      ],
       repository: { id: null, name: null },
       paths: [],
       excludes: [],
       keep: 14,
       schedule: null,
-      lastResult: at ? { at, name: "x.tar", sizeBytes: 2 * GiB, files: 1, bytes: 1, skipped: 0 } : null,
     },
   } as unknown as BackupJob;
 }
@@ -90,5 +95,23 @@ describe("agentRow", () => {
     const row = agentRow(agent, [fileJob("j1", "2026-12-20T22:00:00Z", "failed")], labels);
     assert.equal(row.protection, "warning");
     assert.equal(row.protectionNote, "last failed");
+  });
+
+  test("in a group, a machine has its own last backup and its own outcome", () => {
+    const base = fileJob("group", "2026-12-20T22:00:00Z", "failed");
+    const group = {
+      ...base,
+      type: "backup",
+      fileBackup: {
+        ...base.fileBackup,
+        agents: [...base.fileBackup!.agents, { id: "agt-2", name: "PC-02", lastResult: null }],
+      },
+      lastRun: { vms: [{ vmId: "agt-2", vmName: "PC-02", result: "failed", sessionIds: [] }] },
+    } as unknown as BackupJob;
+    assert.equal(agentRow(agent, [group], labels).protection, "protected");
+    const second = agentRow({ ...agent, id: "agt-2", hostname: "PC-02" }, [group], labels);
+    assert.equal(second.lastBackupAt, null);
+    assert.equal(second.protectionNote, "no backup yet");
+    assert.equal(rowLink(second), "/jobs/group");
   });
 });
