@@ -116,6 +116,7 @@ export function draftToHostAccount(draft: ShareDraft): RepositoryHostAccountInpu
 export type ShareDraftProblem =
   | "uncRequired"
   | "unc"
+  | "accountRequired"
   | "password"
   | "hostPassword"
   | "hostNeedsAccount"
@@ -128,12 +129,18 @@ export type ShareDraftProblem =
  * saved, whose stored password an empty field keeps. A host account follows
  * the appliance's rules (`apply_host_account`): it needs its own password
  * likewise, the repository's own account with it, and must not be that
- * account under another spelling.
+ * account under another spelling. A share the appliance mounts itself also
+ * needs an account (`accountRequired`; the appliance's `_ensure_mountable_share`).
  */
-export function shareDraftProblem(draft: ShareDraft, saved?: RepositoryShare | null): ShareDraftProblem | null {
+export function shareDraftProblem(
+  draft: ShareDraft,
+  saved?: RepositoryShare | null,
+  accountRequired = false,
+): ShareDraftProblem | null {
   if (!draft.unc.trim()) return "uncRequired";
   if (!parseUnc(draft.unc)) return "unc";
   const username = draft.username.trim();
+  if (accountRequired && !username) return "accountRequired";
   const keepsSavedPassword = Boolean(saved?.username) && saved?.username === username;
   if (username && !draft.password && !keepsSavedPassword) return "password";
   const hostUsername = draft.hostUsername.trim();
