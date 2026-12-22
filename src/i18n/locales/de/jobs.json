@@ -76,7 +76,33 @@
   "runType": {
     "full": "Vollständig",
     "incremental": "Inkrementell",
+    "differential": "Differenziell",
     "syntheticFull": "Synthetisches Vollbackup"
+  },
+  "backupMode": {
+    "title": "Backup-Modus",
+    "sub": {
+      "full": "immer ein Vollbackup",
+      "incremental": "ein Vollbackup, dann nur inkrementell",
+      "differential": "ein Vollbackup, dann nur differenziell"
+    },
+    "vm": {
+      "full": "Jeder Lauf liest jede VM vollständig. Das braucht am meisten Zeit und Platz, dafür steht jedes Backup für sich und die Aufbewahrung kann jedes einzeln entfernen.",
+      "incremental": "Der erste Lauf ist ein Vollbackup. Jeder weitere Lauf speichert nur, was sich seit dem vorherigen Backup geändert hat. Das ist am schnellsten und am kleinsten.",
+      "differential": "Der erste Lauf ist ein Vollbackup. Jeder weitere Lauf speichert, was sich seit diesem Vollbackup geändert hat. Die Läufe werden mit der Zeit größer, und eine Wiederherstellung braucht nur das Vollbackup und ein differenzielles Backup. Die Aufbewahrung entfernt abgelaufene differenzielle Backups einzeln."
+    },
+    "vmNoFulls": {
+      "incremental": "Ohne weitere Vollbackups braucht jedes neue Backup alle früheren: Die Aufbewahrung kann nichts entfernen, und der Job belegt immer mehr Platz im Repository. Schalten Sie unten einen Vollbackup-Zeitplan ein, um das zu vermeiden.",
+      "differential": "Ohne weitere Vollbackups ist jeder Lauf so groß wie alles, was sich seit dem ersten geändert hat. Schalten Sie unten einen Vollbackup-Zeitplan ein, um ab und zu neu zu beginnen."
+    },
+    "fullsOptional": "Optional: weitere Vollbackups nach eigenem Zeitplan.",
+    "files": {
+      "full": "Jeder Lauf speichert alle Dateien. Das braucht am meisten Zeit und Platz, dafür steht jede Sicherung für sich.",
+      "incremental": "Der erste Lauf ist eine Vollsicherung. Jeder weitere Lauf speichert nur die Dateien, die sich seit der vorherigen Sicherung geändert haben.",
+      "differential": "Der erste Lauf ist eine Vollsicherung. Jeder weitere Lauf speichert die Dateien, die sich seit dieser Vollsicherung geändert haben. Eine Wiederherstellung braucht nur die Vollsicherung und eine differenzielle Sicherung."
+    },
+    "filesNoFulls": "Ohne weitere Vollsicherungen braucht jede neue Sicherung alle früheren, daher kann keine entfernt werden, egal wie viele aufbewahrt werden sollen. Geben Sie unten eine Anzahl Tage an, um das zu vermeiden.",
+    "agentTooOld": "{{name}} hat den Agent {{version}}. Inkrementelle und differenzielle Sicherungen brauchen den Agent 1.3.0 oder neuer. Bis zum Update wird jeder Lauf als Vollsicherung gespeichert."
   },
   "state": {
     "on": "Ein",
@@ -287,7 +313,7 @@
   "actions": {
     "actionsFor": "Aktionen für {{name}}",
     "runNow": "Jetzt ausführen",
-    "runNowHint": "Jetzt sichern wie nach Zeitplan: inkrementell auf der letzten Vollsicherung, oder voll, wo es noch keine gibt.",
+    "runNowHint": "Jetzt sichern wie nach Zeitplan, im Backup-Modus des Jobs, oder voll, wo es noch keine Vollsicherung gibt.",
     "runNowCopyHint": "Jetzt kopieren, was die Quellen haben und dem Ziel fehlt.",
     "runFull": "Vollsicherung ausführen",
     "runFullHint": "Jeden Datenträger vollständig lesen und eine neue Kette beginnen, unabhängig vom Zeitplan.",
@@ -482,7 +508,7 @@
     "objectsHint": "Anzahl der VMs, Datenträger oder Server in dieser Ausführung.",
     "processedHint": "Während der Ausführung gelesene Quelldaten.",
     "transferredHint": "Während der Ausführung zum Ziel geschriebene Daten.",
-    "typeHint": "Vollständige Ausführungen lesen alle ausgewählten Daten. Inkrementelle Ausführungen lesen Änderungen seit dem vorherigen Backup."
+    "typeHint": "Vollständige Ausführungen lesen alle ausgewählten Daten. Inkrementelle Ausführungen lesen Änderungen seit dem vorherigen Backup, differenzielle die seit dem letzten Vollbackup."
   },
   "storage": {
     "title": "Kapazität & Effizienz",
@@ -954,7 +980,7 @@
     "freeSuffix": "{{free}} frei",
     "elasticCapacity": "Elastischer Speicher",
     "howOften": "Zeitplan festlegen",
-    "scheduleDescription": "Der erste Lauf sichert jede VM vollständig, ob nach Zeitplan oder manuell gestartet. Spätere Läufe sind inkrementell und kopieren nur die Änderungen, außer wenn ein aktives oder synthetisches Vollbackup fällig ist (unter „Vollbackups“ festgelegt).",
+    "scheduleDescription": "Der erste Lauf sichert jede VM vollständig, ob nach Zeitplan oder manuell gestartet. Was spätere Läufe sichern, legt der Backup-Modus oben fest.",
     "scheduleRetentionNote": "Die Aufbewahrung wird am Ende des Backups jeder VM angewendet. Sie läuft nicht im Hintergrund: Solange der Job nicht läuft, wird nichts entfernt.",
     "preset": {
       "hourly": "Stündlich",
@@ -1100,6 +1126,7 @@
       "explainPreviousDay": "{{time}} ist auf Ihrer Uhr {{viewer}} am Vortag."
     },
     "manualNote": "Der Job läuft nur, wenn ihn jemand startet, und nach den Vollsicherungsplänen unten, solange sie eingeschaltet sind.",
+    "manualOnlyNote": "Der Job läuft nur, wenn ihn jemand startet.",
     "minFulls": "Neueste Vollbackups immer behalten",
     "minFullsAria": "Anzahl der neuesten Vollbackups, die immer behalten werden",
     "minFullsOff": "Aus: Die Aufbewahrung richtet sich nur nach Tagen, und eine VM ohne neue Backups kann alle Wiederherstellungspunkte verlieren.",
@@ -1264,17 +1291,26 @@
       "noRepository": "Kein Repository kann Dateisicherungen aufnehmen. Fügen Sie zuerst ein lokales, SMB- oder S3-Repository hinzu.",
       "keep": "Aufzubewahrende Sicherungen",
       "keepHint": "Jeder Lauf ist eine Vollsicherung; ältere über diese Zahl hinaus werden nach einem erfolgreichen Lauf entfernt.",
+      "keepHintChanges": "Ältere Sicherungen über diese Zahl hinaus werden nach einem erfolgreichen Lauf entfernt. Solche, auf denen eine aufbewahrte Sicherung aufbaut, bleiben erhalten.",
       "keepUnit_one": "Sicherung",
       "keepUnit_other": "Sicherungen",
       "keepValue_one": "{{count}} Sicherung",
-      "keepValue_other": "{{count}} Sicherungen"
+      "keepValue_other": "{{count}} Sicherungen",
+      "fullEvery": "Neue Vollsicherung alle",
+      "fullEveryUnit_one": "Tag",
+      "fullEveryUnit_other": "Tage",
+      "fullEveryHint": "0: Nur die erste Sicherung ist eine Vollsicherung.",
+      "fullEveryValue_one": "{{count}} Tag",
+      "fullEveryValue_other": "{{count}} Tage",
+      "fullEveryNever": "Nie, nur die erste Sicherung ist voll"
     },
     "errors": {
       "agent": "Wählen Sie das zu sichernde Windows-Gerät.",
       "repository": "Wählen Sie das Repository für die Sicherungen.",
       "paths": "Geben Sie mindestens einen zu sichernden Ordner an.",
       "badPath": "{{path}} ist kein Ordner auf einem Laufwerk des Geräts: Geben Sie einen vollständigen Pfad wie C:\\Users an.",
-      "keep": "Bewahren Sie zwischen {{min}} und {{max}} Sicherungen auf."
+      "keep": "Bewahren Sie zwischen {{min}} und {{max}} Sicherungen auf.",
+      "fullEvery": "Eine neue Vollsicherung ist alle 1 bis {{max}} Tage möglich; bei 0 gibt es keine weitere."
     },
     "details": {
       "keepHint_one": "bewahrt {{count}} Sicherung auf",
@@ -1286,6 +1322,7 @@
       "resultTitle": "Letzte Sicherung",
       "noResult": "Der Job hat noch keine Sicherung abgelegt. Starten Sie ihn oder warten Sie auf seinen Zeitplan.",
       "when": "Wann",
+      "type": "Art",
       "content": "Gesichert",
       "stored": "Abgelegt",
       "skipped": "Übersprungen",

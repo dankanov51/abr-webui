@@ -143,6 +143,7 @@ import type {
   WinrmProtocol,
   WindowsAgent,
   AgentBackupPoint,
+  BackupMode,
 } from "@/types";
 import type {
   FileEntry,
@@ -746,6 +747,8 @@ function mapSession(s: Dict): Session {
   // meaningful on a full, and only the orchestrator knows which kind it
   // resolved to (see resolve_job_execution in abr_v41.py).
   const synthetic = /synthetic/i.test(resolvedBackupType);
+  // A differential resolves to "Incremental" with a reason of its own
+  const differential = str(s.resolved_backup_reason) === "StandardDifferential";
   const vmId = str(s.vm_id);
   // A restore of a Windows machine's files through its agent is a restore
   // too, named after the machine it writes to.
@@ -845,6 +848,7 @@ function mapSession(s: Dict): Session {
     backupType,
     ...(resolvedBackupType ? {} : { typeUnknown: true }),
     synthetic,
+    ...(differential ? { differential } : {}),
     startedAt,
     finishedAt,
     durationSec: durationSecOf(startedAt, finishedAt),
@@ -1141,6 +1145,7 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
     repositoryId: str(repo.id),
     schedule: mapSchedule(asDict(job.schedule)),
     ...((type === "backup" || configBackup || inventoryBackup || fileBackup) && job.schedule == null ? { manual: true } : {}),
+    ...(type === "backup" ? { backupMode: backupModeOf(job.backup_mode, "incremental") } : {}),
     activeFullSchedule: mapFullSchedule(job.active_full_schedule),
     syntheticFullSchedule: mapFullSchedule(job.synthetic_full_schedule),
     // The appliance keeps these stamps while the job is disabled, but nothing
@@ -1176,6 +1181,14 @@ function mapJob(job: Dict, sessions: Session[]): BackupJob {
   };
 }
 
+const BACKUP_MODES: ReadonlySet<string> = new Set(["full", "incremental", "differential"]);
+
+/** A mode or backup type on the wire; `fallback` when the appliance names none it knows. */
+function backupModeOf<T extends BackupMode | null>(raw: unknown, fallback: T): BackupMode | T {
+  const mode = str(raw);
+  return BACKUP_MODES.has(mode) ? (mode as BackupMode) : fallback;
+}
+
 /** A file-backup job's `file_backup` and schedule → the console shape. */
 function mapFileBackupSettings(job: Dict): FileBackupSettings {
   const raw = asDict(job.file_backup);
@@ -1188,10 +1201,13 @@ function mapFileBackupSettings(job: Dict): FileBackupSettings {
     paths: strList(raw.paths),
     excludes: strList(raw.excludes),
     keep: num(raw.keep, 14),
+    backupMode: backupModeOf(raw.backup_mode, "full"),
+    fullEveryDays: num(raw.full_every_days),
     schedule: mapFullSchedule(job.schedule),
     lastResult: last && {
       at: strOrNull(last.at),
       name: strOrNull(last.name),
+      type: backupModeOf(last.type, null),
       sizeBytes: num(last.size_bytes),
       files: num(last.files),
       bytes: num(last.bytes),
@@ -1390,6 +1406,7 @@ function mapRestorePointFromChainPoint(chain: Dict, point: Dict): RestorePoint {
     // "SyntheticFull" is a full point (the /inc/ test above already types it
     // as one) that was merged from the chain rather than read off the VM.
     synthetic: /synthetic/i.test(execType),
+    differential: point.differential === true || str(point.point_type) === "differential",
     copySource: mapCopySource(point.copy_source),
     sessionLock: mapPointSessionLock(point.session_lock),
     lockedUntil: strOrNull(point.immutability_expires_at),
@@ -2249,6 +2266,8 @@ export interface CreateJobPayload {
   /** A backup job's regular schedule. On edit, omitted leaves it as it is and
    *  null removes it, so the job runs only when started (ABR-563, ABR-596). */
   schedule?: Schedule | null;
+  /** Backup jobs only. */
+  backupMode?: BackupMode;
   /** Omitted: leave the job's schedule as it is. null: remove it. */
   activeFullSchedule?: FullBackupSchedule | null;
   syntheticFullSchedule?: FullBackupSchedule | null;
@@ -2389,6 +2408,7 @@ function createJobBody(payload: Partial<CreateJobPayload>): Dict {
   if (payload.repositoryId) body.repo_id = payload.repositoryId;
   if (payload.schedule) body.schedule = scheduleToWire(payload.schedule);
   else if (payload.schedule === null) body.schedule = null;
+  if (payload.backupMode) body.backup_mode = payload.backupMode;
   // null is meaningful here: it removes the schedule (and any legacy
   // `*_full_days` behind it). Only an omitted key leaves the job's schedule alone.
   if (payload.activeFullSchedule !== undefined) {
@@ -2646,6 +2666,8 @@ export async function createFileBackupJob(input: FileBackupJobInput): Promise<Ba
     paths: input.paths,
     excludes: input.excludes,
     keep: input.keep,
+    backup_mode: input.backupMode,
+    full_every_days: input.fullEveryDays,
     // As for an inventory-backup job: null is the server's default, so a job
     // without a schedule is made with it and has it taken off at once.
     schedule: fullScheduleToWire({ ...(input.schedule ?? FILE_BACKUP_SCHEDULE), enabled: input.enabled }),
@@ -2674,6 +2696,8 @@ export async function updateFileBackupJob(id: string, patch: Partial<FileBackupJ
   if (patch.paths !== undefined) body.paths = patch.paths;
   if (patch.excludes !== undefined) body.excludes = patch.excludes;
   if (patch.keep !== undefined) body.keep = patch.keep;
+  if (patch.backupMode !== undefined) body.backup_mode = patch.backupMode;
+  if (patch.fullEveryDays !== undefined) body.full_every_days = patch.fullEveryDays;
   if (patch.schedule !== undefined) {
     body.schedule = patch.schedule && fullScheduleToWire({ ...patch.schedule, enabled });
   }
@@ -5158,6 +5182,8 @@ export async function listAgentBackups(agentId: string): Promise<AgentBackupPoin
       repositoryId: str(p.repository_id),
       repositoryName: strOrNull(p.repository_name),
       paths: Array.isArray(p.paths) ? p.paths.map((x) => str(x)) : [],
+      type: backupModeOf(p.type, "full"),
+      restorable: p.restorable !== false,
     };
   });
 }

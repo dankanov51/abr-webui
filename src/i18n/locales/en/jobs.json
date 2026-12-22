@@ -76,8 +76,34 @@
   "runType": {
     "full": "Full",
     "incremental": "Incremental",
+    "differential": "Differential",
     "syntheticFull": "Synthetic full",
     "nothingCopied": "Nothing copied"
+  },
+  "backupMode": {
+    "title": "Backup mode",
+    "sub": {
+      "full": "always a full backup",
+      "incremental": "one full, then only incrementals",
+      "differential": "one full, then only differentials"
+    },
+    "vm": {
+      "full": "Every run reads each VM in full. This takes the most time and space, but every backup stands on its own and retention can remove each one by itself.",
+      "incremental": "The first run is a full backup. Every later run stores only what changed since the previous backup, which is the quickest and smallest.",
+      "differential": "The first run is a full backup. Every later run stores what changed since that full, so runs grow over time, and a restore needs only the full and one differential. Retention removes expired differentials one by one."
+    },
+    "vmNoFulls": {
+      "incremental": "With no further full backup, every new backup needs all the earlier ones: retention can remove nothing and the job keeps growing in the repository. To avoid that, turn on a full backup schedule below.",
+      "differential": "With no further full backup, each run is as large as everything that changed since the first one. To start again from a new full now and then, turn on a full backup schedule below."
+    },
+    "fullsOptional": "Optional: further full backups on a schedule of their own.",
+    "files": {
+      "full": "Every run stores all files. This takes the most time and space, and each backup stands on its own.",
+      "incremental": "The first run is a full backup. Every later run stores only the files that changed since the previous backup.",
+      "differential": "The first run is a full backup. Every later run stores the files that changed since that full, and a restore needs only the full and one differential."
+    },
+    "filesNoFulls": "With no further full backup, every new backup needs all the earlier ones, so none can be removed, whatever the number to keep. Set a number of days below to avoid that.",
+    "agentTooOld": "{{name}} has agent {{version}}. Incremental and differential backups need agent 1.3.0 or later; until it is updated, each run is stored as a full backup."
   },
   "state": {
     "on": "On",
@@ -297,7 +323,7 @@
   "actions": {
     "actionsFor": "Actions for {{name}}",
     "runNow": "Run now",
-    "runNowHint": "Back up now as the schedule would: an incremental on top of the last full, or a full where there is none yet.",
+    "runNowHint": "Back up now as the schedule would, in the job's backup mode; a full where there is none yet.",
     "runNowCopyHint": "Copy now what the sources have that the destination lacks.",
     "runFull": "Run full backup",
     "runFullHint": "Read every disk whole and start a new chain, whatever the schedule would do.",
@@ -501,7 +527,7 @@
     "objectsHint": "Number of VMs, disks, or servers included in the run.",
     "processedHint": "Source data read during the run.",
     "transferredHint": "Data written to the destination during the run.",
-    "typeHint": "Full runs read all selected data. Incremental runs read changes since the previous backup."
+    "typeHint": "Full runs read all selected data. Incremental runs read changes since the previous backup, differential runs changes since the last full."
   },
   "storage": {
     "title": "Capacity & efficiency",
@@ -965,7 +991,7 @@
     "freeSuffix": "{{free}} free",
     "elasticCapacity": "Elastic storage",
     "howOften": "Set a schedule",
-    "scheduleDescription": "The first run backs up each VM in full, whether it starts by schedule or manually. Later runs are incremental and copy only the changes, except when an active or synthetic full is due (set under Full backups).",
+    "scheduleDescription": "The first run backs up each VM in full, whether it starts by schedule or manually. What later runs back up is set by the backup mode above.",
     "scheduleRetentionNote": "Retention is applied at the end of each VM's backup. It does not run in the background, so nothing is removed while the job does not run.",
     "preset": {
       "hourly": "Hourly",
@@ -1110,7 +1136,8 @@
       "moveToServerTime": "Use server time",
       "inZone": "({{zone}})"
     },
-    "manualNote": "The job runs only when someone starts it, and on the full backup schedules below while they are on."
+    "manualNote": "The job runs only when someone starts it, and on the full backup schedules below while they are on.",
+    "manualOnlyNote": "The job runs only when someone starts it."
   },
   "hyperv": {
     "consistency": {
@@ -1584,17 +1611,26 @@
       "noRepository": "There is no repository that can hold file backups. Add a local, SMB or S3 repository first.",
       "keep": "Backups to keep",
       "keepHint": "Each run is a full backup; older ones beyond this number are removed after a successful run.",
+      "keepHintChanges": "Older backups beyond this number are removed after a successful run. Those that a kept backup builds on stay.",
       "keepUnit_one": "backup",
       "keepUnit_other": "backups",
       "keepValue_one": "{{count}} backup",
-      "keepValue_other": "{{count}} backups"
+      "keepValue_other": "{{count}} backups",
+      "fullEvery": "New full backup every",
+      "fullEveryUnit_one": "day",
+      "fullEveryUnit_other": "days",
+      "fullEveryHint": "0: only the first backup is a full one.",
+      "fullEveryValue_one": "{{count}} day",
+      "fullEveryValue_other": "{{count}} days",
+      "fullEveryNever": "Never, only the first backup is full"
     },
     "errors": {
       "agent": "Choose the Windows machine to back up.",
       "repository": "Choose the repository the backups go into.",
       "paths": "Give at least one folder to back up.",
       "badPath": "{{path}} is not a folder on one of the machine's drives: give a full path such as C:\\Users.",
-      "keep": "Keep between {{min}} and {{max}} backups."
+      "keep": "Keep between {{min}} and {{max}} backups.",
+      "fullEvery": "A new full backup can be taken every 1 to {{max}} days; 0 never takes one."
     },
     "details": {
       "keepHint_one": "keeps {{count}} backup",
@@ -1606,6 +1642,7 @@
       "resultTitle": "Last backup",
       "noResult": "The job has not stored a backup yet. Run it, or wait for its schedule.",
       "when": "When",
+      "type": "Type",
       "content": "Backed up",
       "stored": "Stored",
       "skipped": "Skipped",

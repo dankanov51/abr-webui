@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
-import type { BackupJob, RestorePoint, RestorePointType, VM } from "@/types";
+import type { BackupJob, RestorePoint, VM } from "@/types";
 import i18n from "@/i18n";
 
 /** The demo world has no real orchestrator-issued chain id, so it synthesizes
@@ -28,10 +28,11 @@ export function simCompressionRatio(compressionLevel: number): number {
  * (one job + VM + repository) is deleted as a whole, never one point at a time.
  */
 
-/** Hover explanation for a full/incremental type badge. */
-export function pointTypeTooltip(type: RestorePointType): string {
-  return type === "full"
-    ? i18n.t("domain:restorePoint.tooltip.full")
+/** Hover explanation for a full/incremental/differential type badge. */
+export function pointTypeTooltip(point: Pick<RestorePoint, "type" | "differential">): string {
+  if (point.type === "full") return i18n.t("domain:restorePoint.tooltip.full");
+  return point.differential
+    ? i18n.t("domain:restorePoint.tooltip.differential")
     : i18n.t("domain:restorePoint.tooltip.incremental");
 }
 

@@ -448,6 +448,7 @@ function buildJobs(vms: VM[]): BackupJob[] {
         ? (nextFullBackupRun(schedule, new Date(NOW))?.toISOString() ?? null)
         : null;
     return {
+      ...(rest.type === "backup" ? { backupMode: "incremental" as const } : {}),
       ...rest,
       activeFullNextRunAt: nextFull(rest.activeFullSchedule),
       syntheticFullNextRunAt: nextFull(rest.syntheticFullSchedule),
@@ -501,6 +502,7 @@ function buildJobs(vms: VM[]): BackupJob[] {
       id: "job-files-daily", name: "Daily — File Servers", type: "backup",
       description: "Large file-server protection with synthetic fulls; copied to S3 weekly.",
       scopeSummary: "Tag: files", repositoryId: "repo-nas",
+      backupMode: "differential",
       schedule: { frequency: "daily", atTime: "20:00" },
       // A suspended active full: its settings are kept, only the synthetic full runs.
       activeFullSchedule: { frequency: "monthly", dayOfMonth: 15, atTime: "20:00", enabled: false },
@@ -529,8 +531,8 @@ function buildJobs(vms: VM[]): BackupJob[] {
       id: "job-weekly-full", name: "Weekly — Full Estate", type: "backup",
       description: "Weekly active full of the entire estate, kept in S3 for long-term GFS retention.",
       scopeSummary: "All VMs", repositoryId: "repo-objlock",
+      backupMode: "full",
       schedule: { frequency: "weekly", atTime: "01:00", daysOfWeek: [0] },
-      activeFullSchedule: { frequency: "weekly", daysOfWeek: [0], atTime: "01:00", enabled: true },
       retention: { keepDays: 8, gfs: { weekly: 8, monthly: 12, yearly: 7, enabled: true } },
       options: { appAware: true, encryption: true, compression: 9, dedup: true },
       state: "idle", lastStatus: "success", lastRunAt: daysAgo(3), nextRunAt: hoursFromNow(96),
@@ -634,13 +636,15 @@ function buildSessions(jobs: BackupJob[], vms: VM[]): Session[] {
         message: status === "warning" && rand() > 0.85 ? "VSS snapshot retried once" : undefined,
       }));
 
+      const isFull = job.backupMode === "full" || i % 7 === 0;
       sessions.push({
         id: `sess-${++counter}`,
         jobId: job.id,
         jobName: job.name,
         type: job.type,
         status,
-        backupType: i % 7 === 0 ? "full" : "incremental",
+        backupType: isFull ? "full" : "incremental",
+        ...(!isFull && job.backupMode === "differential" ? { differential: true } : {}),
         startedAt,
         finishedAt: new Date(new Date(startedAt).getTime() + durationSec * 1000).toISOString(),
         durationSec,
@@ -732,7 +736,7 @@ function buildRestorePoints(vms: VM[], jobs: BackupJob[]): RestorePoint[] {
     const repo = job.repositoryId;
     const count = Math.min(vm.restorePointCount, 18);
     for (let i = 0; i < count; i++) {
-      const isFull = i % 7 === 0;
+      const isFull = job.backupMode === "full" || i % 7 === 0;
       const ageHours = i * (job.schedule.frequency === "hourly" ? job.schedule.everyHours ?? 1 : 24) + 1;
       const storedGB = isFull
         ? Math.round(vm.usedGB * (0.9 + rand() * 0.1))
@@ -753,6 +757,7 @@ function buildRestorePoints(vms: VM[], jobs: BackupJob[]): RestorePoint[] {
         compressionRatio: ratio,
         compressionLevel: job.options.compression,
         encrypted: job.options.encryption,
+        differential: !isFull && job.backupMode === "differential",
         gfsProtected: isFull && i >= 14,
         // Seeded history is all read-off-the-VM: the demo world only produces a
         // synthetic full when the operator asks for one (see runSyntheticFull

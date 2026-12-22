@@ -777,6 +777,7 @@
     "unknownTime": "Unknown time",
     "newest": "newest",
     "browse": "Browse files",
-    "notAllowed": "Your role does not allow browsing backups."
+    "notAllowed": "Your role does not allow browsing backups.",
+    "chainBroken": "A backup this one builds on is missing from the repository, so it can't be opened."
   }
 }

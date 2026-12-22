@@ -35,7 +35,7 @@ export function createSimAgents() {
       osName: "Windows Server 2022 Standard",
       osVersion: "10.0.20348",
       osKind: "server",
-      agentVersion: "1.0.0",
+      agentVersion: "1.3.0",
       address: "10.0.20.15",
       volumes: [
         { mountPoint: "C:\\", label: "System", fileSystem: "NTFS", sizeBytes: 127 * GiB, freeBytes: 61 * GiB },
@@ -52,7 +52,7 @@ export function createSimAgents() {
       osName: "Windows 11 Pro",
       osVersion: "10.0.26100",
       osKind: "client",
-      agentVersion: "1.0.0",
+      agentVersion: "1.2.0",
       address: "10.0.30.117",
       volumes: [{ mountPoint: "C:\\", label: "", fileSystem: "NTFS", sizeBytes: 476 * GiB, freeBytes: 212 * GiB }],
       registeredAt: "2026-12-03T14:40:00Z",
@@ -77,10 +77,12 @@ export function createSimAgents() {
       today.setUTCHours(22, 0, 0, 0);
       return Array.from({ length: 7 }, (_, i) => {
         const at = new Date(today.getTime() - (i + 1) * 86_400_000).toISOString();
+        // The file server's job is incremental, with a full at the start of the week
+        const type = agent.osKind === "server" && i < 6 ? "incremental" : "full";
         return {
           id: simFilePointId(agent.id, at),
           createdAt: at,
-          sizeBytes: Math.round((agent.osKind === "server" ? 38 : 6.4) * GiB * (1 - i * 0.01)),
+          sizeBytes: Math.round((agent.osKind === "server" ? 38 : 6.4) * GiB * (1 - i * 0.01) * (type === "full" ? 1 : 0.03)),
           agentId: agent.id,
           agentName: agent.hostname,
           jobId: `sim-file-job-${agent.id}`,
@@ -88,6 +90,8 @@ export function createSimAgents() {
           repositoryId: "repo-primary",
           repositoryName: "Primary repository",
           paths: agent.osKind === "server" ? ["C:\\Users", "D:\\Shares"] : ["C:\\Users"],
+          type,
+          restorable: true,
         };
       });
     },
@@ -149,6 +153,8 @@ export function demoFileSettings(
     paths: input.paths ?? previous?.paths ?? [],
     excludes: input.excludes ?? previous?.excludes ?? [],
     keep: input.keep ?? previous?.keep ?? 14,
+    backupMode: input.backupMode ?? previous?.backupMode ?? "full",
+    fullEveryDays: input.fullEveryDays ?? previous?.fullEveryDays ?? 0,
     schedule: input.schedule === undefined ? (previous?.schedule ?? null) : input.schedule,
     lastResult: previous?.lastResult ?? null,
   };

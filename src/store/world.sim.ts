@@ -713,7 +713,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
               // A synthetic full merges the chain rather than reading the VM,
               // so it lands as a FULL point the size of one — the run just
               // moved no data off the source host to get there.
-              const isFullPoint = isFirstForVm || Boolean(s.synthetic);
+              const isFullPoint = isFirstForVm || Boolean(s.synthetic) || job.backupMode === "full";
               const storedGB = isFullPoint
                 ? Math.max(1, Math.round(vm.usedGB))
                 : Math.max(1, Math.round(vm.usedGB * 0.06));
@@ -727,6 +727,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
                 jobName: job.name,
                 createdAt: nowIso(),
                 type: isFullPoint ? "full" : "incremental",
+                differential: !isFullPoint && job.backupMode === "differential",
                 sizeGB: storedGB,
                 repositoryId: job.repositoryId,
                 logicalGB: Math.round(storedGB / ratio),
@@ -940,7 +941,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
       // asked for an active full even though one already exists.
       const needsFull =
         job.type === "backup" &&
-        (forceFull || scope.some((vmId) => !state.vms.find((v) => v.id === vmId)?.lastBackupAt));
+        (forceFull || job.backupMode === "full" || scope.some((vmId) => !state.vms.find((v) => v.id === vmId)?.lastBackupAt));
 
       const session: Session = {
         id,
@@ -949,6 +950,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         type: job.type,
         status: "running",
         backupType: needsFull ? "full" : "incremental",
+        ...(!needsFull && job.type === "backup" && job.backupMode === "differential" ? { differential: true } : {}),
         startedAt: nowIso(),
         finishedAt: null,
         durationSec: 0,
@@ -1032,6 +1034,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         repositoryId: input.repositoryId,
         schedule: input.schedule,
         ...(input.manual ? { manual: true } : {}),
+        ...(input.type === "backup" ? { backupMode: input.backupMode ?? "incremental" } : {}),
         activeFullSchedule: input.activeFullSchedule ?? null,
         syntheticFullSchedule: input.syntheticFullSchedule ?? null,
         activeFullNextRunAt: fullNextRun(input.activeFullSchedule),
@@ -1663,12 +1666,16 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
         for (const segment of segments) {
           const all = segment.points;
           const incrementals = all.filter((point) => point.type !== "full");
+          // Nothing builds on a differential, so an expired one goes by itself
+          const loose = incrementals.filter((point) => point.differential && expired(point) && !point.gfsProtected);
           if (segment.full?.gfsProtected) {
             if (incrementals.length && incrementals.every((point) => expired(point) && !point.gfsProtected)) {
               removed.push(...incrementals.map((point) => point.id));
             }
           } else if (all.every(expired) && !all.some((point) => point.gfsProtected)) {
             removed.push(...all.map((point) => point.id));
+          } else {
+            removed.push(...loose.map((point) => point.id));
           }
         }
         keptMinFulls.push(...removed.filter((id) => floor.has(id)));

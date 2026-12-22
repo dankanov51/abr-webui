@@ -80,7 +80,8 @@
   "restorePoint": {
     "tooltip": {
       "full": "Completa — esta ejecución leyó el disco entero. Se restaura por sí sola.",
-      "incremental": "Incremental — esta ejecución solo leyó los bloques que cambiaron desde la anterior. Aun así se restaura por sí sola; no depende de la copia completa."
+      "incremental": "Incremental — esta ejecución solo leyó los bloques que cambiaron desde la anterior. Aun así se restaura por sí sola; no depende de la copia completa.",
+      "differential": "Diferencial — esta ejecución solo leyó los bloques que cambiaron desde la última copia completa. Se restaura junto con ella, de forma automática."
     },
     "selfContainedNote": "Cada punto se puede restaurar de forma independiente — «completa» frente a «incremental» indica cuántos datos se ingirieron, no una dependencia de restauración."
   },

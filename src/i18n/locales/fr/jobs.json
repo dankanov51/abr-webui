@@ -76,7 +76,33 @@
   "runType": {
     "full": "Complète",
     "incremental": "Incrémentielle",
+    "differential": "Différentielle",
     "syntheticFull": "Complète synthétique"
+  },
+  "backupMode": {
+    "title": "Mode de sauvegarde",
+    "sub": {
+      "full": "toujours une sauvegarde complète",
+      "incremental": "une complète, puis des incrémentielles",
+      "differential": "une complète, puis des différentielles"
+    },
+    "vm": {
+      "full": "Chaque exécution lit chaque VM en entier. C’est le mode le plus long et le plus volumineux, mais chaque sauvegarde est autonome et la rétention peut les supprimer une à une.",
+      "incremental": "La première exécution est une sauvegarde complète. Les suivantes ne stockent que les changements depuis la sauvegarde précédente : c’est le plus rapide et le moins volumineux.",
+      "differential": "La première exécution est une sauvegarde complète. Les suivantes stockent les changements depuis cette complète : elles grossissent avec le temps, et une restauration ne demande que la complète et une différentielle. La rétention supprime une à une les différentielles expirées."
+    },
+    "vmNoFulls": {
+      "incremental": "Sans autre sauvegarde complète, chaque nouvelle sauvegarde a besoin de toutes les précédentes : la rétention ne peut rien supprimer et la tâche occupe toujours plus de place dans le référentiel. Pour l’éviter, activez ci-dessous une planification de sauvegarde complète.",
+      "differential": "Sans autre sauvegarde complète, chaque exécution est aussi volumineuse que tout ce qui a changé depuis la première. Pour repartir de zéro de temps en temps, activez ci-dessous une planification de sauvegarde complète."
+    },
+    "fullsOptional": "Facultatif : d’autres sauvegardes complètes, selon leur propre planification.",
+    "files": {
+      "full": "Chaque exécution stocke tous les fichiers. C’est le mode le plus long et le plus volumineux, et chaque sauvegarde est autonome.",
+      "incremental": "La première exécution est une sauvegarde complète. Les suivantes ne stockent que les fichiers modifiés depuis la sauvegarde précédente.",
+      "differential": "La première exécution est une sauvegarde complète. Les suivantes stockent les fichiers modifiés depuis cette complète, et une restauration ne demande que la complète et une différentielle."
+    },
+    "filesNoFulls": "Sans autre sauvegarde complète, chaque nouvelle sauvegarde a besoin de toutes les précédentes : aucune ne peut être supprimée, quel que soit le nombre à conserver. Pour l’éviter, indiquez ci-dessous un nombre de jours.",
+    "agentTooOld": "{{name}} a l’agent {{version}}. Les sauvegardes incrémentielles et différentielles demandent l’agent 1.3.0 ou ultérieur ; d’ici sa mise à jour, chaque exécution est stockée comme complète."
   },
   "state": {
     "on": "Activé",
@@ -287,7 +313,7 @@
   "actions": {
     "actionsFor": "Actions pour {{name}}",
     "runNow": "Exécuter maintenant",
-    "runNowHint": "Sauvegarder maintenant comme le ferait la planification : une incrémentielle sur la dernière complète, ou une complète s’il n’y en a pas encore.",
+    "runNowHint": "Sauvegarder maintenant comme le ferait la planification, dans le mode de sauvegarde de la tâche, ou en complète s’il n’y en a pas encore.",
     "runNowCopyHint": "Copier maintenant ce que les sources ont et que la destination n’a pas.",
     "runFull": "Exécuter une sauvegarde complète",
     "runFullHint": "Lire chaque disque en entier et commencer une nouvelle chaîne, quoi que prévoie la planification.",
@@ -482,7 +508,7 @@
     "objectsHint": "Nombre de VM, disques ou serveurs inclus dans l’exécution.",
     "processedHint": "Données source lues pendant l’exécution.",
     "transferredHint": "Données écrites vers la destination pendant l’exécution.",
-    "typeHint": "Les exécutions complètes lisent toutes les données sélectionnées. Les exécutions incrémentielles lisent les modifications depuis la sauvegarde précédente."
+    "typeHint": "Les exécutions complètes lisent toutes les données sélectionnées. Les incrémentielles lisent les modifications depuis la sauvegarde précédente, les différentielles celles depuis la dernière complète."
   },
   "storage": {
     "title": "Capacité et efficacité",
@@ -954,7 +980,7 @@
     "freeSuffix": "{{free}} libre",
     "elasticCapacity": "Stockage élastique",
     "howOften": "Définir une planification",
-    "scheduleDescription": "La première exécution sauvegarde chaque VM en entier, qu’elle démarre par planification ou manuellement. Les suivantes sont incrémentielles et ne copient que les changements, sauf lorsqu’une complète active ou synthétique est prévue (à définir sous « Sauvegardes complètes »).",
+    "scheduleDescription": "La première exécution sauvegarde chaque VM en entier, qu’elle démarre par planification ou manuellement. Le mode de sauvegarde ci-dessus décide de ce que sauvegardent les suivantes.",
     "scheduleRetentionNote": "La rétention s’applique à la fin de la sauvegarde de chaque VM. Elle ne s’exécute pas en arrière-plan : tant que la tâche ne tourne pas, rien n’est supprimé.",
     "preset": {
       "hourly": "Toutes les heures",
@@ -1100,6 +1126,7 @@
       "explainPreviousDay": "{{time}} correspond à {{viewer}} la veille sur votre horloge."
     },
     "manualNote": "La tâche ne s’exécute que lorsque quelqu’un la lance, et selon les planifications de sauvegarde complète ci-dessous tant qu’elles sont activées.",
+    "manualOnlyNote": "La tâche ne s’exécute que lorsque quelqu’un la lance.",
     "minFulls": "Toujours conserver les sauvegardes complètes les plus récentes",
     "minFullsAria": "Nombre de sauvegardes complètes les plus récentes toujours conservées",
     "minFullsOff": "Désactivé : la rétention ne tient compte que des jours, et une VM dont les sauvegardes se sont arrêtées peut perdre tous ses points de restauration.",
@@ -1264,17 +1291,26 @@
       "noRepository": "Aucun dépôt ne peut recevoir de sauvegardes de fichiers. Ajoutez d'abord un dépôt local, SMB ou S3.",
       "keep": "Sauvegardes à conserver",
       "keepHint": "Chaque exécution est une sauvegarde complète ; les plus anciennes au-delà de ce nombre sont supprimées après une exécution réussie.",
+      "keepHintChanges": "Les sauvegardes plus anciennes au-delà de ce nombre sont supprimées après une exécution réussie. Celles dont dépend une sauvegarde conservée restent.",
       "keepUnit_one": "sauvegarde",
       "keepUnit_other": "sauvegardes",
       "keepValue_one": "{{count}} sauvegarde",
-      "keepValue_other": "{{count}} sauvegardes"
+      "keepValue_other": "{{count}} sauvegardes",
+      "fullEvery": "Nouvelle sauvegarde complète tous les",
+      "fullEveryUnit_one": "jour",
+      "fullEveryUnit_other": "jours",
+      "fullEveryHint": "0 : seule la première sauvegarde est complète.",
+      "fullEveryValue_one": "{{count}} jour",
+      "fullEveryValue_other": "{{count}} jours",
+      "fullEveryNever": "Jamais, seule la première est complète"
     },
     "errors": {
       "agent": "Choisissez la machine Windows à sauvegarder.",
       "repository": "Choisissez le dépôt des sauvegardes.",
       "paths": "Indiquez au moins un dossier à sauvegarder.",
       "badPath": "{{path}} n'est pas un dossier sur un lecteur de la machine : indiquez un chemin complet comme C:\\Users.",
-      "keep": "Conservez entre {{min}} et {{max}} sauvegardes."
+      "keep": "Conservez entre {{min}} et {{max}} sauvegardes.",
+      "fullEvery": "Une nouvelle sauvegarde complète est possible tous les 1 à {{max}} jours ; avec 0, il n’y en a pas d’autre."
     },
     "details": {
       "keepHint_one": "conserve {{count}} sauvegarde",
@@ -1286,6 +1322,7 @@
       "resultTitle": "Dernière sauvegarde",
       "noResult": "La tâche n'a encore stocké aucune sauvegarde. Lancez-la ou attendez sa planification.",
       "when": "Quand",
+      "type": "Type",
       "content": "Sauvegardé",
       "stored": "Stocké",
       "skipped": "Ignorés",

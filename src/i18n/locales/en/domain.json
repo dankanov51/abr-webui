@@ -80,7 +80,8 @@
   "restorePoint": {
     "tooltip": {
       "full": "Full — this run read the whole disk. It restores on its own.",
-      "incremental": "Incremental — this run only read the blocks that changed since the last one. It still restores on its own; it doesn't depend on the full."
+      "incremental": "Incremental — this run only read the blocks that changed since the last one. It still restores on its own; it doesn't depend on the full.",
+      "differential": "Differential — this run only read the blocks that changed since the last full. It is restored together with that full, automatically."
     },
     "selfContainedNote": "Every point is independently restorable — “full” vs “incremental” is about how much data was ingested, not a restore dependency."
   },

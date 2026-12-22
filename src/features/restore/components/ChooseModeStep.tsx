@@ -28,6 +28,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+import { backupKindLabel } from "@/lib/run-type";
 import { cn } from "@/lib/utils";
 import { formatDateTime, formatStorage } from "@/lib/format";
 import { qk } from "@/lib/query";
@@ -905,7 +906,7 @@ export function ChooseModeStep({
               label={t("summary.restorePoint")}
               value={formatDateTime(point.createdAt)}
               sub={t(point.copySource ? "restorePointSubCopy" : "restorePointSub", {
-                type: point.type === "full" ? t("point.full") : t("point.incremental"),
+                type: backupKindLabel(point),
                 size: formatStorage(point.sizeGB),
                 // A copy is restored like any point; the review still says which
                 // backup it is a copy of, and which job made it.

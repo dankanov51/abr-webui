@@ -304,7 +304,7 @@
     "includesFullSuffix": " · inclut une complète",
     "noPointDay": "Aucun point de restauration ce jour-là",
     "legendFull": "Inclut une complète",
-    "legendIncremental": "Incrémentielle uniquement",
+    "legendIncremental": "Incrémentielle ou différentielle uniquement",
     "legendGap": "Lacune",
     "noPoints": "Aucun point",
     "noPointsDay": "Aucun point de restauration n’a été créé ce jour-là. Choisissez un jour mis en évidence pour voir ses points."

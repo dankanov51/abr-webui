@@ -29,17 +29,23 @@ export function producesBackup(session: Session): boolean {
   return session.type === "backup" || session.type === "backup-copy";
 }
 
-/** "Full" / "Synthetic full" / "Incremental", or null for a run that writes no
+/** The name of a backup's type: "Full" / "Incremental" / "Differential". A
+ *  differential is typed incremental and flagged, on runs and points alike. */
+export function backupKindLabel(backup: { type: "full" | "incremental"; differential?: boolean }): string {
+  if (backup.type === "full") return i18n.t("jobs:runType.full");
+  return i18n.t(backup.differential ? "jobs:runType.differential" : "jobs:runType.incremental");
+}
+
+/** "Full" / "Synthetic full" / "Incremental" / "Differential", or null for a run that writes no
  *  restore point (see `producesBackup`). A replication run writes none either;
  *  what it did to the replica stands in its place ("Created", "Updated"…),
  *  once the run has ended and the appliance says. */
 export function backupTypeLabel(session: Session): string | null {
   if (session.type === "replication") return replicationModeLabel(session);
-  if (!producesBackup(session)) return null;
+  // A file backup says what it was once it has ended.
+  if (!producesBackup(session) && (session.type !== "file-backup" || session.typeUnknown)) return null;
   // A copy that reports no type found nothing new and copied nothing.
   if (session.type === "backup-copy" && session.typeUnknown) return i18n.t("jobs:runType.nothingCopied");
   if (session.synthetic) return i18n.t("jobs:runType.syntheticFull");
-  return session.backupType === "incremental"
-    ? i18n.t("jobs:runType.incremental")
-    : i18n.t("jobs:runType.full");
+  return backupKindLabel({ type: session.backupType, differential: session.differential });
 }

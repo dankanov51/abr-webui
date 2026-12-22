@@ -13,6 +13,7 @@ import { ObjectLockBadge } from "@/components/ObjectLockBadge";
 import { ManifestPendingBadge } from "@/components/ManifestPendingBadge";
 import { CopyBadge } from "@/components/CopyBadge";
 import { EmptyState } from "@/components/EmptyState";
+import { backupKindLabel } from "@/lib/run-type";
 import { cn } from "@/lib/utils";
 import { formatRelative, formatStorage } from "@/lib/format";
 import { dayKeyIn, daysAgo, formatDate, formatTime, utcTitle } from "@/lib/time";
@@ -180,9 +181,9 @@ export function ChoosePointStep({ vm, selectedId, onSelect }: ChoosePointStepPro
                               <span className="flex flex-wrap items-center gap-1.5">
                                 <Badge
                                   variant={p.type === "full" ? "info" : "outline"}
-                                  title={pointTypeTooltip(p.type)}
+                                  title={pointTypeTooltip(p)}
                                 >
-                                  {p.type === "full" ? t("point.full") : t("point.incremental")}
+                                  {backupKindLabel(p)}
                                 </Badge>
                                 <CopyBadge point={p} />
                                 {unavailable && (

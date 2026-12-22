@@ -776,6 +776,7 @@
     "unknownTime": "Hora desconocida",
     "newest": "la más reciente",
     "browse": "Explorar archivos",
-    "notAllowed": "Tu rol no permite explorar copias."
+    "notAllowed": "Tu rol no permite explorar copias.",
+    "chainBroken": "Falta en el repositorio una copia de la que depende esta, así que no se puede abrir."
   }
 }

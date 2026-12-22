@@ -76,7 +76,33 @@
   "runType": {
     "full": "Completa",
     "incremental": "Incremental",
+    "differential": "Diferencial",
     "syntheticFull": "Completo sintético"
+  },
+  "backupMode": {
+    "title": "Modo de copia",
+    "sub": {
+      "full": "siempre una copia completa",
+      "incremental": "una completa y después solo incrementales",
+      "differential": "una completa y después solo diferenciales"
+    },
+    "vm": {
+      "full": "Cada ejecución lee cada VM por completo. Es lo que más tiempo y espacio necesita, pero cada copia es independiente y la retención puede eliminarlas una a una.",
+      "incremental": "La primera ejecución es una copia completa. Las siguientes guardan solo lo que cambió desde la copia anterior: es lo más rápido y lo que menos ocupa.",
+      "differential": "La primera ejecución es una copia completa. Las siguientes guardan lo que cambió desde esa completa, así que crecen con el tiempo, y una restauración solo necesita la completa y una diferencial. La retención elimina una a una las diferenciales caducadas."
+    },
+    "vmNoFulls": {
+      "incremental": "Sin más copias completas, cada copia nueva necesita todas las anteriores: la retención no puede eliminar nada y el trabajo ocupa cada vez más en el repositorio. Para evitarlo, active abajo una programación de copia completa.",
+      "differential": "Sin más copias completas, cada ejecución es tan grande como todo lo que cambió desde la primera. Para empezar de nuevo de vez en cuando, active abajo una programación de copia completa."
+    },
+    "fullsOptional": "Opcional: más copias completas con su propia programación.",
+    "files": {
+      "full": "Cada ejecución guarda todos los archivos. Es lo que más tiempo y espacio necesita, y cada copia es independiente.",
+      "incremental": "La primera ejecución es una copia completa. Las siguientes guardan solo los archivos que cambiaron desde la copia anterior.",
+      "differential": "La primera ejecución es una copia completa. Las siguientes guardan los archivos que cambiaron desde esa completa, y una restauración solo necesita la completa y una diferencial."
+    },
+    "filesNoFulls": "Sin más copias completas, cada copia nueva necesita todas las anteriores, así que no se puede eliminar ninguna, sea cual sea el número que conservar. Para evitarlo, indique abajo un número de días.",
+    "agentTooOld": "{{name}} tiene el agente {{version}}. Las copias incrementales y diferenciales necesitan el agente 1.3.0 o posterior; hasta que se actualice, cada ejecución se guarda como copia completa."
   },
   "state": {
     "on": "Activado",
@@ -287,7 +313,7 @@
   "actions": {
     "actionsFor": "Acciones para {{name}}",
     "runNow": "Ejecutar ahora",
-    "runNowHint": "Copiar ahora como lo haría la programación: incremental sobre la última completa, o completa donde aún no la hay.",
+    "runNowHint": "Copiar ahora como lo haría la programación, en el modo de copia del trabajo, o completa donde aún no la hay.",
     "runNowCopyHint": "Copiar ahora lo que tienen los orígenes y le falta al destino.",
     "runFull": "Ejecutar copia de seguridad completa",
     "runFullHint": "Leer cada disco entero y empezar una cadena nueva, haga lo que haga la programación.",
@@ -482,7 +508,7 @@
     "objectsHint": "Número de máquinas virtuales, discos o servidores incluidos en la ejecución.",
     "processedHint": "Datos de origen leídos durante la ejecución.",
     "transferredHint": "Datos escritos en el destino durante la ejecución.",
-    "typeHint": "Las ejecuciones completas leen todos los datos seleccionados. Las incrementales leen los cambios desde la copia de seguridad anterior."
+    "typeHint": "Las ejecuciones completas leen todos los datos seleccionados. Las incrementales leen los cambios desde la copia de seguridad anterior; las diferenciales, los cambios desde la última completa."
   },
   "storage": {
     "title": "Capacidad y eficiencia",
@@ -954,7 +980,7 @@
     "freeSuffix": "{{free}} libre",
     "elasticCapacity": "Almacenamiento elástico",
     "howOften": "Define la programación",
-    "scheduleDescription": "La primera ejecución copia cada VM por completo, tanto si se inicia por programación como manualmente. Las siguientes son incrementales y copian solo los cambios, salvo cuando toca una copia completa activa o sintética (se define en «Copias completas»).",
+    "scheduleDescription": "La primera ejecución copia cada VM por completo, tanto si se inicia por programación como manualmente. Lo que copian las siguientes lo decide el modo de copia de arriba.",
     "scheduleRetentionNote": "La retención se aplica al final de la copia de cada VM. No se ejecuta en segundo plano: mientras el trabajo no se ejecuta, no se elimina nada.",
     "preset": {
       "hourly": "Cada hora",
@@ -1100,6 +1126,7 @@
       "explainPreviousDay": "{{time}} son las {{viewer}} del día anterior en su reloj."
     },
     "manualNote": "El trabajo se ejecuta solo cuando alguien lo inicia, y según las programaciones de copia completa de abajo mientras estén activadas.",
+    "manualOnlyNote": "El trabajo se ejecuta solo cuando alguien lo inicia.",
     "minFulls": "Conservar siempre las copias completas más recientes",
     "minFullsAria": "Número de copias completas más recientes que se conservan siempre",
     "minFullsOff": "Desactivado: la retención se rige solo por los días, y una VM cuyas copias se detuvieron puede perder todos sus puntos de restauración.",
@@ -1264,17 +1291,26 @@
       "noRepository": "Ningún repositorio puede guardar copias de archivos. Añada primero un repositorio local, SMB o S3.",
       "keep": "Copias que conservar",
       "keepHint": "Cada ejecución es una copia completa; las más antiguas por encima de este número se eliminan tras una ejecución correcta.",
+      "keepHintChanges": "Las copias más antiguas por encima de este número se eliminan tras una ejecución correcta. Se mantienen aquellas de las que depende una copia conservada.",
       "keepUnit_one": "copia",
       "keepUnit_other": "copias",
       "keepValue_one": "{{count}} copia",
-      "keepValue_other": "{{count}} copias"
+      "keepValue_other": "{{count}} copias",
+      "fullEvery": "Nueva copia completa cada",
+      "fullEveryUnit_one": "día",
+      "fullEveryUnit_other": "días",
+      "fullEveryHint": "0: solo la primera copia es completa.",
+      "fullEveryValue_one": "{{count}} día",
+      "fullEveryValue_other": "{{count}} días",
+      "fullEveryNever": "Nunca, solo la primera copia es completa"
     },
     "errors": {
       "agent": "Elija el equipo Windows del que hacer copia.",
       "repository": "Elija el repositorio de las copias.",
       "paths": "Indique al menos una carpeta.",
       "badPath": "{{path}} no es una carpeta de una unidad del equipo: indique una ruta completa como C:\\Users.",
-      "keep": "Conserve entre {{min}} y {{max}} copias."
+      "keep": "Conserve entre {{min}} y {{max}} copias.",
+      "fullEvery": "Se puede hacer una nueva copia completa cada 1 a {{max}} días; con 0 no se hace ninguna más."
     },
     "details": {
       "keepHint_one": "conserva {{count}} copia",
@@ -1286,6 +1322,7 @@
       "resultTitle": "Última copia",
       "noResult": "El trabajo aún no ha guardado ninguna copia. Ejecútelo o espere a su programación.",
       "when": "Cuándo",
+      "type": "Tipo",
       "content": "Copiado",
       "stored": "Guardado",
       "skipped": "Omitidos",
