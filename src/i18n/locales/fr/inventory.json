@@ -87,7 +87,7 @@
     "serversFilteredTitle": "Aucun serveur ne correspond à ces filtres",
     "serversTitle": "Aucun serveur physique",
     "serversFilteredDesc": "Essayez d’élargir votre recherche ou de retirer un filtre.",
-    "serversDesc": "Utilisez « Ajouter une source » pour enregistrer un serveur Windows ou Linux — AltaStor déploie son agent et inventorie les disques.",
+    "serversDesc": "Utilisez « Ajouter une source » pour enregistrer un serveur Windows ou Linux — SYS-PROTECT déploie son agent et inventorie les disques.",
     "clearFilters": "Réinitialiser les filtres",
     "title": "Aucune machine pour l’instant",
     "desc": "Utilisez « Ajouter un environnement » pour connecter une plateforme (VMware vSphere, Microsoft Hyper-V, Proxmox VE), ou installez l’agent de sauvegarde sur un client ou serveur Windows.",
@@ -138,8 +138,8 @@
     "protectedSr": "protégé",
     "description": "Vos sources : les plateformes avec leurs centres de données, clusters et hôtes, et les clients et serveurs Windows sauvegardés par l’agent.",
     "resizeLabel": "Redimensionner le panneau du parc",
-    "componentVersion": "AltaStor {{version}}",
-    "componentVersionTitle": "Composants AltaStor (abr-pve-backup) {{version}} sur ce nœud"
+    "componentVersion": "SYS-PROTECT {{version}}",
+    "componentVersionTitle": "Composants SYS-PROTECT (abr-pve-backup) {{version}} sur ce nœud"
   },
   "agent": {
     "connected": "Connecté",
@@ -247,7 +247,7 @@
     "removeErrorToast": "Impossible de retirer le serveur",
     "removeErrorDesc": "L’appliance n’a pas confirmé le retrait. Rien n’a été modifié — réessayez.",
     "removeConfirmTitle": "Retirer {{name}} ?",
-    "removeConfirmDesc": "Cette action désenregistre l’agent AltaStor et retire le serveur de l’inventaire. Les tâches qui l’incluaient cessent de le couvrir.",
+    "removeConfirmDesc": "Cette action désenregistre l’agent SYS-PROTECT et retire le serveur de l’inventaire. Les tâches qui l’incluaient cessent de le couvrir.",
     "removeKeptBold": "Ses points de restauration sont conservés.",
     "removeKeptRest": "Vous pouvez toujours les restaurer, et réenregistrer le serveur ultérieurement les récupère automatiquement."
   },
@@ -337,7 +337,7 @@
     "errorToast": "Impossible d’enregistrer le serveur",
     "errorDesc": "L’appliance n’a pas pu joindre cette adresse ou déployer l’agent. Vérifiez le nom et l’IP, puis réessayez.",
     "title": "Enregistrer un serveur physique",
-    "description": "AltaStor déploie son agent de sauvegarde sur le serveur et inventorie ses disques et volumes. Sauvegardez-le en bare-metal, par disque ou au niveau des fichiers — comme une VM, sans hyperviseur.",
+    "description": "SYS-PROTECT déploie son agent de sauvegarde sur le serveur et inventorie ses disques et volumes. Sauvegardez-le en bare-metal, par disque ou au niveau des fichiers — comme une VM, sans hyperviseur.",
     "nameLabel": "Nom du serveur / FQDN",
     "ipLabel": "Adresse IP",
     "osLabel": "Système d’exploitation",
@@ -359,7 +359,7 @@
     "title": "Retirer {{name}} ?",
     "description": "Arrête la découverte et retire <1>{{hosts}} et {{vms}}</1> de l'inventaire. Les points de restauration existants sont conservés et restent restaurables.",
     "blockedDescription": "Cet environnement ne peut pas encore être retiré :",
-    "proxmoxNote": "AltaStor retire du cluster son jeton d’API et sa clé SSH. L’utilisateur PVE abr@pve, son rôle, le paquet abr-pve-backup et le stockage abr restent, pour d’autres appliances.",
+    "proxmoxNote": "SYS-PROTECT retire du cluster son jeton d’API et sa clé SSH. L’utilisateur PVE abr@pve, son rôle, le paquet abr-pve-backup et le stockage abr restent, pour d’autres appliances.",
     "jobsBlock_one": "<1>{{count}}</1> tâche cible encore cet environnement — réorientez-la ou supprimez-la d'abord.",
     "jobsBlock_other": "<1>{{count}}</1> tâches ciblent encore cet environnement — réorientez-les ou supprimez-les d'abord.",
     "runsBlock_one": "<1>{{count}}</1> sauvegarde ou restauration est encore en cours sur cet environnement — retirez-le une fois l'exécution terminée.",
@@ -385,19 +385,19 @@
     "type": {
       "vcenter": {
         "label": "VMware vSphere",
-        "hint": "Un vCenter Server, ou un hôte ESXi autonome : AltaStor détermine lequel répond à l’adresse."
+        "hint": "Un vCenter Server, ou un hôte ESXi autonome : SYS-PROTECT détermine lequel répond à l’adresse."
       },
       "hyperv": {
         "label": "Microsoft Hyper-V",
-        "hint": "Un hôte Hyper-V, ou n’importe quel nœud ou le nom d’un cluster de basculement. AltaStor a besoin de WinRM en HTTPS (5986), ou en HTTP (5985) si vous le choisissez, et de SMB (445) vers chaque nœud, et d’un compte administrateur local sur chacun."
+        "hint": "Un hôte Hyper-V, ou n’importe quel nœud ou le nom d’un cluster de basculement. SYS-PROTECT a besoin de WinRM en HTTPS (5986), ou en HTTP (5985) si vous le choisissez, et de SMB (445) vers chaque nœud, et d’un compte administrateur local sur chacun."
       },
       "proxmox": {
         "label": "Proxmox VE",
-        "hint": "Un cluster Proxmox VE 9, ou un nœud seul, par l’adresse de l’un de ses nœuds. AltaStor a besoin de l’API PVE (8006) et de SSH (22) vers chaque nœud. Les VMs sont sauvegardées, pas les conteneurs."
+        "hint": "Un cluster Proxmox VE 9, ou un nœud seul, par l’adresse de l’un de ses nœuds. SYS-PROTECT a besoin de l’API PVE (8006) et de SSH (22) vers chaque nœud. Les VMs sont sauvegardées, pas les conteneurs."
       },
       "windows": {
         "label": "Windows Client / Server",
-        "hint": "Windows 10 ou 11 et Windows Server 2016 ou ultérieur, sauvegardés fichier par fichier via l'agent de sauvegarde AltaStor. La machine s'inscrit d'elle-même une fois l'agent installé : aucune adresse ni aucun compte n'est nécessaire ici."
+        "hint": "Windows 10 ou 11 et Windows Server 2016 ou ultérieur, sauvegardés fichier par fichier via l'agent de sauvegarde SYS-PROTECT. La machine s'inscrit d'elle-même une fois l'agent installé : aucune adresse ni aucun compte n'est nécessaire ici."
       }
     },
     "nameLabel": "Nom",
@@ -419,9 +419,9 @@
     "error": "L’orchestrateur a rejeté l’enregistrement. Vérifiez l’adresse et les identifiants.",
     "proxmox": {
       "settingUp": "Configuration du cluster…",
-      "setup": "Le mot de passe root sert une seule fois, via SSH, à configurer le cluster pour AltaStor ; il n’est pas conservé. La configuration :",
+      "setup": "Le mot de passe root sert une seule fois, via SSH, à configurer le cluster pour SYS-PROTECT ; il n’est pas conservé. La configuration :",
       "setupAgain": "L’enregistrement reconfigure le cluster avec ce mot de passe, via SSH, et vérifie ou renouvelle ce que la première configuration a créé ; le mot de passe n’est pas conservé :",
-      "setupKey": "installe la clé SSH propre à AltaStor pour root, qui n’exécute que l’assistant de nœud d’AltaStor ;",
+      "setupKey": "installe la clé SSH propre à SYS-PROTECT pour root, qui n’exécute que l’assistant de nœud de SYS-PROTECT ;",
       "setupToken": "crée le rôle AltaStorBackup et l’utilisateur PVE abr@pve, avec un jeton d’API pour cette appliance ;",
       "setupPackage": "installe le paquet abr-pve-backup avec apt sur chaque nœud en marche, ses dépendances venant des dépôts Debian des nœuds ;",
       "setupStorage": "ajoute le stockage de sauvegarde abr.",
@@ -435,7 +435,7 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VM découvertes",
       "discoveryFailed": "{{platform}} enregistré, mais la découverte a échoué"
     },
-    "description": "Connectez une plateforme (VMware vSphere, Microsoft Hyper-V ou Proxmox VE), ou des clients et serveurs Windows via l’agent de sauvegarde, pour qu’AltaStor découvre et protège leurs machines.",
+    "description": "Connectez une plateforme (VMware vSphere, Microsoft Hyper-V ou Proxmox VE), ou des clients et serveurs Windows via l’agent de sauvegarde, pour que SYS-PROTECT découvre et protège leurs machines.",
     "windows": {
       "step1": "Téléchargez l'agent : un abr-agent.msi contenant déjà ce serveur et un jeton d'inscription.",
       "step2": "Installez-le sur la machine Windows : un double-clic, ou la commande msiexec pour un déploiement logiciel.",
@@ -455,15 +455,15 @@
     "skipTlsHint": "Accepte les certificats auto-signés (courant en laboratoire).",
     "proxmox": {
       "passwordLabel": "Mot de passe root (root@pam)",
-      "passwordPlaceholder": "Laisser vide pour conserver l’accès d’AltaStor",
-      "passwordHint": "AltaStor accède au cluster avec sa propre clé SSH et son jeton d’API, pas avec un mot de passe. Saisissez le mot de passe root uniquement pour reconfigurer le cluster, par exemple après la suppression de son jeton ou de sa clé.",
+      "passwordPlaceholder": "Laisser vide pour conserver l’accès de SYS-PROTECT",
+      "passwordHint": "SYS-PROTECT accède au cluster avec sa propre clé SSH et son jeton d’API, pas avec un mot de passe. Saisissez le mot de passe root uniquement pour reconfigurer le cluster, par exemple après la suppression de son jeton ou de sa clé.",
       "setupFailed": "Le cluster n’a pas pu être reconfiguré : {{reason}}",
-      "componentsLabel": "Composants AltaStor sur les nœuds",
-      "componentsUnknown": "Pas encore enregistré : le cluster a été configuré avant qu'AltaStor ne conserve les versions. Configurez-le à nouveau avec le mot de passe root pour les enregistrer.",
+      "componentsLabel": "Composants SYS-PROTECT sur les nœuds",
+      "componentsUnknown": "Pas encore enregistré : le cluster a été configuré avant que SYS-PROTECT ne conserve les versions. Configurez-le à nouveau avec le mot de passe root pour les enregistrer.",
       "componentsHint": "Le paquet abr-pve-backup tel que la dernière configuration l'a trouvé ou installé. Configurer à nouveau le cluster installe la version de cette appliance sur les nœuds qui en ont une plus ancienne."
     },
     "skipTlsLabel": "Ignorer la vérification TLS",
-    "description": "Mettez à jour les informations de connexion qu’AltaStor utilise pour joindre cet environnement.",
+    "description": "Mettez à jour les informations de connexion que SYS-PROTECT utilise pour joindre cet environnement.",
     "passwordPlaceholder": "Laisser vide pour conserver le mot de passe actuel",
     "usernamePlaceholder": "Laisser vide pour conserver le nom d’utilisateur actuel",
     "save": "Enregistrer les modifications",
@@ -480,7 +480,7 @@
     },
     "advanced": {
       "title": "Paramètres avancés",
-      "description": "Comment AltaStor accède aux disques de cet environnement. Les valeurs définies ici priment sur Paramètres → VMware.",
+      "description": "Comment SYS-PROTECT accède aux disques de cet environnement. Les valeurs définies ici priment sur Paramètres → VMware.",
       "apiLabel": "API",
       "inherit": "Hériter du global (actuellement : {{api}})",
       "inheritUnknown": "Hériter du global",
@@ -494,10 +494,10 @@
   },
   "winrm": {
     "protocolLabel": "Protocole",
-    "httpsHint": "WinRM en HTTPS : chaque nœud a besoin d’un écouteur HTTPS. AltaStor ne se replie jamais sur HTTP.",
+    "httpsHint": "WinRM en HTTPS : chaque nœud a besoin d’un écouteur HTTPS. SYS-PROTECT ne se replie jamais sur HTTP.",
     "httpWarning": "WinRM en HTTP n’a pas de TLS : les messages restent chiffrés, mais rien ne prouve que l’hôte est bien celui que vous visiez. À n’utiliser que sur un réseau de confiance.",
     "notDetected": "Auto",
-    "notDetectedHint": "Enregistré avant l’existence du réglage de protocole : AltaStor le détecte à la prochaine connexion et le conserve. Choisissez-en un pour le fixer maintenant."
+    "notDetectedHint": "Enregistré avant l’existence du réglage de protocole : SYS-PROTECT le détecte à la prochaine connexion et le conserve. Choisissez-en un pour le fixer maintenant."
   },
   "rescan": {
     "tooltip": "Récupère les hôtes et VMs nouvellement découverts dans tous les environnements connectés.",

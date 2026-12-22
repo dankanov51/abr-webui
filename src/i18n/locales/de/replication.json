@@ -268,7 +268,7 @@
   "confirm": {
     "failback": {
       "title": "Auf {{name}} zurückschalten?",
-      "description": "AltaStor synchronisiert die auf dem Replikat vorgenommenen Änderungen zurück zur ursprünglichen Quelle, fährt das Replikat herunter und gibt <1>{{name}}</1> in die Produktion zurück. Das Replikat kehrt in den Standby-Zustand zurück und schützt die Quelle weiter.",
+      "description": "SYS-PROTECT synchronisiert die auf dem Replikat vorgenommenen Änderungen zurück zur ursprünglichen Quelle, fährt das Replikat herunter und gibt <1>{{name}}</1> in die Produktion zurück. Das Replikat kehrt in den Standby-Zustand zurück und schützt die Quelle weiter.",
       "confirm": "Zurückschalten",
       "pending": "Zurückschaltung läuft…",
       "toastTitle": "{{name}} ist wieder in Produktion",
@@ -311,7 +311,7 @@
     },
     "banner": {
       "unplanned": "<1>Keine abschließende Synchronisierung.</1> Schreibvorgänge in {{source}} nach dem gewählten Punkt gehen verloren. Verwenden Sie dies nur, wenn die Quelle nicht erreichbar ist.",
-      "planned": "AltaStor führt eine letzte inkrementelle Synchronisierung durch, fährt die Quelle herunter und startet dann das Replikat auf {{platform}}. Eine spätere Zurückschaltung gibt die Steuerung an die Quelle zurück."
+      "planned": "SYS-PROTECT führt eine letzte inkrementelle Synchronisierung durch, fährt die Quelle herunter und startet dann das Replikat auf {{platform}}. Eine spätere Zurückschaltung gibt die Steuerung an die Quelle zurück."
     },
     "pending": "Umschaltung läuft…",
     "confirmUnplanned": "Jetzt umschalten",

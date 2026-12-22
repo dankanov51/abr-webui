@@ -21,7 +21,7 @@
   },
   "empty": {
     "title": "Noch keine Repositorys",
-    "description": "Richten Sie AltaStor auf Speicher aus, den Sie bereits besitzen."
+    "description": "Richten Sie SYS-PROTECT auf Speicher aus, den Sie bereits besitzen."
   },
   "type": {
     "hardenedImmutable": {

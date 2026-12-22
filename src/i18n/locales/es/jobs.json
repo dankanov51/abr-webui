@@ -773,7 +773,7 @@
     "searchServersLabel": "Buscar servidores físicos",
     "noServersMatch": "Ningún servidor coincide con «{{query}}».",
     "noServersYet": "Aún no hay servidores físicos.",
-    "registerHint": "Registra uno en <1>Inventario</1>; se implementa el agente de AltaStor.",
+    "registerHint": "Registra uno en <1>Inventario</1>; se implementa el agente de SYS-PROTECT.",
     "selectServer": "Seleccionar {{name}}",
     "serversSelected_one": "servidor seleccionado",
     "serversSelected_other": "servidores seleccionados",
@@ -821,17 +821,17 @@
       }
     },
     "title": "Importar copias de seguridad",
-    "description": "Adjunta copias de seguridad de AltaStor desde una carpeta del appliance —por ejemplo, copiadas desde otro appliance o desde un recurso compartido de repositorio SMB— como un repositorio de solo lectura. La carpeta se lee en su sitio y nunca se modifica.",
+    "description": "Adjunta copias de seguridad de SYS-PROTECT desde una carpeta del appliance —por ejemplo, copiadas desde otro appliance o desde un recurso compartido de repositorio SMB— como un repositorio de solo lectura. La carpeta se lee en su sitio y nunca se modifica.",
     "whereLive": "¿Dónde están las copias de seguridad?",
     "freeOf": "{{free}} libre de {{total}}",
     "upOneFolder": "Subir una carpeta",
     "backToDisks": "Volver a los discos",
     "disks": "Discos",
-    "backupsDetected": "Copias de seguridad de AltaStor detectadas en esta carpeta",
+    "backupsDetected": "Copias de seguridad de SYS-PROTECT detectadas en esta carpeta",
     "noSubfoldersUse": "Sin subcarpetas: usa esta carpeta abajo",
     "noSubfolders": "Sin subcarpetas",
-    "backupsBadge": "Copias de seguridad de AltaStor",
-    "pathPlaceholder": "…o escribe una ruta, p. ej. /mnt/usb/altastor-backups",
+    "backupsBadge": "Copias de seguridad de SYS-PROTECT",
+    "pathPlaceholder": "…o escribe una ruta, p. ej. /mnt/usb/sys-protect-backups",
     "pathLabel": "Ruta que explorar",
     "browse": "Explorar",
     "chunksMissing": "Este almacén enumera copias de seguridad pero no contiene <1>datos de fragmentos</1>: parece una copia del almacén interno de un appliance, cuyos bytes residen en sus archivos de paquete. Nada de aquí sería restaurable, por lo que la importación está deshabilitada.",
@@ -873,7 +873,7 @@
     "files": {
       "title": "Nuevo trabajo de copia de seguridad de archivos",
       "editTitle": "Editar trabajo de copia de seguridad de archivos",
-      "description": "Respalda carpetas y recursos compartidos de tus servidores mediante el agente de AltaStor: elige los servidores y luego las rutas en cada uno.",
+      "description": "Respalda carpetas y recursos compartidos de tus servidores mediante el agente de SYS-PROTECT: elige los servidores y luego las rutas en cada uno.",
       "defaultName": "Diario — Recursos compartidos de archivos",
       "scopeError": "Selecciona al menos un servidor del que respaldar archivos."
     },
@@ -924,7 +924,7 @@
     },
     "replicaPoints_one": "{{count}} punto en la réplica",
     "replicaPoints_other": "{{count}} puntos en la réplica",
-    "autoPlaces": "Auto — AltaStor lo ubica",
+    "autoPlaces": "Auto — SYS-PROTECT lo ubica",
     "repl": {
       "editTitle": "Editar trabajo de replicación",
       "title": "Nuevo trabajo de replicación",
@@ -946,7 +946,7 @@
     "chooseTargetEnv": "Elige un entorno de destino",
     "replicaDiffEnv": "Una réplica normalmente se ubica en un entorno distinto al de la fuente.",
     "targetHost": "Host de destino",
-    "autoPlace": "Auto — deja que AltaStor la ubique",
+    "autoPlace": "Auto — deja que SYS-PROTECT la ubique",
     "hostSpec": "{{cores}} · {{ram}} RAM",
     "replicaPrefix": "Prefijo del nombre de la réplica",
     "replicasNamed": "Las réplicas se nombran <1>{{example}}</1>.",
@@ -1028,7 +1028,7 @@
       "compressionHelp": "Permite ajustar el nivel de compresión para equilibrar el tamaño de la copia de seguridad, la velocidad de procesamiento y el uso de CPU.\n0 = sin compresión, procesamiento más rápido\n9 = mayor ahorro de datos, mayor uso de CPU",
       "compressionHint": "Los niveles de compresión bajos son más rápidos; los altos ahorran más espacio y ancho de banda. El valor predeterminado es 3.",
       "encryptionKeyLabel": "Clave de cifrado",
-      "encryptionKeyCustomHint": "Usted custodia la clave. Los puntos de restauración escritos con ella se pueden recuperar en cualquier dispositivo AltaStor, aunque este y su catálogo hayan desaparecido.",
+      "encryptionKeyCustomHint": "Usted custodia la clave. Los puntos de restauración escritos con ella se pueden recuperar en cualquier dispositivo SYS-PROTECT, aunque este y su catálogo hayan desaparecido.",
       "encryptionKeyKeep": "Déjela vacía para conservar la clave que este trabajo ya usa.",
       "encryptionKeyPlaceholder": "Al menos 12 caracteres",
       "encryptionKeyGenerate": "Generar",
@@ -1036,7 +1036,7 @@
       "encryptionKeyCopyFailed": "No se pudo copiar la clave",
       "encryptionKeyShow": "Mostrar clave",
       "encryptionKeyHide": "Ocultar clave",
-      "encryptionKeyEscrow": "Guarde esta clave fuera del dispositivo ahora. Las copias escritas con ella no se pueden restaurar sin ella, y AltaStor no volverá a mostrarla.",
+      "encryptionKeyEscrow": "Guarde esta clave fuera del dispositivo ahora. Las copias escritas con ella no se pueden restaurar sin ella, y SYS-PROTECT no volverá a mostrarla.",
       "encryptionKeyReplaces": "Esto sustituye la clave actual del trabajo: los puntos de restauración ya escritos conservan la clave con la que se escribieron.",
       "encryptionKeyError": {
         "empty": "Introduzca una clave o genere una.",
@@ -1080,7 +1080,7 @@
     "pve": {
       "title": "Proxmox VE",
       "term": "copia de Proxmox VE",
-      "help": "Proxmox VE respalda la VM él mismo, con vzdump en el nodo de la VM en modo instantánea, a través del proveedor de copias de AltaStor. Si el agente invitado de QEMU está activado en las opciones de la VM, PVE congela los sistemas de archivos del invitado para la instantánea; sin él, la copia es coherente ante fallos. PVE solo sigue los bloques cambiados mientras la VM está en marcha: una VM reiniciada, detenida o movida con sus discos a otro almacenamiento desde su copia anterior se respalda entera.",
+      "help": "Proxmox VE respalda la VM él mismo, con vzdump en el nodo de la VM en modo instantánea, a través del proveedor de copias de SYS-PROTECT. Si el agente invitado de QEMU está activado en las opciones de la VM, PVE congela los sistemas de archivos del invitado para la instantánea; sin él, la copia es coherente ante fallos. PVE solo sigue los bloques cambiados mientras la VM está en marcha: una VM reiniciada, detenida o movida con sus discos a otro almacenamiento desde su copia anterior se respalda entera.",
       "unchangedStoppedVmHint": {
         "skip": "Una VM detenida que no se ha ejecutado desde su copia anterior recibe un punto de restauración sin cambios, escrito por el appliance, sin ejecutar vzdump.",
         "full": "vzdump respalda cada VM detenida y lee sus discos enteros cada vez."
@@ -1243,7 +1243,7 @@
     "form": {
       "title": "Nueva copia de archivos de Windows",
       "editTitle": "Editar copia de archivos de Windows",
-      "description": "Haga copia de carpetas de un cliente o servidor Windows con el agente de copia de AltaStor. El agente lee los archivos y los envía al repositorio a través de este servidor.",
+      "description": "Haga copia de carpetas de un cliente o servidor Windows con el agente de copia de SYS-PROTECT. El agente lee los archivos y los envía al repositorio a través de este servidor.",
       "machine": "Equipo Windows",
       "machineHint": "Un equipo con el agente de copia. Instale el agente desde Inventario, Windows Client / Server.",
       "machineFixed": "El equipo se elige al crear el trabajo.",

@@ -339,12 +339,12 @@ function checkApiVersion(res: Response): void {
   if (serverMinor !== __ABR_API_MINOR__) {
     if (serverMinor > __ABR_API_MINOR__) {
       console.warn(
-        `[AltaStor] Server API is newer (${serverMajor}.${serverMinor}) than this console build ` +
+        `[SYS-PROTECT] Server API is newer (${serverMajor}.${serverMinor}) than this console build ` +
           `(${__ABR_API_MAJOR__}.${__ABR_API_MINOR__}) — reload to pick up the latest console assets.`,
       );
     } else {
       console.warn(
-        `[AltaStor] Server API is older (${serverMajor}.${serverMinor}) than this console build ` +
+        `[SYS-PROTECT] Server API is older (${serverMajor}.${serverMinor}) than this console build ` +
           `(${__ABR_API_MAJOR__}.${__ABR_API_MINOR__}) — the server needs an upgrade.`,
       );
     }
@@ -3650,8 +3650,8 @@ export const undoFailover = async (_id: string): Promise<{ ok: true }> => {
 
 const EMPTY_SETTINGS: ApplianceSettings = {
   general: {
-    applianceName: "AltaStor",
-    hostname: "altastor",
+    applianceName: "SYS-PROTECT",
+    hostname: "sys-protect",
     organization: "",
     contactEmail: "",
     timezone: "UTC",
@@ -3818,7 +3818,7 @@ export async function exportCatalogSnapshot(
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
   return {
     blob: new Blob([bytes], { type: "application/octet-stream" }),
-    filename: `altastor-catalog-${fileStamp()}.abrsnap`,
+    filename: `sys-protect-catalog-${fileStamp()}.abrsnap`,
     counts: mapCounts(asDict(res.manifest).counts),
   };
 }

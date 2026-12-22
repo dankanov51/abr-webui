@@ -21,7 +21,7 @@
   },
   "empty": {
     "title": "Aún no hay repositorios",
-    "description": "Apunte AltaStor al almacenamiento que ya posee."
+    "description": "Apunte SYS-PROTECT al almacenamiento que ya posee."
   },
   "type": {
     "hardenedImmutable": {

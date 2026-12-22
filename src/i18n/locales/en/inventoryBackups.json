@@ -141,7 +141,7 @@
     "madeBy": "Made by",
     "thisServer": "This server",
     "otherServer": "Another server ({{server}})",
-    "version": "AltaStor {{version}}",
+    "version": "SYS-PROTECT {{version}}",
     "opensWith": "Opens with",
     "opensWithPassword": "The password",
     "opensWithBoth": "The password or the recovery key",

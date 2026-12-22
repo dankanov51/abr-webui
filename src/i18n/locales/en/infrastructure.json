@@ -48,7 +48,7 @@
     },
     "remove": {
       "title": "Remove {{name}}?",
-      "description": "AltaStor will disconnect this source and drop its <1>{{hostPart}}</1> and <2>{{vmPart}}</2> from inventory. Backup jobs stop protecting them; existing restore points are kept.",
+      "description": "SYS-PROTECT will disconnect this source and drop its <1>{{hostPart}}</1> and <2>{{vmPart}}</2> from inventory. Backup jobs stop protecting them; existing restore points are kept.",
       "confirm": "Remove source"
     }
   },
@@ -57,23 +57,23 @@
       "vcenter": {
         "title": "Connect a vCenter Server",
         "endpointLabel": "vCenter address",
-        "blurb": "AltaStor connects to vCenter and enumerates its clusters, hosts and VMs. Backups use VADP changed-block tracking — nothing is installed in the guests."
+        "blurb": "SYS-PROTECT connects to vCenter and enumerates its clusters, hosts and VMs. Backups use VADP changed-block tracking — nothing is installed in the guests."
       },
       "esxiStandalone": {
         "title": "Connect a standalone ESXi host",
         "endpointLabel": "ESXi host address",
-        "blurb": "AltaStor connects directly to the ESXi host and discovers its VMs. Backups use VADP changed-block tracking — no vCenter required."
+        "blurb": "SYS-PROTECT connects directly to the ESXi host and discovers its VMs. Backups use VADP changed-block tracking — no vCenter required."
       },
       "proxmox": {
         "title": "Connect a Proxmox VE cluster",
         "endpointLabel": "Proxmox API address",
-        "blurb": "AltaStor connects to the Proxmox API and enumerates its nodes and guests. Note: Proxmox dirty-bitmaps reset on a power-cycle, so the first backup after a reboot re-reads the full disk.",
+        "blurb": "SYS-PROTECT connects to the Proxmox API and enumerates its nodes and guests. Note: Proxmox dirty-bitmaps reset on a power-cycle, so the first backup after a reboot re-reads the full disk.",
         "demoNoun": "nodes"
       },
       "hyperv": {
         "title": "Connect a Hyper-V host or cluster",
         "endpointLabel": "Host or cluster address",
-        "blurb": "AltaStor registers the Hyper-V host and discovers its VMs. In the live appliance a host is onboarded by deploying the RCT backup agent over SSH."
+        "blurb": "SYS-PROTECT registers the Hyper-V host and discovers its VMs. In the live appliance a host is onboarded by deploying the RCT backup agent over SSH."
       }
     },
     "titleFallback": "Connect a source",
@@ -102,15 +102,15 @@
   "hyperv": {
     "dialog": {
       "title": "Add a Hyper-V host",
-      "description": "The agent runs on the Hyper-V host and performs VSS-consistent, changed-block backups. AltaStor installs it over SSH — no reboot, no console access needed.",
+      "description": "The agent runs on the Hyper-V host and performs VSS-consistent, changed-block backups. SYS-PROTECT installs it over SSH — no reboot, no console access needed.",
       "host": "Host",
       "username": "Username",
       "password": "Password",
       "advanced": "Advanced",
       "port": "Agent API port",
-      "portHelp": "The port the agent listens on. AltaStor opens it in the host firewall, scoped to the appliance. Default {{port}}.",
+      "portHelp": "The port the agent listens on. SYS-PROTECT opens it in the host firewall, scoped to the appliance. Default {{port}}.",
       "portError": "Enter a port between 1 and 65535.",
-      "credentialsNote": "Credentials are used once, over SSH, to install the service. After that AltaStor authenticates with a per-host key pinned to this appliance — you won't need this password again.",
+      "credentialsNote": "Credentials are used once, over SSH, to install the service. After that SYS-PROTECT authenticates with a per-host key pinned to this appliance — you won't need this password again.",
       "credentialsNoteOndemand": " SSH is then locked on the host; re-enable it before a future update or removal.",
       "deploying": "Deploying the agent to <1>{{host}}</1>…",
       "deployedHealthy": "The agent is installed and reporting healthy.",
@@ -132,15 +132,15 @@
       "authTitle": "SSH answered — the sign-in was rejected",
       "authBody": "Use a local administrator account on <1>{{host}}</1>. Double-check the username and password, then Retry.",
       "enableTitle": "Enable SSH on the Hyper-V host",
-      "enableBody": "AltaStor couldn't reach OpenSSH on <1>{{host}}</1>. It's off by default on Windows — paste this into an elevated PowerShell on the host, then click Retry.",
+      "enableBody": "SYS-PROTECT couldn't reach OpenSSH on <1>{{host}}</1>. It's off by default on Windows — paste this into an elevated PowerShell on the host, then click Retry.",
       "terminalHeader": "PowerShell · run as Administrator",
       "copyAria": "Copy the enable-SSH script",
       "copied": "Copied",
-      "keyOnlyNote": "Once enrolled, AltaStor authenticates with a per-host key — you can then require key-only SSH:",
+      "keyOnlyNote": "Once enrolled, SYS-PROTECT authenticates with a per-host key — you can then require key-only SSH:",
       "copyFailed": "Couldn't copy to clipboard"
     },
     "agent": {
-      "name": "AltaStor agent",
+      "name": "SYS-PROTECT agent",
       "updateBadge": "Update → v{{version}}",
       "healthy": "Healthy",
       "notResponding": "Not responding",
@@ -177,7 +177,7 @@
       "toastKept": "{{name}} was disconnected. The agent is still installed on the host.",
       "failed": "Couldn't remove the host",
       "title": "Remove {{name}}?",
-      "description": "AltaStor will drop this connection and stop protecting the host's VMs. Existing restore points are kept.",
+      "description": "SYS-PROTECT will drop this connection and stop protecting the host's VMs. Existing restore points are kept.",
       "uninstallAria": "Also uninstall the agent service from the host",
       "uninstallLabel": "Also uninstall the agent service from the host",
       "uninstallHelp": "Stops and removes the BasaltHyperVAgent service on {{host}}. Leave unchecked to keep it installed (e.g. to re-add later without re-deploying).",

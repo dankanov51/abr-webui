@@ -48,7 +48,7 @@
     },
     "remove": {
       "title": "{{name}} entfernen?",
-      "description": "AltaStor trennt diese Quelle und entfernt ihre <1>{{hostPart}}</1> und <2>{{vmPart}}</2> aus dem Inventar. Backup-Jobs schützen sie nicht mehr; vorhandene Wiederherstellungspunkte bleiben erhalten.",
+      "description": "SYS-PROTECT trennt diese Quelle und entfernt ihre <1>{{hostPart}}</1> und <2>{{vmPart}}</2> aus dem Inventar. Backup-Jobs schützen sie nicht mehr; vorhandene Wiederherstellungspunkte bleiben erhalten.",
       "confirm": "Quelle entfernen"
     }
   },
@@ -57,23 +57,23 @@
       "vcenter": {
         "title": "Einen vCenter Server verbinden",
         "endpointLabel": "vCenter-Adresse",
-        "blurb": "AltaStor verbindet sich mit vCenter und erfasst dessen Cluster, Hosts und VMs. Backups nutzen das VADP-Changed-Block-Tracking – in den Gastsystemen wird nichts installiert."
+        "blurb": "SYS-PROTECT verbindet sich mit vCenter und erfasst dessen Cluster, Hosts und VMs. Backups nutzen das VADP-Changed-Block-Tracking – in den Gastsystemen wird nichts installiert."
       },
       "esxiStandalone": {
         "title": "Einen eigenständigen ESXi-Host verbinden",
         "endpointLabel": "ESXi-Host-Adresse",
-        "blurb": "AltaStor verbindet sich direkt mit dem ESXi-Host und erkennt dessen VMs. Backups nutzen das VADP-Changed-Block-Tracking – kein vCenter erforderlich."
+        "blurb": "SYS-PROTECT verbindet sich direkt mit dem ESXi-Host und erkennt dessen VMs. Backups nutzen das VADP-Changed-Block-Tracking – kein vCenter erforderlich."
       },
       "proxmox": {
         "title": "Einen Proxmox VE-Cluster verbinden",
         "endpointLabel": "Proxmox-API-Adresse",
-        "blurb": "AltaStor verbindet sich mit der Proxmox-API und erfasst deren Nodes und Gastsysteme. Hinweis: Proxmox-Dirty-Bitmaps werden bei einem Neustart zurückgesetzt, sodass das erste Backup nach einem Neustart die gesamte Festplatte erneut liest.",
+        "blurb": "SYS-PROTECT verbindet sich mit der Proxmox-API und erfasst deren Nodes und Gastsysteme. Hinweis: Proxmox-Dirty-Bitmaps werden bei einem Neustart zurückgesetzt, sodass das erste Backup nach einem Neustart die gesamte Festplatte erneut liest.",
         "demoNoun": "Nodes"
       },
       "hyperv": {
         "title": "Einen Hyper-V-Host oder -Cluster verbinden",
         "endpointLabel": "Host- oder Cluster-Adresse",
-        "blurb": "AltaStor registriert den Hyper-V-Host und erkennt dessen VMs. In der Live-Appliance wird ein Host durch das Bereitstellen des RCT-Backup-Agents über SSH eingebunden."
+        "blurb": "SYS-PROTECT registriert den Hyper-V-Host und erkennt dessen VMs. In der Live-Appliance wird ein Host durch das Bereitstellen des RCT-Backup-Agents über SSH eingebunden."
       }
     },
     "titleFallback": "Eine Quelle verbinden",
@@ -102,15 +102,15 @@
   "hyperv": {
     "dialog": {
       "title": "Einen Hyper-V-Host hinzufügen",
-      "description": "Der Agent läuft auf dem Hyper-V-Host und führt VSS-konsistente Changed-Block-Backups durch. AltaStor installiert ihn über SSH – kein Neustart, kein Konsolenzugriff erforderlich.",
+      "description": "Der Agent läuft auf dem Hyper-V-Host und führt VSS-konsistente Changed-Block-Backups durch. SYS-PROTECT installiert ihn über SSH – kein Neustart, kein Konsolenzugriff erforderlich.",
       "host": "Host",
       "username": "Benutzername",
       "password": "Passwort",
       "advanced": "Erweitert",
       "port": "Agent-API-Port",
-      "portHelp": "Der Port, auf dem der Agent lauscht. AltaStor öffnet ihn in der Host-Firewall, beschränkt auf die Appliance. Standard {{port}}.",
+      "portHelp": "Der Port, auf dem der Agent lauscht. SYS-PROTECT öffnet ihn in der Host-Firewall, beschränkt auf die Appliance. Standard {{port}}.",
       "portError": "Geben Sie einen Port zwischen 1 und 65535 ein.",
-      "credentialsNote": "Die Anmeldedaten werden einmalig über SSH zur Installation des Dienstes verwendet. Danach authentifiziert sich AltaStor mit einem pro Host erstellten, an diese Appliance gebundenen Schlüssel – dieses Passwort wird nicht mehr benötigt.",
+      "credentialsNote": "Die Anmeldedaten werden einmalig über SSH zur Installation des Dienstes verwendet. Danach authentifiziert sich SYS-PROTECT mit einem pro Host erstellten, an diese Appliance gebundenen Schlüssel – dieses Passwort wird nicht mehr benötigt.",
       "credentialsNoteOndemand": " SSH wird anschließend auf dem Host gesperrt; aktivieren Sie es vor einem künftigen Update oder Entfernen erneut.",
       "deploying": "Der Agent wird auf <1>{{host}}</1> bereitgestellt…",
       "deployedHealthy": "Der Agent ist installiert und meldet einen fehlerfreien Status.",
@@ -132,15 +132,15 @@
       "authTitle": "SSH hat geantwortet – die Anmeldung wurde abgelehnt",
       "authBody": "Verwenden Sie ein lokales Administratorkonto auf <1>{{host}}</1>. Überprüfen Sie Benutzername und Passwort und versuchen Sie es erneut.",
       "enableTitle": "SSH auf dem Hyper-V-Host aktivieren",
-      "enableBody": "AltaStor konnte OpenSSH auf <1>{{host}}</1> nicht erreichen. Unter Windows ist es standardmäßig deaktiviert – fügen Sie dies in eine erhöhte PowerShell auf dem Host ein und klicken Sie dann auf „Erneut versuchen“.",
+      "enableBody": "SYS-PROTECT konnte OpenSSH auf <1>{{host}}</1> nicht erreichen. Unter Windows ist es standardmäßig deaktiviert – fügen Sie dies in eine erhöhte PowerShell auf dem Host ein und klicken Sie dann auf „Erneut versuchen“.",
       "terminalHeader": "PowerShell · als Administrator ausführen",
       "copyAria": "Das SSH-Aktivierungsskript kopieren",
       "copied": "Kopiert",
-      "keyOnlyNote": "Nach der Registrierung authentifiziert sich AltaStor mit einem pro Host erstellten Schlüssel – Sie können dann nur schlüsselbasiertes SSH erzwingen:",
+      "keyOnlyNote": "Nach der Registrierung authentifiziert sich SYS-PROTECT mit einem pro Host erstellten Schlüssel – Sie können dann nur schlüsselbasiertes SSH erzwingen:",
       "copyFailed": "Kopieren in die Zwischenablage fehlgeschlagen"
     },
     "agent": {
-      "name": "AltaStor-Agent",
+      "name": "SYS-PROTECT-Agent",
       "updateBadge": "Update → v{{version}}",
       "healthy": "Fehlerfrei",
       "notResponding": "Reagiert nicht",
@@ -177,7 +177,7 @@
       "toastKept": "{{name}} wurde getrennt. Der Agent ist weiterhin auf dem Host installiert.",
       "failed": "Host konnte nicht entfernt werden",
       "title": "{{name}} entfernen?",
-      "description": "AltaStor trennt diese Verbindung und schützt die VMs des Hosts nicht mehr. Vorhandene Wiederherstellungspunkte bleiben erhalten.",
+      "description": "SYS-PROTECT trennt diese Verbindung und schützt die VMs des Hosts nicht mehr. Vorhandene Wiederherstellungspunkte bleiben erhalten.",
       "uninstallAria": "Den Agent-Dienst auch vom Host deinstallieren",
       "uninstallLabel": "Den Agent-Dienst auch vom Host deinstallieren",
       "uninstallHelp": "Stoppt und entfernt den BasaltHyperVAgent-Dienst auf {{host}}. Lassen Sie das Kontrollkästchen deaktiviert, um ihn installiert zu lassen (z. B. um ihn später ohne erneute Bereitstellung wieder hinzuzufügen).",

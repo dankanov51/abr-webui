@@ -292,7 +292,7 @@ function buildRepositories(): Repository[] {
   return [
     {
       id: "repo-immutable",
-      name: "AltaStor Hardened Repository",
+      name: "SYS-PROTECT Hardened Repository",
       // Where the job wizard starts, until "Set as default" picks another.
       isDefault: true,
       type: "hardened-immutable",

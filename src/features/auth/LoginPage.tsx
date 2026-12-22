@@ -196,7 +196,7 @@ export default function LoginPage() {
         {mode !== "live" && (
           <p className="border border-border bg-muted/25 px-3 py-2.5 text-xs leading-relaxed text-muted-foreground">
             Demo environment — any username works (e.g.{" "}
-            <span className="font-mono">henry.morgan@altastor.com</span>) with the password{" "}
+            <span className="font-mono">henry.morgan@example.com</span>) with the password{" "}
             <span className="font-mono">{DEMO_PASSWORD}</span>.
           </p>
         )}

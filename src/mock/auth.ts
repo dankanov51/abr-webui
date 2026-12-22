@@ -12,7 +12,7 @@
  *
  * Because a demo audience arrives with whatever identity the script calls for,
  * the account is synthesized from what was typed rather than matched against a
- * fixed cast. `henry.morgan@altastor.com` and `admin` both work; both get a
+ * fixed cast. `henry.morgan@example.com` and `admin` both work; both get a
  * session that looks exactly like the appliance's.
  */
 import type { AuthUser, LoginResult } from "@/services/api.http";
@@ -29,7 +29,7 @@ export class DemoCredentialsError extends Error {
   }
 }
 
-/** "henry.morgan@altastor.com" → "Henry Morgan"; "admin" → "Admin". Good enough
+/** "henry.morgan@example.com" → "Henry Morgan"; "admin" → "Admin". Good enough
  *  to put a human-looking name in the topbar without inventing a roster. */
 function displayName(raw: string): string {
   const local = raw.includes("@") ? raw.slice(0, raw.indexOf("@")) : raw;

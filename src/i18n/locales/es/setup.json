@@ -106,7 +106,7 @@
   },
   "hypervisors": {
     "title": "Hipervisores",
-    "description": "Conecte los entornos que AltaStor debe proteger. Opcional: también puede conectar entornos más tarde desde el Inventario.",
+    "description": "Conecte los entornos que SYS-PROTECT debe proteger. Opcional: también puede conectar entornos más tarde desde el Inventario.",
     "environmentN": "Entorno {{n}}",
     "removeEnvironment": "Eliminar entorno {{n}}",
     "typeLabel": "Tipo",

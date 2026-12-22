@@ -268,7 +268,7 @@
   "confirm": {
     "failback": {
       "title": "Rebasculer vers {{name}} ?",
-      "description": "AltaStor synchronise les modifications faites sur le réplica vers la source d'origine, arrête le réplica et remet <1>{{name}}</1> en production. Le réplica revient en veille et reprend la protection de la source.",
+      "description": "SYS-PROTECT synchronise les modifications faites sur le réplica vers la source d'origine, arrête le réplica et remet <1>{{name}}</1> en production. Le réplica revient en veille et reprend la protection de la source.",
       "confirm": "Rebasculer",
       "pending": "Rebascule en cours…",
       "toastTitle": "{{name}} est de nouveau en production",
@@ -311,7 +311,7 @@
     },
     "banner": {
       "unplanned": "<1>Pas de synchronisation finale.</1> Les écritures faites sur {{source}} après le point choisi sont perdues. N'utilisez ceci que lorsque la source est inaccessible.",
-      "planned": "AltaStor exécute une dernière synchronisation incrémentielle, arrête la source, puis démarre le réplica sur {{platform}}. Une rebascule ultérieure rend le contrôle à la source."
+      "planned": "SYS-PROTECT exécute une dernière synchronisation incrémentielle, arrête la source, puis démarre le réplica sur {{platform}}. Une rebascule ultérieure rend le contrôle à la source."
     },
     "pending": "Basculement en cours…",
     "confirmUnplanned": "Basculer maintenant",

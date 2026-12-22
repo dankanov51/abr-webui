@@ -21,7 +21,7 @@
   },
   "empty": {
     "title": "No repositories yet",
-    "description": "Point AltaStor at storage you already own."
+    "description": "Point SYS-PROTECT at storage you already own."
   },
   "type": {
     "hardenedImmutable": {

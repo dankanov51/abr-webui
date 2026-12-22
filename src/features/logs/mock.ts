@@ -64,13 +64,13 @@ function makeClock(rand: () => number) {
 /* -------------------------------------------------------------------------- */
 
 const ACTORS: AuditActor[] = [
-  { name: "Priya Nair", email: "priya@altastor.local", role: "admin" },
-  { name: "Marcus Reyes", email: "marcus@altastor.local", role: "operator" },
-  { name: "Dana Whitfield", email: "dana@altastor.local", role: "operator" },
-  { name: "Elena Kovač", email: "elena@altastor.local", role: "admin" },
-  { name: "Tom Alderson", email: "tom@altastor.local", role: "viewer" },
+  { name: "Priya Nair", email: "priya@example.com", role: "admin" },
+  { name: "Marcus Reyes", email: "marcus@example.com", role: "operator" },
+  { name: "Dana Whitfield", email: "dana@example.com", role: "operator" },
+  { name: "Elena Kovač", email: "elena@example.com", role: "admin" },
+  { name: "Tom Alderson", email: "tom@example.com", role: "viewer" },
 ];
-const SYSTEM_ACTOR: AuditActor = { name: "system", email: "scheduler@altastor.local", role: "operator" };
+const SYSTEM_ACTOR: AuditActor = { name: "system", email: "scheduler@example.com", role: "operator" };
 
 const IPS = ["192.168.31.4", "192.168.31.22", "10.20.4.11", "10.20.4.87", "192.168.31.191"];
 const EXTERNAL_IPS = ["203.0.113.44", "198.51.100.9", "45.148.10.72"];

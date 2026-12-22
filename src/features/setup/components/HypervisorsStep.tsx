@@ -106,7 +106,7 @@ export function HypervisorsStep({ rows, onChange }: HypervisorsStepProps) {
                     id={`${row.id}-username`}
                     value={row.username}
                     onChange={(e) => patchRow(row.id, { username: e.target.value })}
-                    placeholder="svc-altastor@vsphere.local"
+                    placeholder="svc-sys-protect@vsphere.local"
                     autoComplete="off"
                     spellCheck={false}
                   />

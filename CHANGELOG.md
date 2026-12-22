@@ -4,8 +4,13 @@ All notable changes to the AltaStor WebUI are documented in this file.
 
 ## Unreleased
 
+### Changed
+- The console is branded SYS-PROTECT: logo, favicon, sign-in animation, page title, texts in every language and the
+  names of downloaded files. Settings → About says that it is based on AltaStor. Identifiers shared with abr-core and
+  the nodes keep their names (the Proxmox VE role AltaStorBackup, paths, packages).
+
 ### Added
-- Inventory → Windows Client / Server: the Windows machines backed up through the AltaStor agent, with whether each
+- Inventory → Windows Client / Server: the Windows machines backed up through the SYS-PROTECT agent, with whether each
   reports in, under the estate tree. Its title opens the download: the appliance makes a registration token and hands
   out `abr-agent.msi` with itself, its certificate fingerprint and the token written in, so a double click on the
   machine installs and signs up the agent; the plain installer and its `msiexec` line are there for a software

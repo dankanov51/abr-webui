@@ -1,6 +1,6 @@
-# AltaStor Web Console
+# SYS-PROTECT Web Console
 
-The web UI for **AltaStor** — free, open-source VMware, Hyper-V and Proxmox VE backup & replication.
+The web UI for **SYS-PROTECT**, based on [AltaStor](https://altastor.com) — free, open-source VMware, Hyper-V and Proxmox VE backup & replication.
 Sealed in stone: immutable, recoverable, and run on your own servers.
 
 This is a React + TypeScript single-page app that acts as a pure client of
@@ -137,4 +137,4 @@ See [doc/WebuiSetup.md](doc/WebuiSetup.md) for more on local setup.
 
 Apache License 2.0 — see [LICENSE](LICENSE).
 
-Copyright © 2026 Norvitex OÜ (AltaStor.com)
+Copyright © 2026 Norvitex OÜ (AltaStor.com). SYS-PROTECT is a modified version of AltaStor; see [NOTICE](NOTICE).

@@ -106,7 +106,7 @@
   },
   "hypervisors": {
     "title": "Hypervisors",
-    "description": "Connect the environments AltaStor should protect. Optional — you can also connect environments later from Inventory.",
+    "description": "Connect the environments SYS-PROTECT should protect. Optional — you can also connect environments later from Inventory.",
     "environmentN": "Environment {{n}}",
     "removeEnvironment": "Remove environment {{n}}",
     "typeLabel": "Type",

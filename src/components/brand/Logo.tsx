@@ -2,76 +2,50 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 import { cn } from "@/lib/utils";
-import lockupOnDarkUrl from "@/assets/brand/altastor-lockup-on-dark.svg";
-import lockupOnLightUrl from "@/assets/brand/altastor-lockup-on-light.svg";
-import markOnDarkUrl from "@/assets/brand/altastor-mark.svg";
-import markOnLightUrl from "@/assets/brand/altastor-mark-on-light.svg";
-import wordmarkOnDarkUrl from "@/assets/brand/altastor-wordmark-on-dark.svg";
-import wordmarkOnLightUrl from "@/assets/brand/altastor-wordmark-on-light.svg";
+import lockupOnDarkUrl from "@/assets/brand/sys-protect-lockup-on-dark.svg";
+import lockupOnLightUrl from "@/assets/brand/sys-protect-lockup-on-light.svg";
+import markUrl from "@/assets/brand/sys-protect-mark.svg";
 
-/**
- * Theme-paired AltaStor mark. Light mode swaps the neutral layers for contrast
- * while preserving the supplied geometry and blue brand layers.
- */
+/** SYS-PROTECT mark: the black S on the teal shield, the same in both themes. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <span
       className={cn("inline-flex shrink-0 items-center justify-center", className)}
       aria-hidden="true"
     >
-      <img
-        src={markOnLightUrl}
-        alt=""
-        className="block h-full w-full object-contain dark:hidden"
-      />
-      <img
-        src={markOnDarkUrl}
-        alt=""
-        className="hidden h-full w-full object-contain dark:block"
-      />
+      <img src={markUrl} alt="" className="block h-full w-full object-contain" />
     </span>
   );
 }
 
 /**
- * Theme-paired AltaStor lockups. Dark mode uses the supplied pale artwork;
- * light mode uses a transparent derivative with dark lettering and the same
- * supplied geometry, mark and blue brand layers.
+ * Theme-paired SYS-PROTECT lockup: the mark beside the name on two lines. The
+ * one-line wordmark is about 16 times as wide as it is high, too wide for the
+ * places the console shows its logo in.
  */
 export function Logo({
   collapsed,
-  variant = "lockup",
   size = "md",
   className,
 }: {
   collapsed?: boolean;
-  variant?: "lockup" | "wordmark";
   size?: "md" | "lg";
   className?: string;
 }) {
   if (collapsed) return <LogoMark className={className} />;
 
-  const heightClass =
-    size === "lg"
-      ? variant === "wordmark"
-        ? "h-10"
-        : "h-12"
-      : variant === "wordmark"
-        ? "h-[30px]"
-        : "h-[34px]";
-  const onLightUrl = variant === "wordmark" ? wordmarkOnLightUrl : lockupOnLightUrl;
-  const onDarkUrl = variant === "wordmark" ? wordmarkOnDarkUrl : lockupOnDarkUrl;
+  const heightClass = size === "lg" ? "h-11" : "h-[34px]";
 
   return (
     <span className={cn("inline-flex shrink-0 items-center justify-center", className)}>
       <img
-        src={onLightUrl}
-        alt="AltaStor — Backup & Replication"
+        src={lockupOnLightUrl}
+        alt="SYS-PROTECT — Backup & Replication"
         className={cn("block w-auto object-contain dark:hidden", heightClass)}
       />
       <img
-        src={onDarkUrl}
-        alt="AltaStor — Backup & Replication"
+        src={lockupOnDarkUrl}
+        alt="SYS-PROTECT — Backup & Replication"
         className={cn("hidden w-auto object-contain dark:block", heightClass)}
       />
     </span>

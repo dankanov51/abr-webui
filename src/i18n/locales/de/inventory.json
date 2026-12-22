@@ -87,7 +87,7 @@
     "serversFilteredTitle": "Keine Server entsprechen diesen Filtern",
     "serversTitle": "Keine physischen Server",
     "serversFilteredDesc": "Erweitern Sie die Suche oder setzen Sie einen Filter zurück.",
-    "serversDesc": "Verwenden Sie „Quelle hinzufügen“, um einen Windows- oder Linux-Server zu registrieren — AltaStor stellt seinen Agenten bereit und inventarisiert die Datenträger.",
+    "serversDesc": "Verwenden Sie „Quelle hinzufügen“, um einen Windows- oder Linux-Server zu registrieren — SYS-PROTECT stellt seinen Agenten bereit und inventarisiert die Datenträger.",
     "clearFilters": "Filter zurücksetzen",
     "title": "Noch keine Maschinen",
     "desc": "Verbinden Sie über „Umgebung hinzufügen“ eine Plattform (VMware vSphere, Microsoft Hyper-V, Proxmox VE) oder installieren Sie den Backup-Agent auf einem Windows-Client oder -Server.",
@@ -138,8 +138,8 @@
     "protectedSr": "geschützt",
     "description": "Ihre Quellen: die Plattformen mit ihren Rechenzentren, Clustern und Hosts sowie die Windows-Clients und -Server, die über den Agent gesichert werden.",
     "resizeLabel": "Breite des Bestandsbereichs ändern",
-    "componentVersion": "AltaStor {{version}}",
-    "componentVersionTitle": "AltaStor-Komponenten (abr-pve-backup) {{version}} auf diesem Knoten"
+    "componentVersion": "SYS-PROTECT {{version}}",
+    "componentVersionTitle": "SYS-PROTECT-Komponenten (abr-pve-backup) {{version}} auf diesem Knoten"
   },
   "agent": {
     "connected": "Verbunden",
@@ -247,7 +247,7 @@
     "removeErrorToast": "Server konnte nicht entfernt werden",
     "removeErrorDesc": "Die Appliance hat das Entfernen nicht bestätigt. Es wurde nichts geändert — versuchen Sie es erneut.",
     "removeConfirmTitle": "{{name}} entfernen?",
-    "removeConfirmDesc": "Dadurch wird der AltaStor-Agent abgemeldet und der Server aus dem Inventar entfernt. Jobs, die ihn erfasst haben, decken ihn nicht mehr ab.",
+    "removeConfirmDesc": "Dadurch wird der SYS-PROTECT-Agent abgemeldet und der Server aus dem Inventar entfernt. Jobs, die ihn erfasst haben, decken ihn nicht mehr ab.",
     "removeKeptBold": "Seine Wiederherstellungspunkte bleiben erhalten.",
     "removeKeptRest": "Sie können weiterhin von ihnen wiederherstellen, und wenn Sie den Server später erneut registrieren, werden sie wieder übernommen."
   },
@@ -337,7 +337,7 @@
     "errorToast": "Server konnte nicht registriert werden",
     "errorDesc": "Die Appliance konnte diese Adresse nicht erreichen oder den Agenten nicht bereitstellen. Prüfen Sie Name und IP und versuchen Sie es erneut.",
     "title": "Physischen Server registrieren",
-    "description": "AltaStor stellt seinen Backup-Agenten auf dem Server bereit und inventarisiert dessen Datenträger und Volumes. Sichern Sie ihn Bare-Metal, pro Datenträger oder auf Dateiebene — genau wie eine VM, ohne Hypervisor.",
+    "description": "SYS-PROTECT stellt seinen Backup-Agenten auf dem Server bereit und inventarisiert dessen Datenträger und Volumes. Sichern Sie ihn Bare-Metal, pro Datenträger oder auf Dateiebene — genau wie eine VM, ohne Hypervisor.",
     "nameLabel": "Servername / FQDN",
     "ipLabel": "IP-Adresse",
     "osLabel": "Betriebssystem",
@@ -359,7 +359,7 @@
     "title": "{{name}} entfernen?",
     "description": "Beendet die Erkennung und entfernt <1>{{hosts}} und {{vms}}</1> aus dem Inventar. Vorhandene Wiederherstellungspunkte bleiben erhalten und wiederherstellbar.",
     "blockedDescription": "Diese Umgebung kann noch nicht entfernt werden:",
-    "proxmoxNote": "AltaStor nimmt sein API-Token und seinen SSH-Schlüssel vom Cluster zurück. Der PVE-Benutzer abr@pve, seine Rolle, das Paket abr-pve-backup und der Speicher abr bleiben für andere Appliances erhalten.",
+    "proxmoxNote": "SYS-PROTECT nimmt sein API-Token und seinen SSH-Schlüssel vom Cluster zurück. Der PVE-Benutzer abr@pve, seine Rolle, das Paket abr-pve-backup und der Speicher abr bleiben für andere Appliances erhalten.",
     "jobsBlock_one": "<1>{{count}}</1> Job zielt noch auf diese Umgebung — richten Sie ihn zuerst neu aus oder entfernen Sie ihn.",
     "jobsBlock_other": "<1>{{count}}</1> Jobs zielen noch auf diese Umgebung — richten Sie sie zuerst neu aus oder entfernen Sie sie.",
     "runsBlock_one": "<1>{{count}}</1> Sicherung oder Wiederherstellung läuft noch in dieser Umgebung — entfernen Sie sie, wenn der Lauf beendet ist.",
@@ -385,19 +385,19 @@
     "type": {
       "vcenter": {
         "label": "VMware vSphere",
-        "hint": "Ein vCenter Server oder ein einzelner ESXi-Host: AltaStor erkennt, welcher unter der Adresse antwortet."
+        "hint": "Ein vCenter Server oder ein einzelner ESXi-Host: SYS-PROTECT erkennt, welcher unter der Adresse antwortet."
       },
       "hyperv": {
         "label": "Microsoft Hyper-V",
-        "hint": "Ein Hyper-V-Host oder ein beliebiger Knoten bzw. der Name eines Failoverclusters. AltaStor benötigt WinRM über HTTPS (5986), oder HTTP (5985), wenn Sie es wählen, und SMB (445) zu jedem Knoten sowie ein Konto, das auf jedem ein lokaler Administrator ist."
+        "hint": "Ein Hyper-V-Host oder ein beliebiger Knoten bzw. der Name eines Failoverclusters. SYS-PROTECT benötigt WinRM über HTTPS (5986), oder HTTP (5985), wenn Sie es wählen, und SMB (445) zu jedem Knoten sowie ein Konto, das auf jedem ein lokaler Administrator ist."
       },
       "proxmox": {
         "label": "Proxmox VE",
-        "hint": "Ein Proxmox-VE-9-Cluster oder ein einzelner Knoten, über die Adresse eines seiner Knoten. AltaStor benötigt die PVE-API (8006) und SSH (22) zu jedem Knoten. VMs werden gesichert, Container nicht."
+        "hint": "Ein Proxmox-VE-9-Cluster oder ein einzelner Knoten, über die Adresse eines seiner Knoten. SYS-PROTECT benötigt die PVE-API (8006) und SSH (22) zu jedem Knoten. VMs werden gesichert, Container nicht."
       },
       "windows": {
         "label": "Windows Client / Server",
-        "hint": "Windows 10 oder 11 und Windows Server ab 2016, Datei für Datei gesichert über den AltaStor-Backup-Agent. Das Gerät meldet sich selbst an, sobald der Agent installiert ist: Hier sind weder Adresse noch Konto nötig."
+        "hint": "Windows 10 oder 11 und Windows Server ab 2016, Datei für Datei gesichert über den SYS-PROTECT-Backup-Agent. Das Gerät meldet sich selbst an, sobald der Agent installiert ist: Hier sind weder Adresse noch Konto nötig."
       }
     },
     "nameLabel": "Name",
@@ -419,9 +419,9 @@
     "error": "Der Orchestrator hat die Registrierung abgelehnt. Prüfen Sie Adresse und Anmeldedaten.",
     "proxmox": {
       "settingUp": "Cluster wird eingerichtet…",
-      "setup": "Das Root-Passwort wird einmal über SSH verwendet, um den Cluster für AltaStor einzurichten; es wird nicht gespeichert. Die Einrichtung:",
+      "setup": "Das Root-Passwort wird einmal über SSH verwendet, um den Cluster für SYS-PROTECT einzurichten; es wird nicht gespeichert. Die Einrichtung:",
       "setupAgain": "Beim Speichern wird der Cluster mit diesem Passwort über SSH erneut eingerichtet, und was die erste Einrichtung angelegt hat, wird geprüft oder erneuert; das Passwort wird nicht gespeichert:",
-      "setupKey": "installiert AltaStors eigenen SSH-Schlüssel für root, der nur AltaStors Knoten-Helper ausführt;",
+      "setupKey": "installiert den eigenen SSH-Schlüssel von SYS-PROTECT für root, der nur dessen Knoten-Helper ausführt;",
       "setupToken": "legt die Rolle AltaStorBackup und den PVE-Benutzer abr@pve mit einem API-Token für diese Appliance an;",
       "setupPackage": "installiert das Paket abr-pve-backup mit apt auf jedem laufenden Knoten, sodass seine Abhängigkeiten aus den Debian-Repositorys der Knoten kommen;",
       "setupStorage": "fügt den Sicherungsspeicher abr hinzu.",
@@ -435,7 +435,7 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs erkannt",
       "discoveryFailed": "{{platform}} registriert, aber die Erkennung ist fehlgeschlagen"
     },
-    "description": "Verbinden Sie eine Plattform (VMware vSphere, Microsoft Hyper-V oder Proxmox VE) oder Windows-Clients und -Server über den Backup-Agent, damit AltaStor ihre Maschinen erkennen und schützen kann.",
+    "description": "Verbinden Sie eine Plattform (VMware vSphere, Microsoft Hyper-V oder Proxmox VE) oder Windows-Clients und -Server über den Backup-Agent, damit SYS-PROTECT ihre Maschinen erkennen und schützen kann.",
     "windows": {
       "step1": "Laden Sie den Agent herunter: eine abr-agent.msi, in der dieser Server und ein Anmelde-Token bereits eingetragen sind.",
       "step2": "Installieren Sie ihn auf dem Windows-Gerät: per Doppelklick oder mit dem msiexec-Befehl für eine Softwareverteilung.",
@@ -455,15 +455,15 @@
     "skipTlsHint": "Selbstsignierte Zertifikate akzeptieren (in Laborumgebungen üblich).",
     "proxmox": {
       "passwordLabel": "Root-Passwort (root@pam)",
-      "passwordPlaceholder": "Leer lassen, um AltaStors Zugang zu behalten",
-      "passwordHint": "AltaStor erreicht den Cluster mit eigenem SSH-Schlüssel und API-Token, nicht mit einem Passwort. Geben Sie das Root-Passwort nur ein, um den Cluster erneut einzurichten, etwa nachdem sein Token oder Schlüssel entfernt wurde.",
+      "passwordPlaceholder": "Leer lassen, um den Zugang von SYS-PROTECT zu behalten",
+      "passwordHint": "SYS-PROTECT erreicht den Cluster mit eigenem SSH-Schlüssel und API-Token, nicht mit einem Passwort. Geben Sie das Root-Passwort nur ein, um den Cluster erneut einzurichten, etwa nachdem sein Token oder Schlüssel entfernt wurde.",
       "setupFailed": "Der Cluster konnte nicht erneut eingerichtet werden: {{reason}}",
-      "componentsLabel": "AltaStor-Komponenten auf den Knoten",
-      "componentsUnknown": "Noch nicht erfasst: Der Cluster wurde eingerichtet, bevor AltaStor die Versionen festhielt. Richten Sie ihn mit dem root-Passwort erneut ein, um sie zu erfassen.",
+      "componentsLabel": "SYS-PROTECT-Komponenten auf den Knoten",
+      "componentsUnknown": "Noch nicht erfasst: Der Cluster wurde eingerichtet, bevor SYS-PROTECT die Versionen festhielt. Richten Sie ihn mit dem root-Passwort erneut ein, um sie zu erfassen.",
       "componentsHint": "Das Paket abr-pve-backup, wie die letzte Einrichtung es vorfand oder installierte. Eine erneute Einrichtung installiert die Version dieser Appliance auf Knoten mit einer älteren."
     },
     "skipTlsLabel": "TLS-Überprüfung überspringen",
-    "description": "Aktualisieren Sie die Verbindungsdaten, mit denen AltaStor diese Umgebung erreicht.",
+    "description": "Aktualisieren Sie die Verbindungsdaten, mit denen SYS-PROTECT diese Umgebung erreicht.",
     "passwordPlaceholder": "Leer lassen, um das aktuelle Passwort zu behalten",
     "usernamePlaceholder": "Leer lassen, um den aktuellen Benutzernamen zu behalten",
     "save": "Änderungen speichern",
@@ -480,7 +480,7 @@
     },
     "advanced": {
       "title": "Erweiterte Einstellungen",
-      "description": "Wie AltaStor die Datenträger dieser Umgebung erreicht. Hier festgelegte Werte haben Vorrang vor Einstellungen → VMware.",
+      "description": "Wie SYS-PROTECT die Datenträger dieser Umgebung erreicht. Hier festgelegte Werte haben Vorrang vor Einstellungen → VMware.",
       "apiLabel": "API",
       "inherit": "Global übernehmen (derzeit: {{api}})",
       "inheritUnknown": "Global übernehmen",
@@ -494,10 +494,10 @@
   },
   "winrm": {
     "protocolLabel": "Protokoll",
-    "httpsHint": "WinRM über HTTPS: Jeder Knoten braucht einen HTTPS-Listener. AltaStor weicht nie auf HTTP aus.",
+    "httpsHint": "WinRM über HTTPS: Jeder Knoten braucht einen HTTPS-Listener. SYS-PROTECT weicht nie auf HTTP aus.",
     "httpWarning": "WinRM über HTTP hat kein TLS: Die Nachrichten bleiben verschlüsselt, aber nichts belegt, dass der Host der gemeinte ist. Nur in einem vertrauenswürdigen Netz verwenden.",
     "notDetected": "Auto",
-    "notDetectedHint": "Vor der Protokolleinstellung registriert: AltaStor erkennt das Protokoll bei der nächsten Verbindung und behält es bei. Wählen Sie eines, um es jetzt festzulegen."
+    "notDetectedHint": "Vor der Protokolleinstellung registriert: SYS-PROTECT erkennt das Protokoll bei der nächsten Verbindung und behält es bei. Wählen Sie eines, um es jetzt festzulegen."
   },
   "rescan": {
     "tooltip": "Holt neu erkannte Hosts und VMs aus allen verbundenen Umgebungen.",
