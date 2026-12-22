@@ -15,6 +15,7 @@
 import { ApiError } from "@/services/api.http";
 import { useAuthStore } from "@/store/auth";
 import { useWorldStore } from "@/store/world";
+import { parseSimFilePointId } from "@/mock/agents";
 import { seededRandom } from "@/lib/utils";
 import type {
   DownloadLink,
@@ -233,11 +234,15 @@ function refuse(status: number, code: string, message: string, details?: Record<
   throw new ApiError(status, { error: { code, message, ...(details ? { details } : {}) } });
 }
 
-function newSession(point: { id: string; vmId: string; vmName: string; createdAt: string; repositoryId: string }, owner: FileUserRef, at: number): SimSession {
+function newSession(
+  point: { id: string; vmId: string; vmName: string; createdAt: string; repositoryId: string; windows?: boolean },
+  owner: FileUserRef,
+  at: number,
+): SimSession {
   const world = useWorldStore.getState();
   const vm = world.vms.find((v) => v.id === point.vmId);
   const repository = world.repositories.find((r) => r.id === point.repositoryId);
-  const windows = vm?.osFamily === "windows";
+  const windows = point.windows ?? vm?.osFamily === "windows";
   // Points read from S3 come from a server without KVM here: slower to open.
   const kvm = repository?.type !== "object-lock-s3";
   const fs = (windows ? windowsVolumes : linuxVolumes)(new Date(point.createdAt).getTime());
@@ -451,7 +456,19 @@ export const flrSim: FlrClient = {
   async open({ restorePointId, repositoryId }) {
     seed();
     const world = useWorldStore.getState();
-    const point = world.restorePoints.find((p) => p.id === restorePointId);
+    const filePoint = parseSimFilePointId(restorePointId);
+    const listed = filePoint ? await world.listAgents() : null;
+    const agentName = listed?.ok ? listed.value.find((a) => a.id === filePoint?.agentId)?.hostname : undefined;
+    const point = filePoint
+      ? {
+          id: restorePointId,
+          vmId: filePoint.agentId,
+          vmName: agentName ?? filePoint.agentId,
+          createdAt: filePoint.at,
+          repositoryId: "repo-primary",
+          windows: true,
+        }
+      : world.restorePoints.find((p) => p.id === restorePointId);
     if (!point) refuse(404, "restore_point_not_found", `Restore point ${restorePointId} not found`);
     const owner = me();
     const open = [...sessions.values()].filter((s) => view(s).state !== "ended");
@@ -594,5 +611,13 @@ export const flrSim: FlrClient = {
       s.closedWhy = "Closed by its user";
       s.download = null;
     }
+  },
+  async restoreToAgent(sessionId, { items }) {
+    const s = using(sessionId);
+    if (!s.restorePointId.startsWith("files:"))
+      refuse(422, "flr_restore_not_supported", "Only the backup of a Windows machine with the agent can be restored to a machine from here");
+    if (!items.length) refuse(422, "invalid_argument", "items lists the files and folders");
+    await delay(300);
+    return { sessionId: `sim-file-restore-${Date.now().toString(36)}` };
   },
 };

@@ -727,6 +727,55 @@
       "close": "Fermer",
       "closed": "La session de {{vm}} est fermée",
       "closeFailed": "La session n’a pas pu être fermée"
+    },
+    "toAgent": {
+      "button": "Restaurer sur la machine",
+      "title_one": "Restaurer {{count}} élément sur une machine",
+      "title_other": "Restaurer {{count}} éléments sur une machine",
+      "machine": "Machine",
+      "sameMachine": "la machine sauvegardée",
+      "offline": "L’agent de cette machine ne se signale pas : la restauration commence à son retour, et échoue après 15 minutes sans lui.",
+      "where": "Où vont les fichiers",
+      "folder": "Dans un dossier",
+      "folderHint": "Chaque fichier garde son lecteur et ses dossiers en dessous : D:\\Restore\\C\\Users\\…",
+      "original": "À leur emplacement d’origine",
+      "originalHint": "Chaque fichier retourne à sa propre place sur la machine.",
+      "folderInvalid": "Saisissez un dossier sur un lecteur de la machine, comme D:\\Restore, sans .. et pas un partage.",
+      "overwrite": "Remplacer les fichiers présents",
+      "overwriteOn": "Un fichier du même nom est remplacé par celui de la sauvegarde.",
+      "overwriteOff": "Un fichier du même nom est laissé tel quel ; la restauration le signale.",
+      "replaceWarning": "Les fichiers de la machine sont écrasés par leur état dans la sauvegarde. C’est irréversible.",
+      "start": "Restaurer",
+      "started": "Restauration sur {{name}} démarrée",
+      "startedText": "L’agent de {{name}} récupère les fichiers et les écrit ; Activité montre son avancement et ce qu’il n’a pas pu écrire.",
+      "follow": "Suivre dans Activité",
+      "failed": "La restauration n’a pas pu démarrer"
     }
+  },
+  "source": {
+    "label": "Ce qui est restauré",
+    "vms": "Machines virtuelles",
+    "agents": "Windows Client / Server"
+  },
+  "agent": {
+    "machines": "Clients et serveurs Windows",
+    "machinesDesc": "Machines sauvegardées fichier par fichier par l’agent SYS-PROTECT.",
+    "loading": "Chargement des machines…",
+    "noMachines": "Aucune machine avec l’agent pour l’instant",
+    "noMachinesDesc": "Installez l’agent de sauvegarde sur un client ou serveur Windows, depuis Inventory, pour sauvegarder et restaurer ses fichiers.",
+    "toInventory": "Aller à Inventory",
+    "windows": "Windows",
+    "online": "en ligne",
+    "offline": "hors ligne",
+    "backupsOf": "Sauvegardes de {{name}}",
+    "backupsDesc": "Ouvrez une sauvegarde pour parcourir ses fichiers, les télécharger ou les réécrire sur une machine.",
+    "loadingBackups": "Chargement des sauvegardes…",
+    "noBackups": "Aucune sauvegarde de cette machine pour l’instant",
+    "noBackupsDesc": "Créez une sauvegarde de fichiers Windows pour elle ; chaque exécution conservée est une sauvegarde à restaurer.",
+    "createJob": "Créer une sauvegarde de fichiers",
+    "unknownTime": "Heure inconnue",
+    "newest": "la plus récente",
+    "browse": "Parcourir les fichiers",
+    "notAllowed": "Votre rôle ne permet pas de parcourir les sauvegardes."
   }
 }

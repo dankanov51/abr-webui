@@ -522,7 +522,7 @@
   "about": {
     "brand": {
       "tagline": "Copias de seguridad grabadas en piedra.",
-      "basedOn": "Basado en AltaStor (licencia Apache 2.0), © 2026 Norvitex OÜ. Independiente de AltaStor y sin su respaldo."
+      "basedOn": "Basado en SYS-PROTECT (licencia Apache 2.0), © 2026 Norvitex OÜ. Independiente de SYS-PROTECT y sin su respaldo."
     },
     "appliance": {
       "title": "Servidor de copia de seguridad",

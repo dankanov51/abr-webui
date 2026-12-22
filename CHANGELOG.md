@@ -10,6 +10,28 @@ All notable changes to the AltaStor WebUI are documented in this file.
   the nodes keep their names (the Proxmox VE role AltaStorBackup, paths, packages).
 
 ### Added
+- Inventory → Windows Client / Server: the Windows machines backed up through the SYS-PROTECT agent, with whether each
+  reports in, under the estate tree. Its title opens the download: the appliance makes a registration token and hands
+  out `abr-agent.msi` with itself, its certificate fingerprint and the token written in, so a double click on the
+  machine installs and signs up the agent; the plain installer and its `msiexec` line are there for a software
+  deployment. A machine can be removed. Needs abr-core with `/api/v1/agents`; the demo shows two machines.
+- Windows file backup jobs (Backup → Add Windows file backup, or the back-up button beside a machine): a machine with
+  the agent, its folders and exclusions, one repository, how many backups to keep and when (daily at 22:00 by
+  default). The job's page shows the machine, the folders and the last backup stored. Add environment lists
+  "Windows Client / Server", which explains the agent and leads to its download or to a new file backup, since a
+  Windows machine signs itself up instead of being registered. Needs abr-core with `/api/v1/jobs/file-backup`.
+- Restore → Windows Client / Server: the machines backed up through the agent and their stored backups. A backup
+  opens in the file browser, as a VM's restore point does, to browse, search and download its files; "Restore to
+  machine" writes a selection back through the agent, where the files were or below a folder, replacing files that
+  are there only when asked, and Activity follows the restore. Needs abr-core with `GET /api/v1/agents/{id}/backups`
+  and `POST /api/v1/restore/files/sessions/{id}/restores`, and agent 1.2.0; the demo has a week of backups per machine.
+- Inventory lists every machine, whatever its source: the VMs of the platforms and the Windows clients and servers of
+  the agent, in one table with the same columns (Machine, Location, Size, Backup size, Protection, Last backup, Points,
+  Operating system). A Windows machine is unprotected without a file backup job, at risk while its job has stored
+  nothing yet or its latest run failed, and protected otherwise; a click opens its job, or a new one. The source
+  filter offers "Windows Client / Server", the state filter counts a reporting agent as running, and the header and
+  coverage count machines and sources. The wording no longer assumes VMs: "No machines yet" with a hint that names
+  the platforms and the agent replaces "No virtual machines found", in all four languages.
 - Configuration backups in the console (ABR-786): the encrypted export of the appliance's catalog, kept in repositories.
   Needs abr-core with config-backup jobs, `GET /system/config-backups` and `repo_id` in the catalog export and import.
   - Configuration backup jobs store it in one or more repositories daily, weekly, monthly, periodically or when started

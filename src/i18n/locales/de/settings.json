@@ -522,7 +522,7 @@
   "about": {
     "brand": {
       "tagline": "Backups in Stein gemeißelt.",
-      "basedOn": "Basiert auf AltaStor (Apache-Lizenz 2.0), © 2026 Norvitex OÜ. Unabhängig von AltaStor und nicht von AltaStor unterstützt."
+      "basedOn": "Basiert auf SYS-PROTECT (Apache-Lizenz 2.0), © 2026 Norvitex OÜ. Unabhängig von SYS-PROTECT und nicht von SYS-PROTECT unterstützt."
     },
     "appliance": {
       "title": "Backup-Server",

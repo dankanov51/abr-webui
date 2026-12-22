@@ -578,7 +578,7 @@
   "about": {
     "brand": {
       "tagline": "Backup & replication, done right.",
-      "basedOn": "Based on AltaStor (Apache License 2.0), © 2026 Norvitex OÜ. Independent of and not endorsed by AltaStor."
+      "basedOn": "Based on SYS-PROTECT (Apache License 2.0), © 2026 Norvitex OÜ. Independent of and not endorsed by SYS-PROTECT."
     },
     "appliance": {
       "title": "Backup server",

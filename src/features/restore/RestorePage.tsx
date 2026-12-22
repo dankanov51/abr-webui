@@ -17,6 +17,8 @@ import { repositoryIsDown } from "@/lib/status";
 import type { RestoreDatastoreMapping, RestorePoint, VM } from "@/types";
 import { RestoreStepper, type StepDef } from "./components/RestoreStepper";
 import { ChooseVmStep } from "./components/ChooseVmStep";
+import { AgentRestoreStep } from "./components/AgentRestoreStep";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ChoosePointStep } from "./components/ChoosePointStep";
 import { RestoreEncryptionKey } from "./components/RestoreEncryptionKey";
 import {
@@ -78,6 +80,12 @@ export default function RestorePage() {
   const queryClient = useQueryClient();
   const { data: openFileSessions } = useOpenFileSessions(mayBrowseFiles);
   const [recovery, setRecovery] = useState<"vm" | "files">("vm");
+  /* What is restored: a VM of a platform, or the files of a Windows machine
+   * backed up through the agent, which has no VM wizard: its backups open in
+   * the file browser. */
+  const [source, setSource] = useState<"vm" | "agent">(
+    searchParams.get("source") === "agent" ? "agent" : "vm",
+  );
   const [opening, setOpening] = useState(false);
   /* The appliance's refusal when a session limit is reached, shown with the
    * open sessions so one can be closed; or just the list. */
@@ -447,6 +455,23 @@ export default function RestorePage() {
         </DialogContent>
       </Dialog>
 
+      {step === 1 && mayBrowseFiles && (
+        <Tabs value={source} onValueChange={(v) => setSource(v === "agent" ? "agent" : "vm")}>
+          <TabsList aria-label={t("source.label")}>
+            <TabsTrigger value="vm" data-testid="restore-source-vm">
+              {t("source.vms")}
+            </TabsTrigger>
+            <TabsTrigger value="agent" data-testid="restore-source-agent">
+              {t("source.agents")}
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      )}
+
+      {source === "agent" && step === 1 ? (
+        <AgentRestoreStep onSessionLimit={(refusal) => setSessionsDialog({ open: true, refusal })} />
+      ) : (
+      <>
       <RestoreStepper steps={STEPS} current={step} onStepClick={(id) => setStep(id)} />
 
       <div className="relative">
@@ -574,6 +599,8 @@ export default function RestorePage() {
             </Button>
           )}
         </div>
+      )}
+      </>
       )}
     </div>
   );

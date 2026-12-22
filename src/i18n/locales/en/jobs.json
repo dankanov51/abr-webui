@@ -70,7 +70,8 @@
     "backupCopy": "Backup copy",
     "backup": "Backup",
     "configBackup": "Configuration backup",
-    "inventoryBackup": "Inventory backup"
+    "inventoryBackup": "Inventory backup",
+    "fileBackup": "Windows file backup"
   },
   "runType": {
     "full": "Full",
@@ -183,7 +184,9 @@
     "addConfigJobNeedsRepo": "Add a repository first: configuration backups are stored in repositories.",
     "addInventoryJob": "Add inventory backup job",
     "addInventoryJobNeedsInventory": "Connect a Proxmox VE environment first: inventory backups are made of its cluster configuration.",
-    "addInventoryJobNeedsRepo": "Add a repository first: inventory backups are stored in repositories."
+    "addInventoryJobNeedsRepo": "Add a repository first: inventory backups are stored in repositories.",
+    "addFileJob": "Add Windows file backup",
+    "addFileJobNeedsRepo": "Add a repository first: file backups are stored in repositories."
   },
   "addMenu": {
     "vm": {
@@ -1554,6 +1557,61 @@
     "delete": {
       "body": "The configuration backups it stored stay in their repositories. This can't be undone.",
       "kept": "The configuration backups it stored are still in their repositories."
+    }
+  },
+  "fileBackup": {
+    "form": {
+      "title": "New Windows file backup",
+      "editTitle": "Edit Windows file backup",
+      "description": "Back up folders of a Windows client or server that has the SYS-PROTECT backup agent. The agent reads the files and sends them through this server into the repository.",
+      "machine": "Windows machine",
+      "machineHint": "A machine with the backup agent. Install the agent from Inventory, Windows Client / Server.",
+      "machineFixed": "The machine is chosen when the job is created.",
+      "chooseMachine": "Choose a machine",
+      "loadingMachines": "Loading the machines…",
+      "noMachine": "No Windows machine has the backup agent yet. Install it from Inventory, Windows Client / Server, Download agent.",
+      "offline": "offline",
+      "drives": "Drives: {{drives}}",
+      "paths": "Folders to back up",
+      "pathsHint": "One full path per line, such as C:\\Users or D:\\Data. A whole drive is D:\\.",
+      "excludes": "Exclusions",
+      "excludesHint": "One per line. A name with * and ? (*.tmp) is left out wherever it is; a path (C:\\Users\\*\\AppData) only there.",
+      "excludeCount_one": "{{count}} exclusion",
+      "excludeCount_other": "{{count}} exclusions",
+      "repository": "Repository",
+      "repositoryHint": "Where the backups are stored. The files go through this server, so any local, SMB or S3 repository works.",
+      "chooseRepository": "Choose a repository",
+      "noRepository": "There is no repository that can hold file backups. Add a local, SMB or S3 repository first.",
+      "keep": "Backups to keep",
+      "keepHint": "Each run is a full backup; older ones beyond this number are removed after a successful run.",
+      "keepUnit_one": "backup",
+      "keepUnit_other": "backups",
+      "keepValue_one": "{{count}} backup",
+      "keepValue_other": "{{count}} backups"
+    },
+    "errors": {
+      "agent": "Choose the Windows machine to back up.",
+      "repository": "Choose the repository the backups go into.",
+      "paths": "Give at least one folder to back up.",
+      "badPath": "{{path}} is not a folder on one of the machine's drives: give a full path such as C:\\Users.",
+      "keep": "Keep between {{min}} and {{max}} backups."
+    },
+    "details": {
+      "keepHint_one": "keeps {{count}} backup",
+      "keepHint_other": "keeps {{count}} backups",
+      "lastBackup": "Last backup",
+      "never": "No backup yet",
+      "files_one": "{{count}} file",
+      "files_other": "{{count}} files",
+      "resultTitle": "Last backup",
+      "noResult": "The job has not stored a backup yet. Run it, or wait for its schedule.",
+      "when": "When",
+      "content": "Backed up",
+      "stored": "Stored",
+      "skipped": "Skipped",
+      "skippedValue_one": "{{count}} file or folder (see the session's warnings)",
+      "skippedValue_other": "{{count}} files or folders (see the session's warnings)",
+      "name": "Name in the repository"
     }
   }
 }

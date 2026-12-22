@@ -198,4 +198,11 @@ export interface FlrClient {
     input: { items: FileItem[]; format?: ArchiveFormat; compression?: ZipCompression },
   ): Promise<DownloadLink>;
   close(sessionId: string): Promise<void>;
+  /** A Windows machine's file backup only: write the selection back to a
+   *  machine with the agent, where each file was (targetFolder null) or below
+   *  a folder; answers the id of the new file-restore session. */
+  restoreToAgent(
+    sessionId: string,
+    input: { items: FileItem[]; targetFolder: string | null; overwrite: boolean; agentId?: string },
+  ): Promise<{ sessionId: string }>;
 }

@@ -3,7 +3,7 @@
     "title": "Inventario"
   },
   "header": {
-    "description": "{{vms}} en {{envs}} · {{running}} encendidas",
+    "description": "{{machines}} de {{sources}} · {{running}} en ejecución",
     "physicalSuffix_one": " · {{count}} servidor físico",
     "physicalSuffix_other": " · {{count}} servidores físicos"
   },
@@ -23,13 +23,13 @@
   "filters": {
     "byProtection": "Filtrar por estado de protección",
     "clear": "Borrar filtros",
-    "environment": "Entorno",
+    "environment": "Origen",
     "os": "Sistema operativo",
-    "power": "Estado de energía",
-    "placeholderEnvironment": "Entorno",
+    "power": "Estado",
+    "placeholderEnvironment": "Origen",
     "placeholderOs": "SO",
-    "placeholderPower": "Energía",
-    "allEnvironments": "Todos los entornos",
+    "placeholderPower": "Estado",
+    "allEnvironments": "Todos los orígenes",
     "allOs": "Todos los SO",
     "windows": "Windows",
     "linux": "Linux",
@@ -38,10 +38,10 @@
     "anyPower": "Cualquier estado"
   },
   "search": {
-    "vmsPlaceholder": "Buscar VMs…",
     "serversPlaceholder": "Buscar servidores…",
-    "vmsAria": "Buscar máquinas virtuales",
-    "serversAria": "Buscar servidores físicos"
+    "serversAria": "Buscar servidores físicos",
+    "placeholder": "Buscar máquinas…",
+    "aria": "Buscar máquinas"
   },
   "bulk": {
     "selected": "{{count}} seleccionados",
@@ -53,21 +53,22 @@
   "table": {
     "selectAllVms": "Seleccionar todas las VMs",
     "selectRow": "Seleccionar {{name}}",
-    "vm": "Máquina virtual",
-    "guestOs": "SO invitado",
-    "host": "Host",
-    "vmSize": "Tamaño de la VM",
     "backupSize": "Tamaño de la copia",
     "protection": "Protección",
     "lastBackup": "Última copia de seguridad",
     "points": "Puntos",
     "server": "Servidor",
     "agentStatus": "agente {{status}}",
-    "vmSizeHint": "Capacidad de disco total aprovisionada para esta VM. El orquestador no informa del espacio usado por VM, así que este es el espacio asignado, no el escrito.",
-    "backupSizeHint": "Tamaño combinado de todos los puntos de restauración guardados para esta VM, tras la deduplicación y la compresión.",
+    "backupSizeHint": "Tamaño combinado de las copias de seguridad guardadas para esta máquina, tras la deduplicación y la compresión.",
     "protectionHint": "Estado de protección actual, según la cobertura de copias y los puntos de restauración.",
     "lastBackupHint": "Cuándo terminó la última copia de seguridad.",
-    "pointsHint": "Número de puntos de restauración guardados para esta VM."
+    "pointsHint": "Número de puntos de restauración guardados para esta máquina. Las copias de archivos de Windows aún no los cuentan.",
+    "machine": "Máquina",
+    "location": "Ubicación",
+    "locationHint": "Dónde se ejecuta la máquina: el host de una VM o el agente de copia de seguridad de un cliente o servidor Windows.",
+    "size": "Tamaño",
+    "sizeHint": "Espacio en disco de la máquina. Para una VM, su capacidad aprovisionada, ya que la plataforma no informa del espacio que usa cada VM; para un cliente o servidor Windows, el espacio usado de sus volúmenes, según informa su agente.",
+    "os": "Sistema operativo"
   },
   "actions": {
     "restore": "Restaurar",
@@ -83,24 +84,24 @@
     "rescanAll": "Reescanear"
   },
   "empty": {
-    "vmsFilteredTitle": "Ninguna VM coincide con estos filtros",
-    "vmsTitle": "No se encontraron máquinas virtuales",
-    "vmsFilteredDesc": "Prueba a ampliar la búsqueda, borrar un filtro o elegir un alcance más amplio.",
-    "vmsDesc": "Usa «Añadir origen» para conectar una plataforma vCenter, ESXi o Hyper-V.",
     "serversFilteredTitle": "Ningún servidor coincide con estos filtros",
     "serversTitle": "No hay servidores físicos",
     "serversFilteredDesc": "Prueba a ampliar la búsqueda o borrar un filtro.",
     "serversDesc": "Usa «Añadir origen» para registrar un servidor Windows o Linux — SYS-PROTECT despliega su agente e inventaría los discos.",
-    "clearFilters": "Borrar filtros"
+    "clearFilters": "Borrar filtros",
+    "title": "Todavía no hay máquinas",
+    "desc": "Usa «Agregar entorno» para conectar una plataforma (VMware vSphere, Microsoft Hyper-V, Proxmox VE) o instala el agente de copia de seguridad en un cliente o servidor Windows.",
+    "filteredTitle": "Ninguna máquina coincide con estos filtros",
+    "filteredDesc": "Prueba a ampliar la búsqueda, borrar un filtro o elegir un alcance más amplio."
   },
   "scope": {
-    "allVms": "Todas las VMs",
     "showingVms": "Mostrando <1>{{shown}}</1> de <2>{{total}}</2> VMs",
     "showingServers": "Mostrando <1>{{shown}}</1> de <2>{{total}}</2> servidores",
     "inScopeVms_one": "<1>{{count}}</1> VM en el alcance",
     "inScopeVms_other": "<1>{{count}}</1> VMs en el alcance",
     "inScopeServers_one": "<1>{{count}}</1> servidor en el alcance",
-    "inScopeServers_other": "<1>{{count}}</1> servidores en el alcance"
+    "inScopeServers_other": "<1>{{count}}</1> servidores en el alcance",
+    "all": "Todas las máquinas"
   },
   "scopeKind": {
     "datacenter": "Centro de datos",
@@ -110,8 +111,6 @@
     "physicalHost": "Servidor físico"
   },
   "coverage": {
-    "vms_one": "VM",
-    "vms_other": "VMs",
     "sources": "orígenes",
     "running": "en ejecución",
     "vmsRunning": "VMs en ejecución",
@@ -124,7 +123,9 @@
       "exposed": "Datos expuestos",
       "exposedHint_one": "En {{count}} {{noun}} sin proteger o en riesgo",
       "exposedHint_other": "En {{count}} {{noun}} sin proteger o en riesgo"
-    }
+    },
+    "machines_one": "máquina",
+    "machines_other": "máquinas"
   },
   "estate": {
     "navigator": "Navegador de infraestructura",
@@ -135,7 +136,7 @@
     "settingsFor": "Ajustes de {{name}}",
     "empty": "vacío",
     "protectedSr": "protegido",
-    "description": "Su parque virtual: plataformas, centros de datos, clústeres y hosts. Vea la capacidad, la conectividad y exactamente dónde se ejecuta cada VM.",
+    "description": "Sus orígenes: las plataformas con sus centros de datos, clústeres y hosts, y los clientes y servidores Windows protegidos mediante el agente.",
     "resizeLabel": "Cambiar el ancho del panel del inventario",
     "componentVersion": "SYS-PROTECT {{version}}",
     "componentVersionTitle": "Componentes de SYS-PROTECT (abr-pve-backup) {{version}} en este nodo"
@@ -393,6 +394,10 @@
       "proxmox": {
         "label": "Proxmox VE",
         "hint": "Un clúster de Proxmox VE 9, o un nodo por sí solo, por la dirección de uno de sus nodos. SYS-PROTECT necesita la API de PVE (8006) y SSH (22) hacia cada nodo. Se respaldan las VMs, no los contenedores."
+      },
+      "windows": {
+        "label": "Windows Client / Server",
+        "hint": "Windows 10 u 11 y Windows Server 2016 o posterior, copiados archivo por archivo mediante el agente de copia de SYS-PROTECT. El equipo se registra solo en cuanto el agente está instalado: aquí no hace falta dirección ni cuenta."
       }
     },
     "nameLabel": "Nombre",
@@ -430,7 +435,15 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs detectadas",
       "discoveryFailed": "{{platform}} registrado, pero la detección falló"
     },
-    "description": "Registre un VMware vCenter Server, un host ESXi independiente, un host o clúster de Hyper-V o un clúster de Proxmox VE para que SYS-PROTECT pueda detectar y proteger sus VMs."
+    "description": "Conecte una plataforma (VMware vSphere, Microsoft Hyper-V o Proxmox VE), o clientes y servidores Windows mediante el agente de copia de seguridad, para que SYS-PROTECT pueda detectar y proteger sus máquinas.",
+    "windows": {
+      "step1": "Descargue el agente: un abr-agent.msi que ya incluye este servidor y un token de registro.",
+      "step2": "Instálelo en el equipo Windows: con doble clic, o con el comando msiexec para una distribución de software.",
+      "step3": "El equipo aparece en Inventario, Windows Client / Server, en menos de medio minuto.",
+      "step4": "Cree para él una copia de archivos de Windows: las carpetas, el repositorio y cuándo.",
+      "note": "El agente se conecta a este servidor por HTTPS (puerto 443) y comprueba su certificado; el servidor no necesita acceso al equipo.",
+      "createJob": "Crear una copia"
+    }
   },
   "editEnvironment": {
     "addressInvalid": "Introduzca un FQDN o una dirección IP válidos — sin protocolo, ruta ni espacios.",
@@ -660,5 +673,53 @@
   "manifestPending": {
     "label": "Sin manifiesto en el repositorio",
     "tip": "Este punto se restaura como siempre, pero una reconstrucción del catálogo desde su repositorio no lo encontraría. Analice o verifique el repositorio para guardar su manifiesto."
+  },
+  "windowsAgents": {
+    "title": "Windows Client / Server",
+    "onlineOf": "{{online}} de {{total}} en línea",
+    "download": "Descargar el agente",
+    "downloadHint": "Descargar el agente de copia de seguridad para clientes y servidores Windows",
+    "loading": "Cargando máquinas…",
+    "empty": "Aún no hay ninguna máquina. Instale el agente de copia de seguridad en un cliente o servidor Windows para hacer copia de sus archivos.",
+    "online": "En línea",
+    "offline": "Sin conexión: el agente no ha informado desde hace más de 90 segundos",
+    "server": "Servidor",
+    "client": "Cliente",
+    "lastSeen": "visto por última vez",
+    "volumes": "volúmenes {{volumes}}",
+    "version": "agente {{version}}",
+    "remove": "Quitar {{name}}",
+    "copyFailed": "No se pudo copiar al portapapeles",
+    "dialogTitle": "Descargar el agente de copia de seguridad",
+    "dialogDescription": "El agente hace copia de los archivos de un cliente o servidor Windows (Windows 10 y Server 2016 o posterior). Se conecta él mismo a este servidor de copias; la máquina no necesita ningún puerto abierto.",
+    "notAllowed": "Descargar el agente requiere el permiso de añadir inventarios. Pídalo a un administrador.",
+    "preparing": "Preparando un token de registro…",
+    "stepDownload": "1. Descargar el instalador",
+    "downloadMsi": "Descargar abr-agent.msi",
+    "stepInstall": "2. Haga doble clic en él en la máquina Windows. Instala el agente y lo registra en este servidor de copias; después la máquina aparece aquí.",
+    "validUntil": "El archivo sirve hasta el",
+    "noInstaller": "Este servidor de copias aún no tiene instalador del agente. Compile abr-agent.msi en abr-disk-tools y defina ALTASTOR_AGENT_MSI_PATH.",
+    "deployTitle": "Distribución de software (GPO, Intune, script)",
+    "deployText": "Instale el instalador neutro con este comando. El token que contiene registra cualquier número de máquinas hasta que caduque.",
+    "copyCommand": "Copiar el comando",
+    "downloadPlain": "Descargar el instalador neutro",
+    "fingerprint": "Huella del certificado",
+    "noFingerprint": "Ilegible: Windows comprueba el certificado en su lugar",
+    "plainInstead": "Se descarga el instalador neutro en su lugar",
+    "downloadFailed": "No se pudo descargar el agente",
+    "removeTitle": "¿Quitar {{name}}?",
+    "removeText": "La clave del agente deja de funcionar y la máquina sale del inventario. El programa sigue instalado en la máquina hasta que se desinstale; puede volver a registrarse con un token nuevo.",
+    "removeConfirm": "Quitar",
+    "removed": "{{name}} quitado",
+    "removeFailed": "No se pudo quitar la máquina",
+    "backUp": "Copiar {{name}}"
+  },
+  "machines": {
+    "agentSource": "Windows Client / Server",
+    "agentLocation": "Agente de copia de seguridad",
+    "agentNoJob": "Ningún trabajo de copia de seguridad protege aún esta máquina.",
+    "agentNoBackupYet": "Hay un trabajo de copia configurado, pero aún no se ha guardado ninguna copia.",
+    "agentLastFailed": "La última copia falló; la anterior se conserva.",
+    "agentOffline": "Sin conexión"
   }
 }

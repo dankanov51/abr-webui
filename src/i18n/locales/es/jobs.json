@@ -70,7 +70,8 @@
     "replication": "Replicación",
     "backupCopy": "Copia de la copia de seguridad",
     "backup": "Copia de seguridad",
-    "configBackup": "Copia de configuración"
+    "configBackup": "Copia de configuración",
+    "fileBackup": "Copia de archivos de Windows"
   },
   "runType": {
     "full": "Completa",
@@ -173,7 +174,9 @@
     "addJobNeedsEnv": "Conecta un entorno antes de crear un trabajo de copia de seguridad.",
     "addJobNeedsRepo": "Añade un repositorio antes de crear un trabajo de copia de seguridad.",
     "addConfigJob": "Añadir trabajo de copia de configuración",
-    "addConfigJobNeedsRepo": "Añada primero un repositorio: las copias de configuración se guardan en repositorios."
+    "addConfigJobNeedsRepo": "Añada primero un repositorio: las copias de configuración se guardan en repositorios.",
+    "addFileJob": "Añadir copia de archivos de Windows",
+    "addFileJobNeedsRepo": "Añada primero un repositorio: las copias de archivos se guardan en repositorios."
   },
   "addMenu": {
     "vm": {
@@ -1234,6 +1237,61 @@
     "delete": {
       "body": "Las copias de configuración que guardó permanecen en sus repositorios. Esta acción no se puede deshacer.",
       "kept": "Las copias de configuración que guardó siguen en sus repositorios."
+    }
+  },
+  "fileBackup": {
+    "form": {
+      "title": "Nueva copia de archivos de Windows",
+      "editTitle": "Editar copia de archivos de Windows",
+      "description": "Haga copia de carpetas de un cliente o servidor Windows con el agente de copia de SYS-PROTECT. El agente lee los archivos y los envía al repositorio a través de este servidor.",
+      "machine": "Equipo Windows",
+      "machineHint": "Un equipo con el agente de copia. Instale el agente desde Inventario, Windows Client / Server.",
+      "machineFixed": "El equipo se elige al crear el trabajo.",
+      "chooseMachine": "Elegir un equipo",
+      "loadingMachines": "Cargando los equipos…",
+      "noMachine": "Ningún equipo Windows tiene aún el agente de copia. Instálelo desde Inventario, Windows Client / Server, Descargar agente.",
+      "offline": "sin conexión",
+      "drives": "Unidades: {{drives}}",
+      "paths": "Carpetas de las que hacer copia",
+      "pathsHint": "Una ruta completa por línea, como C:\\Users o D:\\Datos. Una unidad entera es D:\\.",
+      "excludes": "Exclusiones",
+      "excludesHint": "Una por línea. Un nombre con * y ? (*.tmp) se excluye en todas partes; una ruta (C:\\Users\\*\\AppData) solo allí.",
+      "excludeCount_one": "{{count}} exclusión",
+      "excludeCount_other": "{{count}} exclusiones",
+      "repository": "Repositorio",
+      "repositoryHint": "Dónde se guardan las copias. Los archivos pasan por este servidor, así que sirve cualquier repositorio local, SMB o S3.",
+      "chooseRepository": "Elegir un repositorio",
+      "noRepository": "Ningún repositorio puede guardar copias de archivos. Añada primero un repositorio local, SMB o S3.",
+      "keep": "Copias que conservar",
+      "keepHint": "Cada ejecución es una copia completa; las más antiguas por encima de este número se eliminan tras una ejecución correcta.",
+      "keepUnit_one": "copia",
+      "keepUnit_other": "copias",
+      "keepValue_one": "{{count}} copia",
+      "keepValue_other": "{{count}} copias"
+    },
+    "errors": {
+      "agent": "Elija el equipo Windows del que hacer copia.",
+      "repository": "Elija el repositorio de las copias.",
+      "paths": "Indique al menos una carpeta.",
+      "badPath": "{{path}} no es una carpeta de una unidad del equipo: indique una ruta completa como C:\\Users.",
+      "keep": "Conserve entre {{min}} y {{max}} copias."
+    },
+    "details": {
+      "keepHint_one": "conserva {{count}} copia",
+      "keepHint_other": "conserva {{count}} copias",
+      "lastBackup": "Última copia",
+      "never": "Aún sin copia",
+      "files_one": "{{count}} archivo",
+      "files_other": "{{count}} archivos",
+      "resultTitle": "Última copia",
+      "noResult": "El trabajo aún no ha guardado ninguna copia. Ejecútelo o espere a su programación.",
+      "when": "Cuándo",
+      "content": "Copiado",
+      "stored": "Guardado",
+      "skipped": "Omitidos",
+      "skippedValue_one": "{{count}} archivo o carpeta (vea las advertencias de la sesión)",
+      "skippedValue_other": "{{count}} archivos o carpetas (vea las advertencias de la sesión)",
+      "name": "Nombre en el repositorio"
     }
   }
 }

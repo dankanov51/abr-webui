@@ -86,6 +86,7 @@ import {
 } from "./lib";
 import ConfigBackupJobPage from "./ConfigBackupJobPage";
 import InventoryBackupJobPage from "./InventoryBackupJobPage";
+import FileBackupJobPage from "./FileBackupJobPage";
 import { ScopePicker } from "./components/ScopePicker";
 import { ProxmoxScopeNote } from "@/features/inventory/components/ProxmoxVmMarks";
 import { JobSummaryPanel, type SummaryData } from "./components/JobSummaryPanel";
@@ -282,6 +283,8 @@ export default function CreateJobPage({ kind: kindProp }: { kind?: JobTypeChoice
   if (existingJob?.type === "config-backup") return <ConfigBackupJobPage />;
   // So does an inventory-backup job's (ABR-813).
   if (existingJob?.type === "inventory-backup") return <InventoryBackupJobPage />;
+  // And a file-backup job's, of a Windows machine with the backup agent.
+  if (existingJob?.type === "file-backup") return <FileBackupJobPage />;
   if (!permitted) return <NotPermitted />;
 
   // Edit mode seeds the form from the job via one-shot useState initializers, so

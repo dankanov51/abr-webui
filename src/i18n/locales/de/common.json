@@ -135,7 +135,11 @@
     "day_one": "{{count, number}} Tag",
     "day_other": "{{count, number}} Tage",
     "core_one": "{{count, number}} Kern",
-    "core_other": "{{count, number}} Kerne"
+    "core_other": "{{count, number}} Kerne",
+    "machine_one": "{{count, number}} Maschine",
+    "machine_other": "{{count, number}} Maschinen",
+    "source_one": "{{count, number}} Quelle",
+    "source_other": "{{count, number}} Quellen"
   },
   "runs": {
     "noByteCounters": "Die Quelle hat noch keine Bytes gemeldet: Der Prozentwert und die Meldung oben sind ihr Fortschritt."

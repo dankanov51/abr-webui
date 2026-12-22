@@ -12,6 +12,10 @@
  * itself (its own SSH key and API token, the abr-pve-backup package on every
  * node, the "abr" storage) and does not keep; that POST takes as long as the
  * setup does.
+ *
+ * "Windows Client / Server" is in the same list, but nothing is registered
+ * for it here: a Windows machine signs itself up once the backup agent is
+ * installed on it, so choosing it leads to the agent's download.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -30,7 +34,7 @@ import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { AlertTriangle, Loader2, Network, Server } from "@/lib/icons";
+import { AlertTriangle, Download, Loader2, Monitor, Network, Server } from "@/lib/icons";
 import { toast } from "@/components/ui/sonner";
 import { cn } from "@/lib/utils";
 import {
@@ -39,6 +43,8 @@ import {
   resourceNameProblem,
 } from "@/lib/resource-name";
 import { apiErrorMessage } from "@/services/api.http";
+import { useNavigate } from "react-router-dom";
+import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { EnvironmentType, WinrmProtocol } from "@/types";
 import {
@@ -48,6 +54,7 @@ import {
   WinrmProtocolSelect,
   portAfterProtocolChange,
 } from "./WinrmProtocolSelect";
+import { AgentDownloadDialog } from "./WindowsAgents";
 
 /** The Proxmox VE API's port, and the one account a cluster is added with:
  *  the appliance accepts root's password only, used once to set the cluster up
@@ -98,6 +105,9 @@ const TYPE_OPTIONS: TypeOption[] = [
     usernamePlaceholder: PVE_ROOT_USER,
   },
 ];
+
+/** The list's entry for Windows machines with the backup agent, which are not registered with a form. */
+const WINDOWS_AGENT = "windows-agent";
 
 /** RFC-1123 FQDN check — two or more dot-separated labels, e.g.
  *  "vcenter.corp.local". A single label ("vcenter") is a bare hostname, not a
@@ -154,6 +164,11 @@ export function AddEnvironmentDialog({
   const [form, setForm] = useState<FormState>(emptyForm);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  /* "Windows Client / Server" chosen: the dialog explains the agent instead of asking for an address. */
+  const [windows, setWindows] = useState(false);
+  const [downloadOpen, setDownloadOpen] = useState(false);
+  const navigate = useNavigate();
+  const canCreateJob = useCan("job.create");
   /* Cancel is live even mid-request, so a rejection can land after the dialog
    * has closed and reset. Reporting it into the form then would leave a stale
    * complaint waiting for whoever opens the dialog next; the toast in
@@ -171,6 +186,7 @@ export function AddEnvironmentDialog({
     setForm(emptyForm());
     setSubmitting(false);
     setError(null);
+    setWindows(false);
   }, []);
 
   useEffect(() => {
@@ -181,6 +197,8 @@ export function AddEnvironmentDialog({
   }, [open, reset]);
 
   const onTypeChange = (value: string) => {
+    setWindows(value === WINDOWS_AGENT);
+    if (value === WINDOWS_AGENT) return;
     const opt = TYPE_OPTIONS.find((o) => o.value === value);
     if (!opt) return;
     setForm((f) => ({
@@ -300,161 +318,208 @@ export function AddEnvironmentDialog({
   };
 
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-lg">
-        <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <Network className="h-4 w-4 text-primary" />
-            {t("addEnvironment.title")}
-          </DialogTitle>
-          <DialogDescription>{t("addEnvironment.description")}</DialogDescription>
-        </DialogHeader>
+    <>
+      <Dialog open={open} onOpenChange={onOpenChange}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Network className="h-4 w-4 text-primary" />
+              {t("addEnvironment.title")}
+            </DialogTitle>
+            <DialogDescription>{t("addEnvironment.description")}</DialogDescription>
+          </DialogHeader>
 
-        <div className="space-y-4">
-          <div className="space-y-1.5">
-            <Label>{t("addEnvironment.platformLabel")}</Label>
-            <Select value={form.type} onValueChange={onTypeChange}>
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {TYPE_OPTIONS.map((o) => (
-                  <SelectItem key={o.value} value={o.value}>
-                    {o.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-            <p className="text-xs text-muted-foreground">{option.hint}</p>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="env-name">{t("addEnvironment.nameLabel")}</Label>
-            <Input
-              id="env-name"
-              value={form.name}
-              onChange={(e) => set("name", e.target.value)}
-              placeholder={option.namePlaceholder}
-              maxLength={RESOURCE_NAME_MAX_LENGTH + 20}
-              autoComplete="off"
-              spellCheck={false}
-              aria-invalid={nameErrorKey !== null}
-              className={cn(nameErrorKey && "border-danger")}
-              autoFocus
-            />
-            {nameErrorKey && <p className="text-xs text-danger">{tCommon(nameErrorKey)}</p>}
-          </div>
-
-          <div className={cn("grid gap-3", isHyperV ? "sm:grid-cols-[1fr_6.5rem_6rem]" : "sm:grid-cols-[1fr_7rem]")}>
+          <div className="space-y-4">
             <div className="space-y-1.5">
-              <Label htmlFor="env-endpoint">{t("addEnvironment.addressLabel")}</Label>
-              <Input
-                id="env-endpoint"
-                value={form.endpoint}
-                onChange={(e) => set("endpoint", e.target.value)}
-                placeholder={option.addressPlaceholder}
-                autoComplete="off"
-                spellCheck={false}
-                aria-invalid={!endpointValid}
-                className={cn(!endpointValid && "border-danger")}
-              />
-              {!endpointValid && (
-                <p className="text-xs text-danger">{t("addEnvironment.addressInvalid")}</p>
+              <Label>{t("addEnvironment.platformLabel")}</Label>
+              <Select value={windows ? WINDOWS_AGENT : form.type} onValueChange={onTypeChange}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  {TYPE_OPTIONS.map((o) => (
+                    <SelectItem key={o.value} value={o.value}>
+                      {o.label}
+                    </SelectItem>
+                  ))}
+                  <SelectItem value={WINDOWS_AGENT}>{t("addEnvironment.type.windows.label")}</SelectItem>
+                </SelectContent>
+              </Select>
+              <p className="text-xs text-muted-foreground">{windows ? t("addEnvironment.type.windows.hint") : option.hint}</p>
+            </div>
+
+            {windows ? (
+              <div className="space-y-3" data-testid="add-environment-windows">
+                <ol className="list-inside list-decimal space-y-1.5 text-sm text-foreground">
+                  <li>{t("addEnvironment.windows.step1")}</li>
+                  <li>{t("addEnvironment.windows.step2")}</li>
+                  <li>{t("addEnvironment.windows.step3")}</li>
+                  <li>{t("addEnvironment.windows.step4")}</li>
+                </ol>
+                <p className="border-l-2 border-primary/40 pl-3 text-xs text-muted-foreground">{t("addEnvironment.windows.note")}</p>
+              </div>
+            ) : (
+              <>
+              <div className="space-y-1.5">
+                <Label htmlFor="env-name">{t("addEnvironment.nameLabel")}</Label>
+                <Input
+                  id="env-name"
+                  value={form.name}
+                  onChange={(e) => set("name", e.target.value)}
+                  placeholder={option.namePlaceholder}
+                  maxLength={RESOURCE_NAME_MAX_LENGTH + 20}
+                  autoComplete="off"
+                  spellCheck={false}
+                  aria-invalid={nameErrorKey !== null}
+                  className={cn(nameErrorKey && "border-danger")}
+                  autoFocus
+                />
+                {nameErrorKey && <p className="text-xs text-danger">{tCommon(nameErrorKey)}</p>}
+              </div>
+
+              <div className={cn("grid gap-3", isHyperV ? "sm:grid-cols-[1fr_6.5rem_6rem]" : "sm:grid-cols-[1fr_7rem]")}>
+                <div className="space-y-1.5">
+                  <Label htmlFor="env-endpoint">{t("addEnvironment.addressLabel")}</Label>
+                  <Input
+                    id="env-endpoint"
+                    value={form.endpoint}
+                    onChange={(e) => set("endpoint", e.target.value)}
+                    placeholder={option.addressPlaceholder}
+                    autoComplete="off"
+                    spellCheck={false}
+                    aria-invalid={!endpointValid}
+                    className={cn(!endpointValid && "border-danger")}
+                  />
+                  {!endpointValid && (
+                    <p className="text-xs text-danger">{t("addEnvironment.addressInvalid")}</p>
+                  )}
+                </div>
+                {isHyperV && <WinrmProtocolSelect id="env-protocol" value={form.protocol} onChange={onProtocolChange} />}
+                <div className="space-y-1.5">
+                  <Label htmlFor="env-port">{t("addEnvironment.portLabel")}</Label>
+                  <Input
+                    id="env-port"
+                    type="number"
+                    min={1}
+                    max={65535}
+                    value={form.port}
+                    onChange={(e) => set("port", e.target.value)}
+                    placeholder={String(defaultPort)}
+                    aria-invalid={!portValid}
+                  />
+                </div>
+              </div>
+              {isHyperV && <WinrmProtocolNote protocol={form.protocol} />}
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="env-user">{t("addEnvironment.usernameLabel")}</Label>
+                  <Input
+                    id="env-user"
+                    value={form.username}
+                    onChange={(e) => set("username", e.target.value)}
+                    placeholder={option.usernamePlaceholder}
+                    autoComplete="off"
+                    spellCheck={false}
+                    readOnly={isPve}
+                    className={cn(isPve && "bg-muted/40 text-muted-foreground")}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="env-pass">{t("addEnvironment.passwordLabel")}</Label>
+                  <PasswordInput
+                    id="env-pass"
+                    value={form.password}
+                    onChange={(e) => set("password", e.target.value)}
+                    placeholder="••••••••"
+                    autoComplete="off"
+                  />
+                </div>
+              </div>
+
+              {isPve && <PveSetupNote />}
+
+              {!(isHyperV && form.protocol === "http") && !isPve && (
+                <label className="flex items-center justify-between gap-3 border border-border bg-muted/20 px-3 py-2 text-sm">
+                  <span className="flex flex-col">
+                    <span className="font-medium text-foreground">{t("addEnvironment.skipTlsLabel")}</span>
+                    <span className="text-xs text-muted-foreground">{t("addEnvironment.skipTlsHint")}</span>
+                  </span>
+                  <Switch checked={form.insecure} onCheckedChange={(v) => set("insecure", v)} />
+                </label>
               )}
-            </div>
-            {isHyperV && <WinrmProtocolSelect id="env-protocol" value={form.protocol} onChange={onProtocolChange} />}
-            <div className="space-y-1.5">
-              <Label htmlFor="env-port">{t("addEnvironment.portLabel")}</Label>
-              <Input
-                id="env-port"
-                type="number"
-                min={1}
-                max={65535}
-                value={form.port}
-                onChange={(e) => set("port", e.target.value)}
-                placeholder={String(defaultPort)}
-                aria-invalid={!portValid}
-              />
-            </div>
-          </div>
-          {isHyperV && <WinrmProtocolNote protocol={form.protocol} />}
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-1.5">
-              <Label htmlFor="env-user">{t("addEnvironment.usernameLabel")}</Label>
-              <Input
-                id="env-user"
-                value={form.username}
-                onChange={(e) => set("username", e.target.value)}
-                placeholder={option.usernamePlaceholder}
-                autoComplete="off"
-                spellCheck={false}
-                readOnly={isPve}
-                className={cn(isPve && "bg-muted/40 text-muted-foreground")}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="env-pass">{t("addEnvironment.passwordLabel")}</Label>
-              <PasswordInput
-                id="env-pass"
-                value={form.password}
-                onChange={(e) => set("password", e.target.value)}
-                placeholder="••••••••"
-                autoComplete="off"
-              />
-            </div>
+              </>
+            )}
           </div>
 
-          {isPve && <PveSetupNote />}
-
-          {!(isHyperV && form.protocol === "http") && !isPve && (
-            <label className="flex items-center justify-between gap-3 border border-border bg-muted/20 px-3 py-2 text-sm">
-              <span className="flex flex-col">
-                <span className="font-medium text-foreground">{t("addEnvironment.skipTlsLabel")}</span>
-                <span className="text-xs text-muted-foreground">{t("addEnvironment.skipTlsHint")}</span>
-              </span>
-              <Switch checked={form.insecure} onCheckedChange={(v) => set("insecure", v)} />
-            </label>
+          {/* Next to the button that was pressed, not at the top of a dialog
+              scrolled down to it (ABR-691). */}
+          {error && (
+            <div
+              className="flex items-center gap-2 border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-text"
+              role="alert"
+            >
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              <span className="min-w-0">{error}</span>
+            </div>
           )}
-        </div>
-
-        {/* Next to the button that was pressed, not at the top of a dialog
-            scrolled down to it (ABR-691). */}
-        {error && (
-          <div
-            className="flex items-center gap-2 border border-danger/30 bg-danger-subtle px-3 py-2 text-sm text-danger-text"
-            role="alert"
-          >
-            <AlertTriangle className="h-4 w-4 shrink-0" />
-            <span className="min-w-0">{error}</span>
-          </div>
-        )}
-        {submitting && !isPve && (
-          <p className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
-            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-            {t("addEnvironment.connecting", { endpoint: endpointTrimmed })}
-          </p>
-        )}
-
-        <DialogFooter className="items-center">
-          {!submitting && submitBlocker && (
-            <p className="mr-auto text-xs text-muted-foreground" data-testid="add-environment-blocker">
-              {submitBlocker}
+          {submitting && !isPve && (
+            <p className="flex items-center gap-1.5 text-xs text-muted-foreground" role="status">
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              {t("addEnvironment.connecting", { endpoint: endpointTrimmed })}
             </p>
           )}
-          {/* Never disabled. Registration is one POST and discovery is another
-              call entirely, so there is no window in which dismissing this
-              dialog could leave the appliance mid-write. */}
-          <Button variant="ghost" onClick={() => onOpenChange(false)}>
-            {t("common:actions.cancel")}
-          </Button>
-          <Button onClick={() => void submit()} disabled={!canSubmit}>
-            {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Server className="h-4 w-4" />}
-            {submitting && isPve ? t("addEnvironment.proxmox.settingUp") : t("addEnvironment.submit")}
-          </Button>
-        </DialogFooter>
-      </DialogContent>
-    </Dialog>
+
+          {windows ? (
+            <DialogFooter className="items-center">
+              <Button variant="ghost" onClick={() => onOpenChange(false)}>
+                {t("common:actions.cancel")}
+              </Button>
+              {canCreateJob && (
+                <Button
+                  variant="outline"
+                  onClick={() => {
+                    onOpenChange(false);
+                    navigate("/jobs/new/file-backup");
+                  }}
+                >
+                  <Monitor className="h-4 w-4" />
+                  {t("addEnvironment.windows.createJob")}
+                </Button>
+              )}
+              <Button
+                onClick={() => {
+                  onOpenChange(false);
+                  setDownloadOpen(true);
+                }}
+              >
+                <Download className="h-4 w-4" />
+                {t("windowsAgents.download")}
+              </Button>
+            </DialogFooter>
+          ) : (
+            <DialogFooter className="items-center">
+              {!submitting && submitBlocker && (
+                <p className="mr-auto text-xs text-muted-foreground" data-testid="add-environment-blocker">
+                  {submitBlocker}
+                </p>
+              )}
+              {/* Never disabled. Registration is one POST and discovery is another
+                  call entirely, so there is no window in which dismissing this
+                  dialog could leave the appliance mid-write. */}
+              <Button variant="ghost" onClick={() => onOpenChange(false)}>
+                {t("common:actions.cancel")}
+              </Button>
+              <Button onClick={() => void submit()} disabled={!canSubmit}>
+                {submitting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Server className="h-4 w-4" />}
+                {submitting && isPve ? t("addEnvironment.proxmox.settingUp") : t("addEnvironment.submit")}
+              </Button>
+            </DialogFooter>
+          )}
+        </DialogContent>
+      </Dialog>
+      <AgentDownloadDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
+    </>
   );
 }
 

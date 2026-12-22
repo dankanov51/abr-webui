@@ -727,6 +727,55 @@
       "close": "Schließen",
       "closed": "Die Sitzung von {{vm}} ist geschlossen",
       "closeFailed": "Die Sitzung konnte nicht geschlossen werden"
+    },
+    "toAgent": {
+      "button": "Auf Maschine wiederherstellen",
+      "title_one": "{{count}} Element auf eine Maschine wiederherstellen",
+      "title_other": "{{count}} Elemente auf eine Maschine wiederherstellen",
+      "machine": "Maschine",
+      "sameMachine": "die gesicherte Maschine",
+      "offline": "Der Agent dieser Maschine meldet sich nicht: Die Wiederherstellung beginnt, sobald er zurück ist, und schlägt nach 15 Minuten ohne ihn fehl.",
+      "where": "Wohin die Dateien kommen",
+      "folder": "In einen Ordner",
+      "folderHint": "Jede Datei behält Laufwerk und Ordner darunter: D:\\Restore\\C\\Users\\…",
+      "original": "An ihren ursprünglichen Ort",
+      "originalHint": "Jede Datei kommt an ihren eigenen Platz auf der Maschine zurück.",
+      "folderInvalid": "Geben Sie einen Ordner auf einem Laufwerk der Maschine an, etwa D:\\Restore, ohne .. und keine Freigabe.",
+      "overwrite": "Vorhandene Dateien ersetzen",
+      "overwriteOn": "Eine Datei gleichen Namens wird durch die aus dem Backup ersetzt.",
+      "overwriteOff": "Eine Datei gleichen Namens bleibt, wie sie ist; die Wiederherstellung nennt sie.",
+      "replaceWarning": "Dateien auf der Maschine werden mit ihrem Stand aus dem Backup überschrieben. Das lässt sich nicht rückgängig machen.",
+      "start": "Wiederherstellen",
+      "started": "Wiederherstellung auf {{name}} gestartet",
+      "startedText": "Der Agent von {{name}} holt die Dateien und schreibt sie; unter Aktivität sehen Sie, wie weit er ist und was er nicht schreiben konnte.",
+      "follow": "In Aktivität verfolgen",
+      "failed": "Die Wiederherstellung konnte nicht starten"
     }
+  },
+  "source": {
+    "label": "Was wiederhergestellt wird",
+    "vms": "Virtuelle Maschinen",
+    "agents": "Windows Client / Server"
+  },
+  "agent": {
+    "machines": "Windows-Clients und -Server",
+    "machinesDesc": "Maschinen, die über den SYS-PROTECT-Agent dateiweise gesichert werden.",
+    "loading": "Maschinen werden geladen…",
+    "noMachines": "Noch keine Maschine mit dem Agent",
+    "noMachinesDesc": "Installieren Sie unter Inventory den Backup-Agent auf einem Windows-Client oder -Server, um seine Dateien zu sichern und wiederherzustellen.",
+    "toInventory": "Zum Inventory",
+    "windows": "Windows",
+    "online": "online",
+    "offline": "offline",
+    "backupsOf": "Backups von {{name}}",
+    "backupsDesc": "Öffnen Sie ein Backup, um seine Dateien zu durchsuchen, herunterzuladen oder auf eine Maschine zurückzuschreiben.",
+    "loadingBackups": "Backups werden geladen…",
+    "noBackups": "Noch kein Backup dieser Maschine",
+    "noBackupsDesc": "Legen Sie ein Windows-Dateibackup für sie an; jeder aufbewahrte Lauf ist ein Backup zum Wiederherstellen.",
+    "createJob": "Dateibackup anlegen",
+    "unknownTime": "Unbekannte Zeit",
+    "newest": "neuestes",
+    "browse": "Dateien durchsuchen",
+    "notAllowed": "Ihre Rolle erlaubt das Durchsuchen von Backups nicht."
   }
 }
