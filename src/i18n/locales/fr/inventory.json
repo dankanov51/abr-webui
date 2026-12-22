@@ -3,7 +3,7 @@
     "title": "Inventaire"
   },
   "header": {
-    "description": "{{vms}} sur {{envs}} · {{running}} sous tension",
+    "description": "{{machines}} sur {{sources}} · {{running}} en marche",
     "physicalSuffix_one": " · {{count}} serveur physique",
     "physicalSuffix_other": " · {{count}} serveurs physiques"
   },
@@ -23,25 +23,25 @@
   "filters": {
     "byProtection": "Filtrer par état de protection",
     "clear": "Réinitialiser les filtres",
-    "environment": "Environnement",
+    "environment": "Source",
     "os": "Système d’exploitation",
-    "power": "État d’alimentation",
-    "placeholderEnvironment": "Environnement",
+    "power": "État",
+    "placeholderEnvironment": "Source",
     "placeholderOs": "OS",
-    "placeholderPower": "Alimentation",
-    "allEnvironments": "Tous les environnements",
+    "placeholderPower": "État",
+    "allEnvironments": "Toutes les sources",
     "allOs": "Tous les OS",
     "windows": "Windows",
     "linux": "Linux",
     "macos": "macOS",
     "unknown": "Inconnu",
-    "anyPower": "Toute alimentation"
+    "anyPower": "Tout état"
   },
   "search": {
-    "vmsPlaceholder": "Rechercher des VM…",
     "serversPlaceholder": "Rechercher des serveurs…",
-    "vmsAria": "Rechercher des machines virtuelles",
-    "serversAria": "Rechercher des serveurs physiques"
+    "serversAria": "Rechercher des serveurs physiques",
+    "placeholder": "Rechercher des machines…",
+    "aria": "Rechercher des machines"
   },
   "bulk": {
     "selected": "{{count}} sélectionné(s)",
@@ -53,21 +53,22 @@
   "table": {
     "selectAllVms": "Sélectionner toutes les VM",
     "selectRow": "Sélectionner {{name}}",
-    "vm": "Machine virtuelle",
-    "guestOs": "OS invité",
-    "host": "Hôte",
-    "vmSize": "Taille de la VM",
     "backupSize": "Taille de la sauvegarde",
     "protection": "Protection",
     "lastBackup": "Dernière sauvegarde",
     "points": "Points",
     "server": "Serveur",
     "agentStatus": "agent {{status}}",
-    "vmSizeHint": "Capacité disque totale provisionnée pour cette VM. L’orchestrateur ne remonte pas l’espace utilisé par VM : il s’agit donc de l’espace alloué, pas de l’espace écrit.",
-    "backupSizeHint": "Taille cumulée de tous les points de restauration conservés pour cette VM, après déduplication et compression.",
+    "backupSizeHint": "Taille cumulée des sauvegardes conservées pour cette machine, après déduplication et compression.",
     "protectionHint": "État de protection actuel, d’après la couverture des sauvegardes et les points de restauration.",
     "lastBackupHint": "Date de fin de la dernière sauvegarde.",
-    "pointsHint": "Nombre de points de restauration conservés pour cette VM."
+    "pointsHint": "Nombre de points de restauration conservés pour cette machine. Les sauvegardes de fichiers Windows ne les comptent pas encore.",
+    "machine": "Machine",
+    "location": "Emplacement",
+    "locationHint": "Où la machine s’exécute : l’hôte d’une VM, ou l’agent de sauvegarde d’un client ou serveur Windows.",
+    "size": "Taille",
+    "sizeHint": "Espace disque de la machine. Pour une VM, sa capacité provisionnée, car la plateforme ne remonte pas l’espace utilisé par chaque VM ; pour un client ou serveur Windows, l’espace utilisé de ses volumes, tel que son agent le remonte.",
+    "os": "Système d’exploitation"
   },
   "actions": {
     "restore": "Restaurer",
@@ -83,24 +84,24 @@
     "rescanAll": "Rescanner"
   },
   "empty": {
-    "vmsFilteredTitle": "Aucune VM ne correspond à ces filtres",
-    "vmsTitle": "Aucune machine virtuelle trouvée",
-    "vmsFilteredDesc": "Essayez d’élargir votre recherche, de retirer un filtre ou de choisir une portée plus large.",
-    "vmsDesc": "Utilisez « Ajouter une source » pour connecter une plateforme vCenter, ESXi ou Hyper-V.",
     "serversFilteredTitle": "Aucun serveur ne correspond à ces filtres",
     "serversTitle": "Aucun serveur physique",
     "serversFilteredDesc": "Essayez d’élargir votre recherche ou de retirer un filtre.",
     "serversDesc": "Utilisez « Ajouter une source » pour enregistrer un serveur Windows ou Linux — AltaStor déploie son agent et inventorie les disques.",
-    "clearFilters": "Réinitialiser les filtres"
+    "clearFilters": "Réinitialiser les filtres",
+    "title": "Aucune machine pour l’instant",
+    "desc": "Utilisez « Ajouter un environnement » pour connecter une plateforme (VMware vSphere, Microsoft Hyper-V, Proxmox VE), ou installez l’agent de sauvegarde sur un client ou serveur Windows.",
+    "filteredTitle": "Aucune machine ne correspond à ces filtres",
+    "filteredDesc": "Essayez d’élargir votre recherche, de retirer un filtre ou de choisir une portée plus large."
   },
   "scope": {
-    "allVms": "Toutes les VM",
     "showingVms": "Affichage de <1>{{shown}}</1> VM sur <2>{{total}}</2>",
     "showingServers": "Affichage de <1>{{shown}}</1> serveurs sur <2>{{total}}</2>",
     "inScopeVms_one": "<1>{{count}}</1> VM dans la portée",
     "inScopeVms_other": "<1>{{count}}</1> VM dans la portée",
     "inScopeServers_one": "<1>{{count}}</1> serveur dans la portée",
-    "inScopeServers_other": "<1>{{count}}</1> serveurs dans la portée"
+    "inScopeServers_other": "<1>{{count}}</1> serveurs dans la portée",
+    "all": "Toutes les machines"
   },
   "scopeKind": {
     "datacenter": "Centre de données",
@@ -110,8 +111,6 @@
     "physicalHost": "Serveur physique"
   },
   "coverage": {
-    "vms_one": "VM",
-    "vms_other": "VM",
     "sources": "sources",
     "running": "en cours d’exécution",
     "vmsRunning": "VM en cours d’exécution",
@@ -124,7 +123,9 @@
       "exposed": "Données exposées",
       "exposedHint_one": "Sur {{count}} {{noun}} non protégée ou à risque",
       "exposedHint_other": "Sur {{count}} {{noun}} non protégées ou à risque"
-    }
+    },
+    "machines_one": "machine",
+    "machines_other": "machines"
   },
   "estate": {
     "navigator": "Navigateur de parc",
@@ -135,7 +136,7 @@
     "settingsFor": "Paramètres de {{name}}",
     "empty": "vide",
     "protectedSr": "protégé",
-    "description": "Votre parc virtuel — plateformes, centres de données, clusters et hôtes. Visualisez la capacité, la connectivité et l'emplacement exact de chaque VM.",
+    "description": "Vos sources : les plateformes avec leurs centres de données, clusters et hôtes, et les clients et serveurs Windows sauvegardés par l’agent.",
     "resizeLabel": "Redimensionner le panneau du parc",
     "componentVersion": "AltaStor {{version}}",
     "componentVersionTitle": "Composants AltaStor (abr-pve-backup) {{version}} sur ce nœud"
@@ -393,6 +394,10 @@
       "proxmox": {
         "label": "Proxmox VE",
         "hint": "Un cluster Proxmox VE 9, ou un nœud seul, par l’adresse de l’un de ses nœuds. AltaStor a besoin de l’API PVE (8006) et de SSH (22) vers chaque nœud. Les VMs sont sauvegardées, pas les conteneurs."
+      },
+      "windows": {
+        "label": "Windows Client / Server",
+        "hint": "Windows 10 ou 11 et Windows Server 2016 ou ultérieur, sauvegardés fichier par fichier via l'agent de sauvegarde AltaStor. La machine s'inscrit d'elle-même une fois l'agent installé : aucune adresse ni aucun compte n'est nécessaire ici."
       }
     },
     "nameLabel": "Nom",
@@ -430,7 +435,15 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VM découvertes",
       "discoveryFailed": "{{platform}} enregistré, mais la découverte a échoué"
     },
-    "description": "Enregistrez un VMware vCenter Server, un hôte ESXi autonome, un hôte ou cluster Hyper-V, ou un cluster Proxmox VE pour qu’AltaStor puisse découvrir et protéger ses VMs."
+    "description": "Connectez une plateforme (VMware vSphere, Microsoft Hyper-V ou Proxmox VE), ou des clients et serveurs Windows via l’agent de sauvegarde, pour qu’AltaStor découvre et protège leurs machines.",
+    "windows": {
+      "step1": "Téléchargez l'agent : un abr-agent.msi contenant déjà ce serveur et un jeton d'inscription.",
+      "step2": "Installez-le sur la machine Windows : un double-clic, ou la commande msiexec pour un déploiement logiciel.",
+      "step3": "La machine apparaît sous Inventaire, Windows Client / Server, en moins d'une demi-minute.",
+      "step4": "Créez-lui une sauvegarde de fichiers Windows : les dossiers, le dépôt et quand.",
+      "note": "L'agent se connecte à ce serveur en HTTPS (port 443) et vérifie son certificat ; le serveur n'a besoin d'aucun accès à la machine.",
+      "createJob": "Créer une sauvegarde"
+    }
   },
   "editEnvironment": {
     "addressInvalid": "Saisissez un FQDN ou une adresse IP valide — sans protocole, chemin ni espaces.",
@@ -660,5 +673,53 @@
   "manifestPending": {
     "label": "Pas de manifeste dans le référentiel",
     "tip": "Ce point se restaure normalement, mais une reconstruction du catalogue depuis son référentiel ne le trouverait pas. Analysez ou vérifiez le référentiel pour enregistrer son manifeste."
+  },
+  "windowsAgents": {
+    "title": "Windows Client / Server",
+    "onlineOf": "{{online}} sur {{total}} en ligne",
+    "download": "Télécharger l’agent",
+    "downloadHint": "Télécharger l’agent de sauvegarde pour les clients et serveurs Windows",
+    "loading": "Chargement des machines…",
+    "empty": "Aucune machine pour l’instant. Installez l’agent de sauvegarde sur un client ou serveur Windows pour sauvegarder ses fichiers.",
+    "online": "En ligne",
+    "offline": "Hors ligne : l’agent ne s’est pas manifesté depuis plus de 90 secondes",
+    "server": "Serveur",
+    "client": "Client",
+    "lastSeen": "vu pour la dernière fois",
+    "volumes": "volumes {{volumes}}",
+    "version": "agent {{version}}",
+    "remove": "Retirer {{name}}",
+    "copyFailed": "Impossible de copier dans le presse-papiers",
+    "dialogTitle": "Télécharger l’agent de sauvegarde",
+    "dialogDescription": "L’agent sauvegarde les fichiers d’un client ou serveur Windows (Windows 10 et Server 2016 ou plus récent). Il se connecte lui-même à ce serveur de sauvegarde ; la machine n’a besoin d’aucun port ouvert.",
+    "notAllowed": "Télécharger l’agent demande le droit d’ajouter des inventaires. Demandez à un administrateur.",
+    "preparing": "Préparation d’un jeton d’enregistrement…",
+    "stepDownload": "1. Télécharger le programme d’installation",
+    "downloadMsi": "Télécharger abr-agent.msi",
+    "stepInstall": "2. Double-cliquez dessus sur la machine Windows. Il installe l’agent et l’enregistre auprès de ce serveur de sauvegarde ; la machine apparaît ensuite ici.",
+    "validUntil": "Le fichier est valable jusqu’au",
+    "noInstaller": "Ce serveur de sauvegarde n’a pas encore de programme d’installation de l’agent. Construisez abr-agent.msi dans abr-disk-tools et définissez ALTASTOR_AGENT_MSI_PATH.",
+    "deployTitle": "Déploiement logiciel (GPO, Intune, script)",
+    "deployText": "Installez le programme d’installation neutre avec cette commande. Le jeton qu’elle contient enregistre autant de machines que nécessaire jusqu’à son expiration.",
+    "copyCommand": "Copier la commande",
+    "downloadPlain": "Télécharger le programme d’installation neutre",
+    "fingerprint": "Empreinte du certificat",
+    "noFingerprint": "Illisible : Windows vérifie le certificat à la place",
+    "plainInstead": "Téléchargement du programme d’installation neutre à la place",
+    "downloadFailed": "Impossible de télécharger l’agent",
+    "removeTitle": "Retirer {{name}} ?",
+    "removeText": "La clé de l’agent cesse de fonctionner et la machine quitte l’inventaire. Le programme reste installé sur la machine jusqu’à sa désinstallation ; il peut se réenregistrer avec un nouveau jeton.",
+    "removeConfirm": "Retirer",
+    "removed": "{{name}} retiré",
+    "removeFailed": "Impossible de retirer la machine",
+    "backUp": "Sauvegarder {{name}}"
+  },
+  "machines": {
+    "agentSource": "Windows Client / Server",
+    "agentLocation": "Agent de sauvegarde",
+    "agentNoJob": "Aucune tâche de sauvegarde ne protège encore cette machine.",
+    "agentNoBackupYet": "Une tâche de sauvegarde est configurée, mais aucune sauvegarde n’est encore stockée.",
+    "agentLastFailed": "La dernière sauvegarde a échoué ; la précédente est conservée.",
+    "agentOffline": "Hors ligne"
   }
 }

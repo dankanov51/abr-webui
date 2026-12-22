@@ -7,6 +7,7 @@ import {
   HardDriveDownload,
   ServerCog,
   Cluster,
+  Monitor,
   type LucideIcon,
 } from "@/lib/icons";
 import type {
@@ -109,7 +110,7 @@ export function scheduleLabel(schedule: Schedule, disabled = false): string {
  * only when started by hand.
  */
 export function jobScheduleLabel(
-  job: Pick<BackupJob, "schedule" | "state" | "copy" | "manual" | "configBackup" | "inventoryBackup"> & {
+  job: Pick<BackupJob, "schedule" | "state" | "copy" | "manual" | "configBackup" | "inventoryBackup" | "fileBackup"> & {
     replication?: Pick<ReplicationSettings, "scheduled" | "runAfterSource" | "sourceJob">;
   },
 ): string {
@@ -119,6 +120,7 @@ export function jobScheduleLabel(
   // Monthly and every few minutes are only told by its own settings.
   if (job.configBackup?.schedule && !disabled) return fullSchedulePattern(job.configBackup.schedule);
   if (job.inventoryBackup?.schedule && !disabled) return fullSchedulePattern(job.inventoryBackup.schedule);
+  if (job.fileBackup?.schedule && !disabled) return fullSchedulePattern(job.fileBackup.schedule);
   const repl = job.replication;
   if (repl && !disabled) {
     const after = repl.runAfterSource
@@ -311,6 +313,8 @@ export function jobTypeMeta(type: JobType): JobTypeMeta {
       return { label: i18n.t("jobs:type.configBackup"), icon: ServerCog };
     case "inventory-backup":
       return { label: i18n.t("jobs:type.inventoryBackup"), icon: Cluster };
+    case "file-backup":
+      return { label: i18n.t("jobs:type.fileBackup"), icon: Monitor };
     case "backup":
     default:
       return { label: i18n.t("jobs:type.backup"), icon: DatabaseBackup };

@@ -89,7 +89,7 @@ const SCHEDULE_FILTERS: { value: ScheduleFilter; labelKey: string }[] = [
 ];
 
 /** The kinds of job, filtered and listed by the names `jobTypeMeta` gives them. */
-const JOB_TYPES: JobType[] = ["backup", "backup-copy", "replication", "config-backup", "inventory-backup"];
+const JOB_TYPES: JobType[] = ["backup", "backup-copy", "replication", "config-backup", "inventory-backup", "file-backup"];
 
 function matchesRunStatus(job: BackupJob, filter: RunStatusFilter): boolean {
   if (filter === "all") return true;
@@ -549,7 +549,7 @@ export default function JobsPage() {
         // protects nothing.
         cell: ({ row }) => (
           <span className="nums text-sm tabular-nums">
-            {row.original.type === "config-backup" || row.original.type === "inventory-backup"
+            {row.original.type === "config-backup" || row.original.type === "inventory-backup" || row.original.type === "file-backup"
               ? "—"
               : (vmCountByJob.get(row.original.id) ?? row.original.vmIds.length)}
           </span>
@@ -615,6 +615,14 @@ export default function JobsPage() {
         actions={
           tab === "jobs" && (canCreate || canExport) ? (
             <>
+              {canCreate && (
+                <AddJobButton
+                  blockedReason={noRepositories ? t("page.addFileJobNeedsRepo") : null}
+                  onClick={() => navigate("/jobs/new/file-backup")}
+                  label={t("page.addFileJob")}
+                  variant="outline"
+                />
+              )}
               {canCreate && canOpenInventoryBackups && (
                 <AddJobButton
                   blockedReason={

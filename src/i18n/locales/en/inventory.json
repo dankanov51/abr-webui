@@ -3,7 +3,7 @@
     "title": "Inventory"
   },
   "header": {
-    "description": "{{vms}} across {{envs}} · {{running}} powered on",
+    "description": "{{machines}} from {{sources}} · {{running}} running",
     "physicalSuffix_one": " · {{count}} physical server",
     "physicalSuffix_other": " · {{count}} physical servers"
   },
@@ -23,25 +23,25 @@
   "filters": {
     "byProtection": "Filter by protection status",
     "clear": "Clear filters",
-    "environment": "Environment",
+    "environment": "Source",
     "os": "Operating system",
-    "power": "Power state",
-    "placeholderEnvironment": "Environment",
+    "power": "State",
+    "placeholderEnvironment": "Source",
     "placeholderOs": "OS",
-    "placeholderPower": "Power",
-    "allEnvironments": "All environments",
+    "placeholderPower": "State",
+    "allEnvironments": "All sources",
     "allOs": "All OS",
     "windows": "Windows",
     "linux": "Linux",
     "macos": "macOS",
     "unknown": "Unknown",
-    "anyPower": "Any power"
+    "anyPower": "Any state"
   },
   "search": {
-    "vmsPlaceholder": "Search VMs…",
     "serversPlaceholder": "Search servers…",
-    "vmsAria": "Search virtual machines",
-    "serversAria": "Search physical servers"
+    "serversAria": "Search physical servers",
+    "placeholder": "Search machines…",
+    "aria": "Search machines"
   },
   "bulk": {
     "selected": "{{count}} selected",
@@ -53,21 +53,22 @@
   "table": {
     "selectAllVms": "Select all VMs",
     "selectRow": "Select {{name}}",
-    "vm": "Virtual machine",
-    "guestOs": "Guest OS",
-    "host": "Host",
-    "vmSize": "VM size",
     "backupSize": "Backup size",
     "protection": "Protection",
     "lastBackup": "Last backup",
     "points": "Points",
     "server": "Server",
     "agentStatus": "agent {{status}}",
-    "vmSizeHint": "Total provisioned disk capacity for this VM. The orchestrator does not report per-VM used space, so this is what the guest is allocated, not what it has written.",
-    "backupSizeHint": "Combined size of every restore point stored for this VM, after deduplication and compression.",
+    "backupSizeHint": "Combined size of the backups stored for this machine, after deduplication and compression.",
     "protectionHint": "Current protection status, based on backup coverage and restore points.",
     "lastBackupHint": "When the latest backup finished.",
-    "pointsHint": "Number of restore points stored for this VM."
+    "pointsHint": "Number of restore points stored for this machine. Windows file backups do not count them yet.",
+    "machine": "Machine",
+    "location": "Location",
+    "locationHint": "Where the machine runs: the host of a VM, or the backup agent of a Windows client or server.",
+    "size": "Size",
+    "sizeHint": "Disk space of the machine. For a VM, its provisioned capacity, since the platform does not report the space each VM uses; for a Windows client or server, the used space of its volumes, as its agent reports it.",
+    "os": "Operating system"
   },
   "actions": {
     "restore": "Restore",
@@ -83,24 +84,24 @@
     "rescanAll": "Rescan"
   },
   "empty": {
-    "vmsFilteredTitle": "No VMs match these filters",
-    "vmsTitle": "No virtual machines found",
-    "vmsFilteredDesc": "Try widening your search, clearing a filter, or picking a broader scope.",
-    "vmsDesc": "Use “Add source” to connect a vCenter, ESXi or Hyper-V platform.",
     "serversFilteredTitle": "No servers match these filters",
     "serversTitle": "No physical servers",
     "serversFilteredDesc": "Try widening your search or clearing a filter.",
     "serversDesc": "Use “Add source” to register a Windows or Linux server — AltaStor deploys its agent and inventories the disks.",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "title": "No machines yet",
+    "desc": "Use “Add environment” to connect a platform (VMware vSphere, Microsoft Hyper-V, Proxmox VE), or install the backup agent on a Windows client or server.",
+    "filteredTitle": "No machines match these filters",
+    "filteredDesc": "Try widening your search, clearing a filter, or picking a broader scope."
   },
   "scope": {
-    "allVms": "All VMs",
     "showingVms": "Showing <1>{{shown}}</1> of <2>{{total}}</2> VMs",
     "showingServers": "Showing <1>{{shown}}</1> of <2>{{total}}</2> servers",
     "inScopeVms_one": "<1>{{count}}</1> VM in scope",
     "inScopeVms_other": "<1>{{count}}</1> VMs in scope",
     "inScopeServers_one": "<1>{{count}}</1> server in scope",
-    "inScopeServers_other": "<1>{{count}}</1> servers in scope"
+    "inScopeServers_other": "<1>{{count}}</1> servers in scope",
+    "all": "All machines"
   },
   "scopeKind": {
     "datacenter": "Datacenter",
@@ -110,8 +111,6 @@
     "physicalHost": "Physical server"
   },
   "coverage": {
-    "vms_one": "VM",
-    "vms_other": "VMs",
     "sources": "sources",
     "running": "running",
     "vmsRunning": "VMs running",
@@ -124,7 +123,9 @@
       "exposed": "Data exposed",
       "exposedHint_one": "Across {{count}} unprotected or at-risk {{noun}}",
       "exposedHint_other": "Across {{count}} unprotected or at-risk {{noun}}"
-    }
+    },
+    "machines_one": "machine",
+    "machines_other": "machines"
   },
   "estate": {
     "navigator": "Estate navigator",
@@ -135,7 +136,7 @@
     "settingsFor": "Settings for {{name}}",
     "empty": "empty",
     "protectedSr": "protected",
-    "description": "Your virtual estate — platforms, datacenters, clusters and hosts. See capacity, connectivity, and exactly where every VM runs.",
+    "description": "Your sources: the platforms with their datacenters, clusters and hosts, and the Windows clients and servers backed up through the agent.",
     "resizeLabel": "Resize the estate panel",
     "componentVersion": "AltaStor {{version}}",
     "componentVersionTitle": "AltaStor components (abr-pve-backup) {{version}} on this node"
@@ -401,6 +402,10 @@
       "proxmox": {
         "label": "Proxmox VE",
         "hint": "A Proxmox VE 9 cluster, or a node on its own, by the address of one of its nodes. AltaStor needs the PVE API (8006) and SSH (22) to every node. VMs are backed up; containers are not."
+      },
+      "windows": {
+        "label": "Windows Client / Server",
+        "hint": "Windows 10 or 11 and Windows Server 2016 or later, backed up file by file through the AltaStor backup agent. The machine signs itself up once the agent is installed: it needs no address or account here."
       }
     },
     "nameLabel": "Name",
@@ -438,7 +443,15 @@
       "discoveredDesc_other": "{{endpoint}} · {{count}} VMs discovered",
       "discoveryFailed": "{{platform}} registered, but discovery failed"
     },
-    "description": "Register a VMware vCenter Server, a standalone ESXi host, a Hyper-V host or cluster, or a Proxmox VE cluster so AltaStor can discover and protect its VMs."
+    "description": "Connect a platform (VMware vSphere, Microsoft Hyper-V or Proxmox VE), or Windows clients and servers through the backup agent, so AltaStor can discover and protect their machines.",
+    "windows": {
+      "step1": "Download the agent: an abr-agent.msi with this server and a sign-up token already in it.",
+      "step2": "Install it on the Windows machine: a double click, or the msiexec command for a software deployment.",
+      "step3": "The machine appears under Inventory, Windows Client / Server, within half a minute.",
+      "step4": "Create a Windows file backup for it: the folders, the repository and when.",
+      "note": "The agent connects to this server over HTTPS (port 443) and checks its certificate; the server needs no access to the machine.",
+      "createJob": "Create a backup"
+    }
   },
   "editEnvironment": {
     "title": "Edit {{name}}",
@@ -675,5 +688,53 @@
   "manifestPending": {
     "label": "No manifest in repository",
     "tip": "This restore point restores as usual, but a rebuild of the catalog from its repository would not find it. Rescan or verify the repository to save its manifest."
+  },
+  "windowsAgents": {
+    "title": "Windows Client / Server",
+    "onlineOf": "{{online}} of {{total}} online",
+    "download": "Download agent",
+    "downloadHint": "Download the backup agent for Windows clients and servers",
+    "loading": "Loading machines…",
+    "empty": "No machine yet. Install the backup agent on a Windows client or server to back up its files.",
+    "online": "Online",
+    "offline": "Offline: the agent has not reported for over 90 seconds",
+    "server": "Server",
+    "client": "Client",
+    "lastSeen": "last seen",
+    "volumes": "volumes {{volumes}}",
+    "version": "agent {{version}}",
+    "remove": "Remove {{name}}",
+    "copyFailed": "Couldn't copy to the clipboard",
+    "dialogTitle": "Download the backup agent",
+    "dialogDescription": "The agent backs up the files of a Windows client or server (Windows 10 and Server 2016 or later). It connects to this backup server itself; the machine needs no open port.",
+    "notAllowed": "Downloading the agent takes the right to add inventories. Ask an administrator.",
+    "preparing": "Preparing a registration token…",
+    "stepDownload": "1. Download the installer",
+    "downloadMsi": "Download abr-agent.msi",
+    "stepInstall": "2. Double-click it on the Windows machine. It installs the agent and signs it up with this backup server; the machine then appears here.",
+    "validUntil": "The file works until",
+    "noInstaller": "This backup server has no agent installer yet. Build abr-agent.msi in abr-disk-tools and set ALTASTOR_AGENT_MSI_PATH.",
+    "deployTitle": "Software deployment (GPO, Intune, script)",
+    "deployText": "Install the plain installer with this command. The token in it signs up any number of machines until it expires.",
+    "copyCommand": "Copy the command",
+    "downloadPlain": "Download the plain installer",
+    "fingerprint": "Certificate fingerprint",
+    "noFingerprint": "Unreadable: Windows checks the certificate instead",
+    "plainInstead": "Downloading the plain installer instead",
+    "downloadFailed": "Couldn't download the agent",
+    "removeTitle": "Remove {{name}}?",
+    "removeText": "The agent's key stops working and the machine leaves the inventory. The program stays installed on the machine until it is uninstalled; it can sign up again with a new token.",
+    "removeConfirm": "Remove",
+    "removed": "Removed {{name}}",
+    "removeFailed": "Couldn't remove the machine",
+    "backUp": "Back up {{name}}"
+  },
+  "machines": {
+    "agentSource": "Windows Client / Server",
+    "agentLocation": "Backup agent",
+    "agentNoJob": "No backup job protects this machine yet.",
+    "agentNoBackupYet": "A backup job is set up, but no backup is stored yet.",
+    "agentLastFailed": "The latest backup failed; the one before it is kept.",
+    "agentOffline": "Offline"
   }
 }

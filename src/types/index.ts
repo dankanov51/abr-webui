@@ -546,11 +546,11 @@ export interface SystemClockStatus {
   timezone: string | null;
 }
 
-export type JobType = "backup" | "replication" | "backup-copy" | "config-backup" | "inventory-backup";
+export type JobType = "backup" | "replication" | "backup-copy" | "config-backup" | "inventory-backup" | "file-backup";
 /** A job that works on VMs; a config-backup job stores the appliance's own
  *  configuration instead (ABR-786), and an inventory-backup job that of a
  *  hypervisor cluster (ABR-813): each has a form and API of its own. */
-export type VmJobType = Exclude<JobType, "config-backup" | "inventory-backup">;
+export type VmJobType = Exclude<JobType, "config-backup" | "inventory-backup" | "file-backup">;
 /** A session's run kind — everything a job can be, plus the three the appliance
  *  runs without a job behind them: "restore", "verify" (an integrity check over
  *  one stored backup chain) and "delete" (removing a chain or one of its
@@ -643,6 +643,43 @@ export interface BackupJob {
    *  whose configuration they back up, where to and under which secrets.
    *  Such a job has no VMs, retention, full schedules or options either. */
   inventoryBackup?: InventoryBackupSettings;
+  /** For file-backup jobs (type === "file-backup"): the Windows machine whose
+   *  agent backs up the folders, and where to. No VMs, retention or options. */
+  fileBackup?: FileBackupSettings;
+}
+
+/* -------------------- file backups of Windows machines -------------------- */
+
+/** What a file-backup job does: the backup agent of one Windows machine reads
+ *  the folders, leaves out the exclusions and sends them through the server
+ *  into one repository, which keeps the newest `keep`. */
+export interface FileBackupSettings {
+  agent: { id: string | null; name: string | null };
+  repository: { id: string | null; name: string | null };
+  /** "C:\Users", "D:\Data" */
+  paths: string[];
+  /** "*.tmp", "C:\Users\*\AppData" */
+  excludes: string[];
+  keep: number;
+  /** Null: the job runs only when started. */
+  schedule: FullBackupSchedule | null;
+  /** The last backup stored; null before the first. */
+  lastResult: { at: string | null; name: string | null; sizeBytes: number; files: number; bytes: number; skipped: number } | null;
+}
+
+/** A file-backup job as its form sends it (POST /jobs/file-backup, PATCH). */
+export interface FileBackupJobInput {
+  name: string;
+  description: string;
+  /** On creation only: the machine cannot be changed afterwards. */
+  agentId?: string;
+  repositoryId: string;
+  paths: string[];
+  excludes: string[];
+  keep: number;
+  /** Null: no schedule. Omitted on an edit that does not change it. */
+  schedule?: FullBackupSchedule | null;
+  enabled: boolean;
 }
 
 /* ---------------------- inventory backups (ABR-813) ---------------------- */
@@ -2138,3 +2175,59 @@ export interface KeyReport {
 
 export type RebuildResult = { ok: true; report: RebuildReport } | { ok: false; message: string };
 export type KeyResult = { ok: true; report: KeyReport } | { ok: false; message: string };
+
+/* ------------------- Windows Client / Server: backup agents ------------------- */
+
+/** A fixed volume of a machine with a backup agent, as the agent last reported it. */
+export interface AgentVolume {
+  mountPoint: string;
+  label: string;
+  fileSystem: string;
+  sizeBytes: number | null;
+  freeBytes: number | null;
+}
+
+/** A Windows client or server whose backup agent signed up with the appliance. */
+export interface WindowsAgent {
+  id: string;
+  hostname: string;
+  domain: string;
+  osName: string;
+  osVersion: string;
+  osKind: "client" | "server" | "";
+  agentVersion: string;
+  address: string;
+  volumes: AgentVolume[];
+  registeredAt: string | null;
+  lastSeenAt: string | null;
+  status: "online" | "offline";
+}
+
+/** A stored file backup of a Windows machine: a restore point of its files
+ *  (`GET /agents/{id}/backups`). Its id, files:<repository>:<name>, opens in a
+ *  file-level restore session. */
+export interface AgentBackupPoint {
+  id: string;
+  createdAt: string | null;
+  sizeBytes: number | null;
+  agentId: string;
+  agentName: string;
+  jobId: string;
+  jobName: string | null;
+  repositoryId: string;
+  repositoryName: string | null;
+  /** The folders the job backs up: "C:\Users". */
+  paths: string[];
+}
+
+/** A fresh registration token, with what an installation needs. The token is
+ *  shown once: the appliance keeps only its digest. */
+export interface AgentRegistrationToken {
+  id: string;
+  token: string;
+  expiresAt: string;
+  serverUrl: string;
+  thumbprint: string | null;
+  installCommand: string;
+  installerAvailable: boolean;
+}

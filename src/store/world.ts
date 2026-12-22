@@ -87,6 +87,10 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.createInventoryBackupJob(input) ?? Promise.reject(new Error("world not started")),
   updateInventoryBackupJob: (jobId, patch) =>
     driver?.actions.updateInventoryBackupJob(jobId, patch) ?? Promise.reject(new Error("world not started")),
+  createFileBackupJob: (input) =>
+    driver?.actions.createFileBackupJob(input) ?? Promise.reject(new Error("world not started")),
+  updateFileBackupJob: (jobId, patch) =>
+    driver?.actions.updateFileBackupJob(jobId, patch) ?? Promise.reject(new Error("world not started")),
   setJobEnabled: (jobId, enabled) =>
     driver?.actions.setJobEnabled(jobId, enabled) ?? Promise.resolve(),
   deleteJob: (jobId, opts) =>
@@ -156,6 +160,14 @@ export const useWorldStore = create<WorldState>(() => ({
     driver?.actions.storeConfigBackup(id, password) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   restoreConfigBackup: (id, password, which) =>
     driver?.actions.restoreConfigBackup(id, password, which) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  listAgents: () => driver?.actions.listAgents() ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  createAgentRegistrationToken: (validDays) =>
+    driver?.actions.createAgentRegistrationToken(validDays) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  downloadAgentInstaller: (token) =>
+    driver?.actions.downloadAgentInstaller(token) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  deleteAgent: (id) => driver?.actions.deleteAgent(id) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
+  listAgentBackups: (agentId) =>
+    driver?.actions.listAgentBackups(agentId) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   listInventoryBackups: (filter) =>
     driver?.actions.listInventoryBackups(filter) ?? Promise.resolve(NO_WORLD_CONFIG_BACKUP),
   verifyInventoryBackup: (ref, password) =>

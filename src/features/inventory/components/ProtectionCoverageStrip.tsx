@@ -39,7 +39,7 @@ export function ProtectionCoverageStrip({ counts, total, running, exposedGB }: P
   const tone = rateTone(total ? coverage : null);
   const share = (n: number) => (total ? Math.round((n / total) * 100) : 0);
   // The noun agrees with the number it follows: "0 of 1 VM", "2 VMs".
-  const noun = (n: number) => t("coverage.vms", { count: n });
+  const noun = (n: number) => t("coverage.machines", { count: n });
 
   return (
     <KpiBand>

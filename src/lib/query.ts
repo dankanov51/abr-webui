@@ -41,4 +41,5 @@ export const qk = {
   vsphereSettings: ["vsphere-settings"] as const,
   configBackups: ["config-backups"] as const,
   inventoryBackups: ["inventory-backups"] as const,
+  agents: ["agents"] as const,
 };

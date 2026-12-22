@@ -135,7 +135,11 @@
     "day_one": "{{count, number}} día",
     "day_other": "{{count, number}} días",
     "core_one": "{{count, number}} núcleo",
-    "core_other": "{{count, number}} núcleos"
+    "core_other": "{{count, number}} núcleos",
+    "machine_one": "{{count, number}} máquina",
+    "machine_other": "{{count, number}} máquinas",
+    "source_one": "{{count, number}} origen",
+    "source_other": "{{count, number}} orígenes"
   },
   "runs": {
     "noByteCounters": "El origen aún no ha informado de ningún byte: el porcentaje y el mensaje de arriba son su progreso."

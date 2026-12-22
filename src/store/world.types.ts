@@ -30,6 +30,10 @@ import type {
   InventoryBackupJobInput,
   InventoryBackupJobSaved,
   InventoryBackupList,
+  WindowsAgent,
+  AgentBackupPoint,
+  FileBackupJobInput,
+  AgentRegistrationToken,
   InventoryBackupRef,
   ConfigBackupWhich,
   CreateEnvironmentInput,
@@ -360,6 +364,9 @@ export interface WorldState extends WorldData {
    *  as the appliance does, and answer the recovery key the save made. */
   createInventoryBackupJob(input: InventoryBackupJobInput): Promise<InventoryBackupJobSaved>;
   updateInventoryBackupJob(jobId: string, patch: Partial<InventoryBackupJobInput>): Promise<InventoryBackupJobSaved>;
+  /** A job that has a Windows machine's backup agent back up folders. Both reject as the appliance does. */
+  createFileBackupJob(input: FileBackupJobInput): Promise<BackupJob>;
+  updateFileBackupJob(jobId: string, patch: Partial<FileBackupJobInput>): Promise<void>;
   setJobEnabled(jobId: string, enabled: boolean): Promise<void>;
   /** `deleteReplica` (replication jobs only) deletes the replica VM too. */
   deleteJob(jobId: string, opts?: { deleteReplica?: boolean }): Promise<JobDeleteOutcome>;
@@ -435,6 +442,17 @@ export interface WorldState extends WorldData {
     password: string,
     which: ConfigBackupWhich,
   ): Promise<ConfigBackupOutcome<CatalogImportResult>>;
+  /* ------- Windows Client / Server: backup agents; never reject ------- */
+  /** The machines whose agents signed up. */
+  listAgents(): Promise<ConfigBackupOutcome<WindowsAgent[]>>;
+  /** A registration token with the install command that uses it. */
+  createAgentRegistrationToken(validDays?: number): Promise<ConfigBackupOutcome<AgentRegistrationToken>>;
+  /** The agent's installer, abr-agent.msi; with a token, one that installs and signs up with a double click. */
+  downloadAgentInstaller(token?: string): Promise<ConfigBackupOutcome<{ filename: string; blob: Blob }>>;
+  /** Forget an agent; its key stops working. */
+  deleteAgent(id: string): Promise<ConfigBackupOutcome<null>>;
+  /** A Windows machine's stored file backups, newest first: the restore points of its files. */
+  listAgentBackups(agentId: string): Promise<ConfigBackupOutcome<AgentBackupPoint[]>>;
   /* ------------- inventory backups (ABR-813); never reject ------------- */
   /** The inventory backups of an inventory, or in a repository. */
   listInventoryBackups(filter: { inventoryId?: string; repositoryId?: string }): Promise<ConfigBackupOutcome<InventoryBackupList>>;
@@ -498,6 +516,8 @@ export type WorldActions = Pick<
   | "updateConfigBackupJob"
   | "createInventoryBackupJob"
   | "updateInventoryBackupJob"
+  | "createFileBackupJob"
+  | "updateFileBackupJob"
   | "setJobEnabled"
   | "deleteJob"
   | "markAllAlertsRead"
@@ -527,6 +547,11 @@ export type WorldActions = Pick<
   | "listConfigBackups"
   | "storeConfigBackup"
   | "restoreConfigBackup"
+  | "listAgents"
+  | "createAgentRegistrationToken"
+  | "downloadAgentInstaller"
+  | "deleteAgent"
+  | "listAgentBackups"
   | "listInventoryBackups"
   | "verifyInventoryBackup"
   | "listInventoryBackupFiles"

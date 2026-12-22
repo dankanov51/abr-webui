@@ -728,6 +728,55 @@
       "close": "Close",
       "closed": "The session of {{vm}} is closed",
       "closeFailed": "The session could not be closed"
+    },
+    "toAgent": {
+      "button": "Restore to machine",
+      "title_one": "Restore {{count}} item to a machine",
+      "title_other": "Restore {{count}} items to a machine",
+      "machine": "Machine",
+      "sameMachine": "the backed-up machine",
+      "offline": "This machine's agent is not reporting: the restore starts when it is back, and fails after 15 minutes without it.",
+      "where": "Where the files go",
+      "folder": "Into a folder",
+      "folderHint": "Each file keeps its drive and folders below it: D:\\Restore\\C\\Users\\…",
+      "original": "Where they were",
+      "originalHint": "Each file goes back to its own place on the machine.",
+      "folderInvalid": "Enter a folder on one of the machine's drives, such as D:\\Restore, without .. and not a share.",
+      "overwrite": "Replace files that are there",
+      "overwriteOn": "A file of the same name is replaced by the one from the backup.",
+      "overwriteOff": "A file of the same name is left as it is; the restore names it.",
+      "replaceWarning": "Files on the machine are overwritten with their state from the backup. This cannot be undone.",
+      "start": "Restore",
+      "started": "Restore to {{name}} started",
+      "startedText": "The agent of {{name}} fetches the files and writes them; Activity shows how far it is and what it could not write.",
+      "follow": "Follow in Activity",
+      "failed": "The restore could not start"
     }
+  },
+  "source": {
+    "label": "What to restore",
+    "vms": "Virtual machines",
+    "agents": "Windows Client / Server"
+  },
+  "agent": {
+    "machines": "Windows clients and servers",
+    "machinesDesc": "Machines backed up file by file through the AltaStor agent.",
+    "loading": "Loading machines…",
+    "noMachines": "No machine with the agent yet",
+    "noMachinesDesc": "Install the backup agent on a Windows client or server, under Inventory, to back up and restore its files.",
+    "toInventory": "Go to Inventory",
+    "windows": "Windows",
+    "online": "online",
+    "offline": "offline",
+    "backupsOf": "Backups of {{name}}",
+    "backupsDesc": "Open a backup to browse its files, download them or write them back to a machine.",
+    "loadingBackups": "Loading backups…",
+    "noBackups": "No backup of this machine yet",
+    "noBackupsDesc": "Create a Windows file backup for it; each run it keeps is a backup to restore from.",
+    "createJob": "Create a file backup",
+    "unknownTime": "Unknown time",
+    "newest": "newest",
+    "browse": "Browse files",
+    "notAllowed": "Your role does not allow browsing backups."
   }
 }

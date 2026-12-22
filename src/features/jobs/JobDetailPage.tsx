@@ -63,6 +63,7 @@ import { JobSettingsTab } from "./components/JobSettingsTab";
 import { DeleteJobDialog, deletedDescription, replicaOf } from "./components/DeleteJobDialog";
 import { ConfigBackupResults, ConfigBackupRuns, ConfigBackupTiles } from "./components/ConfigBackupJobDetails";
 import { InventoryBackupResults, InventoryBackupTiles } from "./components/InventoryBackupJobDetails";
+import { FileBackupResult, FileBackupTiles } from "./components/FileBackupJobDetails";
 import { InventoryBackupList } from "@/features/inventory-backups/InventoryBackupList";
 import { ReplicationAbout, ReplicationPendingNotes } from "./components/ReplicationDetails";
 import { RetentionDialog } from "./components/RetentionDialog";
@@ -186,7 +187,9 @@ export default function JobDetailPage() {
    * one takes the right to open inventory backups, which hold a cluster's keys. */
   const inventory = job.inventoryBackup;
   /** A job that backs up configuration, not VMs. */
-  const noVms = Boolean(config || inventory);
+  /* A file-backup job backs up folders of a Windows machine, through its agent. */
+  const files = job.fileBackup;
+  const noVms = Boolean(config || inventory || files);
   const canEdit = mayEdit && (!config || mayExport) && (!inventory || mayOpenInventoryBackups);
 
   /* ------------------------------- actions ------------------------------- */
@@ -415,6 +418,8 @@ export default function JobDetailPage() {
         />
         {config ? (
           <ConfigBackupTiles settings={config} />
+        ) : files ? (
+          <FileBackupTiles settings={files} />
         ) : inventory ? (
           <InventoryBackupTiles settings={inventory} />
         ) : repl ? (
@@ -540,6 +545,8 @@ export default function JobDetailPage() {
             <div className="lg:col-span-7">
               {config ? (
                 <ConfigBackupResults settings={config} />
+              ) : files ? (
+                <FileBackupResult settings={files} />
               ) : inventory ? (
                 <InventoryBackupResults settings={inventory} />
               ) : (
@@ -573,6 +580,13 @@ export default function JobDetailPage() {
                       <Detail label={t("configBackup.summary.stores")} value={t("configBackup.summary.configuration")} />
                       <Detail label={t("configBackup.summary.copies")} value={t("configBackup.summary.copiesValue")} />
                       <Detail label={t("about.encryption")} value={t("configBackup.encryption")} />
+                    </>
+                  ) : files ? (
+                    <>
+                      <Detail label={t("fileBackup.form.machine")} value={files.agent.name ?? files.agent.id ?? t("common:generic.na")} />
+                      <Detail label={t("fileBackup.form.repository")} value={files.repository.name ?? files.repository.id ?? t("common:generic.na")} />
+                      <Detail label={t("fileBackup.form.keep")} value={t("fileBackup.form.keepValue", { count: files.keep })} />
+                      <Detail label={t("about.encryption")} value={t("state.off")} />
                     </>
                   ) : inventory ? (
                     <>
