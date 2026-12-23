@@ -7,7 +7,10 @@ import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import type { BackupConsistency } from "@/types";
 
-const REASONS = ["tools_not_installed", "tools_not_running", "quiesce_failed", "not_quiesced"];
+/** The VM was powered off: nothing ran in it, so its disks are consistent without quiescing. */
+export const VM_NOT_RUNNING = "vm_not_running";
+
+const REASONS = [VM_NOT_RUNNING, "tools_not_installed", "tools_not_running", "quiesce_failed", "not_quiesced"];
 
 export function useConsistencyExplanation(
   consistency: BackupConsistency | null | undefined,
@@ -31,7 +34,8 @@ export function ConsistencyBadge({
   const { t } = useTranslation("domain");
   const explanation = useConsistencyExplanation(consistency, reason);
   if (!consistency) return null;
-  const quiesced = consistency === "quiesced";
+  const poweredOff = consistency === "crash_consistent" && reason === VM_NOT_RUNNING;
+  const quiesced = consistency === "quiesced" || poweredOff;
   const Icon = quiesced ? ShieldCheck : ShieldAlert;
   return (
     <Badge
@@ -44,7 +48,7 @@ export function ConsistencyBadge({
       title={explanation ?? undefined}
     >
       <Icon className="h-3 w-3" aria-hidden="true" />
-      {t(`consistency.${consistency}`)}
+      {t(poweredOff ? "consistency.powered_off" : `consistency.${consistency}`)}
     </Badge>
   );
 }

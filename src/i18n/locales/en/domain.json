@@ -111,8 +111,10 @@
       "tools_not_installed": "Crash-consistent: VMware Tools is not installed in the VM, so the guest was not quiesced.",
       "tools_not_running": "Crash-consistent: VMware Tools was not running in the VM, so the guest was not quiesced.",
       "quiesce_failed": "Crash-consistent: quiescing the guest failed, and the job is set to take a crash-consistent backup instead of failing.",
-      "not_quiesced": "Crash-consistent: VMware Tools did not quiesce the guest."
-    }
+      "not_quiesced": "Crash-consistent: VMware Tools did not quiesce the guest.",
+      "vm_not_running": "Consistent: the VM was powered off, so nothing ran in it that had to be quiesced."
+    },
+    "powered_off": "VM powered off"
   },
   "vsphere": {
     "api": {
