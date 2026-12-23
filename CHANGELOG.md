@@ -12,6 +12,12 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - The console is branded SYS-PROTECT: logo, favicon, sign-in animation, page title, texts in every language and the
   names of downloaded files. Settings → About says that it is based on AltaStor. Identifiers shared with abr-core and
   the nodes keep their names (the Proxmox VE role AltaStorBackup, paths, packages).
+- Settings → About links to the documentation and source of SYS-PROTECT instead of AltaStor's, and to the
+  licenses of the third-party software in the console. The support address replaces AltaStor's community.
+
+### Fixed
+- Settings → About named SYS-PROTECT instead of AltaStor as the software it is based on.
+- The built console comes with the licenses of the npm packages and fonts in it, `THIRD-PARTY-NOTICES.txt`.
 
 ### Added
 - SMB2 checkbox for an SMB / CIFS share, when adding and editing it: for an old NAS without SMB 3, with a warning that

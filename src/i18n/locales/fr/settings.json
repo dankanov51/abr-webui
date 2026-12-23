@@ -522,7 +522,7 @@
   "about": {
     "brand": {
       "tagline": "Des sauvegardes gravées dans la pierre.",
-      "basedOn": "Basé sur SYS-PROTECT (licence Apache 2.0), © 2026 Norvitex OÜ. Indépendant de SYS-PROTECT et non approuvé par SYS-PROTECT."
+      "basedOn": "Basé sur AltaStor de Norvitex OÜ (licence Apache 2.0), © 2026 Norvitex OÜ. SYS-PROTECT est une version modifiée, indépendante d’AltaStor et non approuvée par AltaStor."
     },
     "appliance": {
       "title": "Serveur de sauvegarde",
@@ -546,15 +546,19 @@
     "links": {
       "documentation": {
         "label": "Documentation",
-        "blurb": "Guides, référence API et tutoriels"
+        "blurb": "Installation et prérequis"
       },
       "github": {
         "label": "GitHub",
-        "blurb": "Sources, tickets et versions"
+        "blurb": "Code source et versions"
       },
-      "community": {
-        "label": "Communauté",
-        "blurb": "Posez des questions et partagez vos configurations"
+      "support": {
+        "label": "Assistance",
+        "blurb": "support@syslink.at"
+      },
+      "licenses": {
+        "label": "Licences open source",
+        "blurb": "Logiciels tiers dans cette console"
       }
     }
   },

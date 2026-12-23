@@ -522,7 +522,7 @@
   "about": {
     "brand": {
       "tagline": "Backups in Stein gemeißelt.",
-      "basedOn": "Basiert auf SYS-PROTECT (Apache-Lizenz 2.0), © 2026 Norvitex OÜ. Unabhängig von SYS-PROTECT und nicht von SYS-PROTECT unterstützt."
+      "basedOn": "Basiert auf AltaStor von Norvitex OÜ (Apache-Lizenz 2.0), © 2026 Norvitex OÜ. SYS-PROTECT ist eine veränderte Fassung, unabhängig von AltaStor und nicht von AltaStor unterstützt."
     },
     "appliance": {
       "title": "Backup-Server",
@@ -546,15 +546,19 @@
     "links": {
       "documentation": {
         "label": "Dokumentation",
-        "blurb": "Anleitungen, API-Referenz & Howtos"
+        "blurb": "Installation & Voraussetzungen"
       },
       "github": {
         "label": "GitHub",
-        "blurb": "Quellcode, Issues & Releases"
+        "blurb": "Quellcode & Releases"
       },
-      "community": {
-        "label": "Community",
-        "blurb": "Fragen stellen & Setups teilen"
+      "support": {
+        "label": "Support",
+        "blurb": "support@syslink.at"
+      },
+      "licenses": {
+        "label": "Open-Source-Lizenzen",
+        "blurb": "Software von Dritten in dieser Konsole"
       }
     }
   },

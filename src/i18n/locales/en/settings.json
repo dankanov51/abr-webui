@@ -578,7 +578,7 @@
   "about": {
     "brand": {
       "tagline": "Backup & replication, done right.",
-      "basedOn": "Based on SYS-PROTECT (Apache License 2.0), © 2026 Norvitex OÜ. Independent of and not endorsed by SYS-PROTECT."
+      "basedOn": "Based on AltaStor by Norvitex OÜ (Apache License 2.0), © 2026 Norvitex OÜ. SYS-PROTECT is a modified version, independent of AltaStor and not endorsed by it."
     },
     "appliance": {
       "title": "Backup server",
@@ -605,15 +605,19 @@
     "links": {
       "documentation": {
         "label": "Documentation",
-        "blurb": "Guides, API reference & how-tos"
+        "blurb": "Installation & requirements"
       },
       "github": {
         "label": "GitHub",
-        "blurb": "Source, issues & releases"
+        "blurb": "Source code & releases"
       },
-      "community": {
-        "label": "Community",
-        "blurb": "Ask questions & share setups"
+      "support": {
+        "label": "Support",
+        "blurb": "support@syslink.at"
+      },
+      "licenses": {
+        "label": "Open-source licenses",
+        "blurb": "Third-party software in this console"
       }
     }
   },
