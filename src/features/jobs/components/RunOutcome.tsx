@@ -7,6 +7,7 @@ import { AlertTriangle, MinusCircle, XCircle } from "@/lib/icons";
 import { cn } from "@/lib/utils";
 import type { JobLastRun, JobRunResult, Session } from "@/types";
 import { countOf } from "@/lib/count";
+import { formatDateTime } from "@/lib/format";
 
 type RunProblem = Extract<JobRunResult, "failed" | "stopped" | "warning">;
 
@@ -30,6 +31,7 @@ function useRunSummary(run: JobLastRun | null | undefined): string | null {
 }
 
 export function LastRunCounts({ run }: { run?: JobLastRun | null }) {
+  const { t } = useTranslation("jobs");
   const summary = useRunSummary(run);
   if (!summary || !run) return null;
   return (
@@ -40,6 +42,9 @@ export function LastRunCounts({ run }: { run?: JobLastRun | null }) {
       )}
     >
       {summary}
+      {run.retryAt && (
+        <span className="block text-muted-foreground">{t("runResult.retryAt", { when: formatDateTime(run.retryAt) })}</span>
+      )}
     </span>
   );
 }
@@ -90,6 +95,9 @@ export function LastRunProblems({ run }: { run?: JobLastRun | null }) {
             </li>
           ))}
         </ul>
+        {run.retryAt && (
+          <p className="text-muted-foreground">{t("runResult.retryAt", { when: formatDateTime(run.retryAt) })}</p>
+        )}
       </div>
     </div>
   );

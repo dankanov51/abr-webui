@@ -1356,5 +1356,8 @@
       "editTitle": "Editar copia de grupo",
       "description": "Un plan de copia para varios equipos: asigna VMs y equipos Windows del inventario, ahora o más tarde. Comparten la programación, el repositorio y el modo de copia."
     }
+  },
+  "runResult": {
+    "retryAt": "Próximo intento: {{when}}"
   }
 }
