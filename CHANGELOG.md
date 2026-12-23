@@ -21,6 +21,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - The built console comes with the licenses of the npm packages and fonts in it, `THIRD-PARTY-NOTICES.txt`.
 
 ### Added
+- Inventory names the Windows machines whose agent is older than 1.4.0 and would lose the appliance when its certificate
+  changes ("Agent update needed"), and Settings → Security warns about them beside the certificate. Needs abr-core with
+  `follows_certificate`.
 - Add environment and the setup wizard list "VMware Standalone - SSH", an ESXi host without a licence, beside "VMware
   ESXi (standalone)". It takes the SSH port and says what the host needs and what works there. Needs abr-core with the
   inventory type `esxi-ssh`.

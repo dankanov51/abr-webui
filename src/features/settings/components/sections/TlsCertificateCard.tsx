@@ -335,6 +335,13 @@ function warningText(
       return t("security.certificate.warning.namesNotCovered", {
         names: (w.applianceNames ?? []).join(", "),
       });
+    case "agents_know_only_this_certificate": {
+      const names = w.agents ?? [];
+      return t("security.certificate.warning.agentsKnowOnlyThis", {
+        count: names.length,
+        names: names.slice(0, 10).join(", ") + (names.length > 10 ? ", …" : ""),
+      });
+    }
     default:
       return w.message;
   }

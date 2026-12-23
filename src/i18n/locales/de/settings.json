@@ -180,6 +180,8 @@
       "revert": "Zurück zu selbstsigniert",
       "revertFailed": "Zertifikat konnte nicht zurückgesetzt werden",
       "warning": {
+        "agentsKnowOnlyThis_one": "{{count}} Windows-Agent akzeptiert nur das Zertifikat, das bei seiner Installation galt, und geht offline, wenn es sich ändert: {{names}}. Installieren Sie vor einem Wechsel den aktuellen Agent darüber.",
+        "agentsKnowOnlyThis_other": "{{count}} Windows-Agents akzeptieren nur das Zertifikat, das bei ihrer Installation galt, und gehen offline, wenn es sich ändert: {{names}}. Installieren Sie vor einem Wechsel den aktuellen Agent darüber.",
         "expired": "Dieses Zertifikat ist abgelaufen. Browser lehnen es ohne ausdrückliche Ausnahme ab — installieren Sie ein neues.",
         "expiresSoon_one": "Dieses Zertifikat läuft in {{count}} Tag ab und wird nicht automatisch erneuert.",
         "expiresSoon_other": "Dieses Zertifikat läuft in {{count}} Tagen ab und wird nicht automatisch erneuert.",

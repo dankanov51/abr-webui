@@ -236,6 +236,8 @@
       "revert": "Revert to self-signed",
       "revertFailed": "Couldn't revert the certificate",
       "warning": {
+        "agentsKnowOnlyThis_one": "{{count}} Windows agent accepts only the certificate it was installed with and goes offline when it changes: {{names}}. Install the current agent over it before the certificate changes.",
+        "agentsKnowOnlyThis_other": "{{count}} Windows agents accept only the certificate they were installed with and go offline when it changes: {{names}}. Install the current agent over them before the certificate changes.",
         "expired": "This certificate has expired. Browsers refuse it without an explicit override — install a new one.",
         "expiresSoon_one": "This certificate expires in {{count}} day and is not renewed automatically.",
         "expiresSoon_other": "This certificate expires in {{count}} days and is not renewed automatically.",

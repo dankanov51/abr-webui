@@ -2271,6 +2271,8 @@ export interface WindowsAgent {
   registeredAt: string | null;
   lastSeenAt: string | null;
   status: "online" | "offline";
+  /** False: an agent before 1.4.0, which loses the appliance when its certificate changes. */
+  followsCertificate: boolean;
 }
 
 /** A stored file backup of a Windows machine: a restore point of its files

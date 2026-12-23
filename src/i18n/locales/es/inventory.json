@@ -689,6 +689,8 @@
     "tip": "Este punto se restaura como siempre, pero una reconstrucción del catálogo desde su repositorio no lo encontraría. Analice o verifique el repositorio para guardar su manifiesto."
   },
   "windowsAgents": {
+    "updateNeeded": "Agente por actualizar",
+    "updateHint": "Este agente solo acepta el certificado que tenía el servidor al instalarlo y queda sin conexión cuando cambia. Descargue aquí el agente e instálelo sobre el anterior; la máquina y sus trabajos se conservan.",
     "title": "Windows Client / Server",
     "onlineOf": "{{online}} de {{total}} en línea",
     "download": "Descargar el agente",

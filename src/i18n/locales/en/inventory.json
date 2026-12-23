@@ -704,6 +704,8 @@
     "tip": "This restore point restores as usual, but a rebuild of the catalog from its repository would not find it. Rescan or verify the repository to save its manifest."
   },
   "windowsAgents": {
+    "updateNeeded": "Agent update needed",
+    "updateHint": "This agent accepts only the server certificate it was installed with and goes offline when that changes. Download the agent here and install it over the old one; the machine and its jobs stay.",
     "title": "Windows Client / Server",
     "onlineOf": "{{online}} of {{total}} online",
     "download": "Download agent",
