@@ -174,6 +174,11 @@ function AgentRow({ agent, onRemove }: { agent: WindowsAgent; onRemove?: () => v
             </>
           )}
         </p>
+        {!agent.followsCertificate && (
+          <Hint label={t("windowsAgents.updateHint")}>
+            <p className="truncate text-xs text-warning-text">{t("windowsAgents.updateNeeded")}</p>
+          </Hint>
+        )}
       </div>
       {canCreateJob && (
         <Button

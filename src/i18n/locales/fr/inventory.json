@@ -689,6 +689,8 @@
     "tip": "Ce point se restaure normalement, mais une reconstruction du catalogue depuis son référentiel ne le trouverait pas. Analysez ou vérifiez le référentiel pour enregistrer son manifeste."
   },
   "windowsAgents": {
+    "updateNeeded": "Agent à mettre à jour",
+    "updateHint": "Cet agent n'accepte que le certificat que le serveur avait lors de son installation et passe hors ligne lorsqu'il change. Téléchargez l'agent ici et installez-le par-dessus l'ancien ; la machine et ses tâches sont conservées.",
     "title": "Windows Client / Server",
     "onlineOf": "{{online}} sur {{total}} en ligne",
     "download": "Télécharger l’agent",

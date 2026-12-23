@@ -180,6 +180,8 @@
       "revert": "Revenir à l'autosigné",
       "revertFailed": "Impossible de rétablir le certificat",
       "warning": {
+        "agentsKnowOnlyThis_one": "{{count}} agent Windows n'accepte que le certificat de son installation et passe hors ligne lorsqu'il change : {{names}}. Installez l'agent actuel par-dessus avant de changer le certificat.",
+        "agentsKnowOnlyThis_other": "{{count}} agents Windows n'acceptent que le certificat de leur installation et passent hors ligne lorsqu'il change : {{names}}. Installez l'agent actuel par-dessus avant de changer le certificat.",
         "expired": "Ce certificat a expiré. Les navigateurs le refusent sans exception explicite — installez-en un nouveau.",
         "expiresSoon_one": "Ce certificat expire dans {{count}} jour et n'est pas renouvelé automatiquement.",
         "expiresSoon_other": "Ce certificat expire dans {{count}} jours et n'est pas renouvelé automatiquement.",

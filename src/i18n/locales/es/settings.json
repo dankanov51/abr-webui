@@ -180,6 +180,8 @@
       "revert": "Volver a autofirmado",
       "revertFailed": "No se pudo revertir el certificado",
       "warning": {
+        "agentsKnowOnlyThis_one": "{{count}} agente de Windows solo acepta el certificado con el que se instaló y queda sin conexión cuando cambia: {{names}}. Instale el agente actual encima antes de cambiar el certificado.",
+        "agentsKnowOnlyThis_other": "{{count}} agentes de Windows solo aceptan el certificado con el que se instalaron y quedan sin conexión cuando cambia: {{names}}. Instale el agente actual encima antes de cambiar el certificado.",
         "expired": "Este certificado ha caducado. Los navegadores lo rechazan sin una excepción explícita: instala uno nuevo.",
         "expiresSoon_one": "Este certificado caduca en {{count}} día y no se renueva automáticamente.",
         "expiresSoon_other": "Este certificado caduca en {{count}} días y no se renueva automáticamente.",

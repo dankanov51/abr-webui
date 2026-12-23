@@ -36,7 +36,8 @@ export function createSimAgents() {
       osName: "Windows Server 2022 Standard",
       osVersion: "10.0.20348",
       osKind: "server",
-      agentVersion: "1.3.0",
+      agentVersion: "1.4.0",
+      followsCertificate: true,
       address: "10.0.20.15",
       volumes: [
         { mountPoint: "C:\\", label: "System", fileSystem: "NTFS", sizeBytes: 127 * GiB, freeBytes: 61 * GiB },
@@ -54,6 +55,7 @@ export function createSimAgents() {
       osVersion: "10.0.26100",
       osKind: "client",
       agentVersion: "1.2.0",
+      followsCertificate: false,
       address: "10.0.30.117",
       volumes: [{ mountPoint: "C:\\", label: "", fileSystem: "NTFS", sizeBytes: 476 * GiB, freeBytes: 212 * GiB }],
       registeredAt: "2026-12-03T14:40:00Z",

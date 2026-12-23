@@ -4359,6 +4359,8 @@ export interface TlsCertificateWarning {
   message: string;
   daysRemaining?: number;
   applianceNames?: string[];
+  /** Windows machines whose agent accepts only this certificate. */
+  agents?: string[];
 }
 
 /** The certificate the console and REST API are served over HTTPS with
@@ -4434,6 +4436,7 @@ function mapTlsCertificate(raw: unknown): TlsCertificate {
         message: str(d.message),
         daysRemaining: typeof d.days_remaining === "number" ? d.days_remaining : undefined,
         applianceNames: Array.isArray(d.appliance_names) ? strList(d.appliance_names) : undefined,
+        agents: Array.isArray(d.agents) ? strList(d.agents) : undefined,
       };
     }),
   };
@@ -5175,6 +5178,8 @@ function mapAgent(raw: unknown): WindowsAgent {
     osVersion: str(a.os_version),
     osKind: kind === "client" || kind === "server" ? kind : "",
     agentVersion: str(a.agent_version),
+    // An appliance that does not say it yet: nothing to warn about.
+    followsCertificate: a.follows_certificate !== false,
     address: str(a.address),
     volumes: (Array.isArray(a.volumes) ? a.volumes : []).map((v) => {
       const d = asDict(v);
