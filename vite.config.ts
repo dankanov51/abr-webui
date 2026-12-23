@@ -7,6 +7,7 @@ import type { ServerOptions as HttpsServerOptions } from "node:https";
 import path from "node:path";
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
+import { thirdPartyNotices } from "./thirdPartyNotices";
 
 // The AltaStor console is a pure client of the Python
 // FastAPI orchestrator. In dev it talks to it same-origin via this proxy, so
@@ -104,7 +105,7 @@ export default defineConfig(({ command }) => {
   const https = command === "serve" ? resolveDevTls() : undefined;
 
   return {
-    plugins: [react()],
+    plugins: [react(), thirdPartyNotices()],
     define: {
       __ABR_API_MAJOR__: JSON.stringify(Number(apiverValues.ABR_API_MAJOR)),
       __ABR_API_MINOR__: JSON.stringify(Number(apiverValues.ABR_API_MINOR)),

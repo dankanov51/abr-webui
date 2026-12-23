@@ -522,7 +522,7 @@
   "about": {
     "brand": {
       "tagline": "Copias de seguridad grabadas en piedra.",
-      "basedOn": "Basado en SYS-PROTECT (licencia Apache 2.0), © 2026 Norvitex OÜ. Independiente de SYS-PROTECT y sin su respaldo."
+      "basedOn": "Basado en AltaStor de Norvitex OÜ (licencia Apache 2.0), © 2026 Norvitex OÜ. SYS-PROTECT es una versión modificada, independiente de AltaStor y sin su respaldo."
     },
     "appliance": {
       "title": "Servidor de copia de seguridad",
@@ -546,15 +546,19 @@
     "links": {
       "documentation": {
         "label": "Documentación",
-        "blurb": "Guías, referencia de la API y tutoriales"
+        "blurb": "Instalación y requisitos"
       },
       "github": {
         "label": "GitHub",
-        "blurb": "Código, incidencias y versiones"
+        "blurb": "Código fuente y versiones"
       },
-      "community": {
-        "label": "Comunidad",
-        "blurb": "Haz preguntas y comparte configuraciones"
+      "support": {
+        "label": "Soporte",
+        "blurb": "support@syslink.at"
+      },
+      "licenses": {
+        "label": "Licencias de código abierto",
+        "blurb": "Software de terceros en esta consola"
       }
     }
   },
