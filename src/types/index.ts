@@ -8,7 +8,7 @@
 
 export type Hypervisor = "vmware" | "proxmox" | "hyperv";
 
-export type EnvironmentType = "vcenter" | "esxi-standalone" | "proxmox" | "hyperv";
+export type EnvironmentType = "vcenter" | "esxi-standalone" | "esxi-ssh" | "proxmox" | "hyperv";
 
 /** How a Hyper-V environment is reached over WinRM. */
 export type WinrmProtocol = "https" | "http";
@@ -21,6 +21,8 @@ export interface Environment {
   version: string;
   endpoint: string;
   port?: number;
+  /** VMware Standalone - SSH only: the port snapshots and restores go over. */
+  sshPort?: number;
   /** Hyper-V only; unset until an environment registered before the setting
    *  existed has been reached once. */
   protocol?: WinrmProtocol;
@@ -122,6 +124,8 @@ export interface CreateEnvironmentInput {
   /** Host / management address (vCenter, ESXi, or Hyper-V host). */
   endpoint: string;
   port?: number;
+  /** VMware Standalone - SSH only. */
+  sshPort?: number;
   /** Hyper-V only; the appliance defaults to HTTPS. */
   protocol?: WinrmProtocol;
   username: string;

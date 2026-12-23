@@ -261,9 +261,13 @@ export default function RestorePage() {
    * and the appliance refuses an in-place restore without it, so it goes to a
    * new location. */
   const sourceRemoved = !!vm && seesInventory && isRemovedSource(vm, vms);
+  /* An ESXi host without a licence is worked with over SSH, where a restore
+   * makes a new VM only. */
+  const sourceOverSsh = !!vm && environments.find((e) => e.id === vm.environmentId)?.type === "esxi-ssh";
+  const originalShut = sourceRemoved || sourceOverSsh;
   useEffect(() => {
-    if (sourceRemoved && destination === "original") setDestination("new-location");
-  }, [sourceRemoved, destination]);
+    if (originalShut && destination === "original") setDestination("new-location");
+  }, [originalShut, destination]);
 
   // Reset the typed confirmation whenever the thing it's confirming changes
   // underneath the user, so a stale "yes, overwrite" never survives a VM or
@@ -287,7 +291,7 @@ export default function RestorePage() {
 
   const canStart = useMemo(() => {
     if (!vm || !point) return false;
-    if (destination === "original" && sourceRemoved) return false;
+    if (destination === "original" && originalShut) return false;
     if (destination === "new-location") {
       if (crossHypervisorBlocked) return false;
       if (placementBlocked) return false;
@@ -295,7 +299,7 @@ export default function RestorePage() {
       return !!targetEnvId && !validateRestoredVmName(newName, undefined, targetPlatform) && !nameConflict;
     }
     return !originalLocationOverwrite || overwriteConfirmed;
-  }, [vm, point, destination, sourceRemoved, targetEnvId, newName, nameConflict, originalLocationOverwrite, overwriteConfirmed, crossHypervisorBlocked, placementBlocked, environments]);
+  }, [vm, point, destination, originalShut, targetEnvId, newName, nameConflict, originalLocationOverwrite, overwriteConfirmed, crossHypervisorBlocked, placementBlocked, environments]);
 
   /* One refusal, one toast: a console-owned headline that names what was
    * refused, the console's own explanation, and — only underneath both — the
@@ -548,6 +552,7 @@ export default function RestorePage() {
                 originalLocationOverwrite={originalLocationOverwrite}
                 onOverwriteConfirmedChange={setOverwriteConfirmed}
                 sourceRemoved={sourceRemoved}
+                sourceOverSsh={sourceOverSsh}
               />
             )}
             {/* Only for a point that is, or might be, encrypted: `encrypted` is

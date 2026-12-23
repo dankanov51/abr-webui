@@ -235,7 +235,8 @@
       "desc": "Restaure la VM con su nombre, host y almacén de datos originales. Si la VM todavía existe, se sobrescribirá en el sitio en cuanto el proceso de restauración termine de escribir.",
       "desc_hyperv": "Restaura los discos de la VM en la propia VM, en su host actual. Conserva su identidad, sus adaptadores de red y su rol de clúster; sus discos, procesadores y memoria vuelven al estado de la copia, y sus adaptadores a los conmutadores virtuales y VLAN que registró la copia.",
       "desc_proxmox": "Restaure sobre la propia VM, en su nodo. Conserva su VMID, sus direcciones MAC y su UUID de SMBIOS; cada disco vuelve al almacenamiento en que la VM lo tiene ahora, y su configuración a la que registró la copia.",
-      "sourceRemoved": "No disponible: la VM ya no está en el inventario, así que no hay nada sobre lo que restaurar. Restáurala en una nueva ubicación."
+      "sourceRemoved": "No disponible: la VM ya no está en el inventario, así que no hay nada sobre lo que restaurar. Restáurala en una nueva ubicación.",
+      "overSsh": "No disponible: en un host del tipo VMware Standalone - SSH no se puede reemplazar una VM existente. Restáurala en una nueva ubicación como VM nueva."
     },
     "newLocation": {
       "title": "Nueva ubicación",

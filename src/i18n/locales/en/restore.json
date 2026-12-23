@@ -236,7 +236,8 @@
       "desc": "Restore the VM under its original name, host, and datastore. If the VM still exists, it will be overwritten in place once the restore process finishes writing.",
       "desc_hyperv": "Restore the VM's disks into the VM itself, on its current host. It keeps its identity, network adapters and cluster role; its disks, processors and memory go back to the backup, and its adapters back to the virtual switches and VLANs the backup recorded.",
       "desc_proxmox": "Restore over the VM itself, on its node. It keeps its VMID, MAC addresses and SMBIOS UUID; each disk goes back onto the storage the VM keeps it on now, and its configuration back to the one the backup recorded.",
-      "sourceRemoved": "Not available: the VM is no longer in the inventory, so there is nothing to restore over. Restore it to a new location."
+      "sourceRemoved": "Not available: the VM is no longer in the inventory, so there is nothing to restore over. Restore it to a new location.",
+      "overSsh": "Not available: on a host of the type VMware Standalone - SSH an existing VM cannot be replaced. Restore it to a new location as a new VM."
     },
     "newLocation": {
       "title": "New location",

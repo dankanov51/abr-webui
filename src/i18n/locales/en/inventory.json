@@ -399,6 +399,10 @@
         "label": "VMware ESXi (standalone)",
         "hint": "A single ESXi host without a vCenter, added by its own address and its root account. A host that a vCenter manages is added through that vCenter."
       },
+      "esxiSsh": {
+        "label": "VMware Standalone - SSH",
+        "hint": "A single ESXi host without a vCenter and without a licence (free ESXi). Its API only reads, so SYS-PROTECT makes snapshots and restored VMs over SSH."
+      },
       "hyperv": {
         "label": "Microsoft Hyper-V",
         "hint": "A Hyper-V host, or any node or the name of a failover cluster. SYS-PROTECT needs WinRM over HTTPS (5986), or HTTP (5985) if you choose it, and SMB (445) to every node, and an account that is a local administrator on each."
@@ -416,6 +420,12 @@
     "addressLabel": "Address",
     "addressInvalid": "Enter a valid FQDN or IP address — no protocol, path, or spaces.",
     "portLabel": "Port",
+    "sshPortLabel": "SSH port",
+    "esxiSsh": {
+      "service": "SSH has to run on the host and start with it: the service TSM-SSH, in the ESXi Host Client under Manage > Services. The same account is used, root at best.",
+      "incremental": "Incremental backups need changed block tracking. SYS-PROTECT switches it on when a VM is powered off and has no snapshots during a backup. Until then the whole VM is read every time.",
+      "restore": "A restore makes a new VM. Replacing an existing VM and replicas are not possible on this host."
+    },
     "usernameLabel": "Username",
     "passwordLabel": "Password",
     "skipTlsLabel": "Skip TLS verification",

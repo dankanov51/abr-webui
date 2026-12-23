@@ -30,9 +30,9 @@ interface HypervisorsStepProps {
 
 /**
  * The platforms this appliance backs up: VMware (a vCenter or a standalone
- * ESXi host), Hyper-V and Proxmox VE.
+ * ESXi host, over its API or, without a licence, over SSH), Hyper-V and Proxmox VE.
  */
-const TYPES: EnvironmentType[] = ["vcenter", "esxi-standalone", "hyperv", "proxmox"];
+const TYPES: EnvironmentType[] = ["vcenter", "esxi-standalone", "esxi-ssh", "hyperv", "proxmox"];
 
 export function HypervisorsStep({ rows, onChange }: HypervisorsStepProps) {
   const { t } = useTranslation("setup");

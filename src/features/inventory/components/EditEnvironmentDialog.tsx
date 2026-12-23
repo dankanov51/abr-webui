@@ -31,7 +31,7 @@ import { useCan } from "@/store/permissions";
 import { useWorldStore } from "@/store/world";
 import type { EnvironmentEdit } from "@/store/world.types";
 import type { Environment, WinrmProtocol } from "@/types";
-import { isValidEnvironmentAddress, PVE_API_PORT, PveSetupNote } from "./AddEnvironmentDialog";
+import { DEFAULT_SSH_PORT, isValidEnvironmentAddress, PVE_API_PORT, PveSetupNote } from "./AddEnvironmentDialog";
 import {
   DEFAULT_WINRM_PROTOCOL,
   WINRM_PORTS,
@@ -82,6 +82,7 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
   const [name, setName] = useState(environment.name);
   const [endpoint, setEndpoint] = useState(environment.endpoint);
   const [port, setPort] = useState(String(environment.port ?? defaultPort(environment)));
+  const [sshPort, setSshPort] = useState(String(environment.sshPort ?? DEFAULT_SSH_PORT));
   const [protocol, setProtocol] = useState<WinrmProtocol | undefined>(environment.protocol);
   const [insecure, setInsecure] = useState(Boolean(environment.insecure));
   const [username, setUsername] = useState("");
@@ -108,6 +109,7 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
     setName(environment.name);
     setEndpoint(environment.endpoint);
     setPort(String(environment.port ?? defaultPort(environment)));
+    setSshPort(String(environment.sshPort ?? DEFAULT_SSH_PORT));
     setProtocol(environment.protocol);
     setInsecure(Boolean(environment.insecure));
     setUsername("");
@@ -126,7 +128,11 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
   const endpointValid = endpointTrimmed === "" || isValidEnvironmentAddress(endpointTrimmed);
   const portNum = Number(port);
   const portValid = port.trim() !== "" && Number.isInteger(portNum) && portNum >= 1 && portNum <= 65535;
-  const canSubmit = nameProblem === null && endpointTrimmed !== "" && endpointValid && portValid && !saving;
+  const isEsxiSsh = environment.type === "esxi-ssh";
+  const sshPortNum = Number(sshPort);
+  const sshPortValid = !isEsxiSsh || (Number.isInteger(sshPortNum) && sshPortNum >= 1 && sshPortNum <= 65535);
+  const canSubmit =
+    nameProblem === null && endpointTrimmed !== "" && endpointValid && portValid && sshPortValid && !saving;
   const isHyperV = environment.hypervisor === "hyperv";
   /* A Proxmox VE cluster keeps no password: the appliance works with the SSH
    * key and API token its setup made. Root's password here sets the cluster up
@@ -146,6 +152,7 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
     if (name !== environment.name) patch.name = name;
     if (endpointTrimmed !== environment.endpoint) patch.endpoint = endpointTrimmed;
     if (portNum !== (environment.port ?? defaultPort(environment))) patch.port = portNum;
+    if (isEsxiSsh && sshPortNum !== (environment.sshPort ?? DEFAULT_SSH_PORT)) patch.sshPort = sshPortNum;
     if (isHyperV && protocol && protocol !== environment.protocol) patch.protocol = protocol;
     if (insecure !== Boolean(environment.insecure)) patch.insecure = insecure;
     if (username.trim() !== "") patch.username = username.trim();
@@ -222,7 +229,7 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
           {nameErrorKey && <p className="text-xs text-danger">{tCommon(nameErrorKey)}</p>}
         </div>
 
-        <div className={cn("grid gap-3", isHyperV ? "sm:grid-cols-[1fr_6.5rem_6rem]" : "sm:grid-cols-[1fr_7rem]")}>
+        <div className={cn("grid gap-3", isHyperV || isEsxiSsh ? "sm:grid-cols-[1fr_6.5rem_6rem]" : "sm:grid-cols-[1fr_7rem]")}>
           <div className="space-y-1.5">
             <Label htmlFor="edit-env-endpoint">{t("editEnvironment.addressLabel")}</Label>
             <Input
@@ -250,6 +257,21 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
               className={cn(!portValid && "border-danger")}
             />
           </div>
+          {isEsxiSsh && (
+            <div className="space-y-1.5">
+              <Label htmlFor="edit-env-ssh-port">{t("addEnvironment.sshPortLabel")}</Label>
+              <Input
+                id="edit-env-ssh-port"
+                type="number"
+                min={1}
+                max={65535}
+                value={sshPort}
+                onChange={(e) => setSshPort(e.target.value)}
+                aria-invalid={!sshPortValid}
+                className={cn(!sshPortValid && "border-danger")}
+              />
+            </div>
+          )}
         </div>
         {isHyperV && <WinrmProtocolNote protocol={protocol} />}
 
@@ -317,6 +339,7 @@ function EditEnvironmentForm({ environment, onClose }: { environment: Environmen
             }}
             settings={settingsQuery.data}
             libraryError={libraryError}
+            apiFixed={isEsxiSsh}
           />
         )}
       </div>

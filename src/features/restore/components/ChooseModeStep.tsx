@@ -153,6 +153,9 @@ interface ChooseModeStepProps {
    *  the target environments are the ones the appliance offers for the point,
    *  those of its own platform. */
   sourceRemoved?: boolean;
+  /** The VM is on an ESXi host worked with over SSH ("esxi-ssh"), which takes
+   *  a new VM only: "Original location" is shut. */
+  sourceOverSsh?: boolean;
 }
 
 export function ChoiceCard({
@@ -233,6 +236,7 @@ export function ChooseModeStep({
   originalLocationOverwrite,
   onOverwriteConfirmedChange,
   sourceRemoved = false,
+  sourceOverSsh = false,
 }: ChooseModeStepProps) {
   const { t } = useTranslation("restore");
 
@@ -595,10 +599,14 @@ export function ChooseModeStep({
               icon={MapPin}
               title={t("mode.original.title")}
               description={
-                sourceRemoved ? t("mode.original.sourceRemoved") : t("mode.original.desc", { context: sourceTerms })
+                sourceRemoved
+                  ? t("mode.original.sourceRemoved")
+                  : sourceOverSsh
+                    ? t("mode.original.overSsh")
+                    : t("mode.original.desc", { context: sourceTerms })
               }
               onClick={() => onDestinationChange("original")}
-              disabled={sourceRemoved}
+              disabled={sourceRemoved || sourceOverSsh}
             />
             <ChoiceCard
               active={destination === "new-location"}

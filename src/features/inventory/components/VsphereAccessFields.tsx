@@ -52,17 +52,20 @@ export function VsphereAccessFields({
   onChange,
   settings,
   libraryError,
+  apiFixed = false,
 }: {
   access: EnvironmentVsphereAccess;
   draft: VsphereAccessDraft;
   onChange: (draft: VsphereAccessDraft) => void;
   settings?: VsphereSettings;
   libraryError?: string | null;
+  /** An ESXi host over SSH is read over the VDDK only, so there is no API to choose. */
+  apiFixed?: boolean;
 }) {
   const { t } = useTranslation("inventory");
   const { t: tDomain } = useTranslation("domain");
   // Open from the start when something here differs from the server-wide values.
-  const [open, setOpen] = useState(access.apiSetting !== "inherit" || access.library !== null);
+  const [open, setOpen] = useState((!apiFixed && access.apiSetting !== "inherit") || access.library !== null);
   const parent = inherited(access, settings);
   const apiName = (api: VsphereApi) => tDomain(`vsphere.api.${api}`);
   const sourceName = (source: VsphereSettingSource) => tDomain(`vsphere.source.${source}`);
@@ -93,7 +96,7 @@ export function VsphereAccessFields({
         <div className="space-y-4 border-t border-border px-3 py-3">
           <p className="text-xs text-muted-foreground">{t("editEnvironment.advanced.description")}</p>
 
-          <div className="space-y-1.5">
+          {!apiFixed && <div className="space-y-1.5">
             <div className="flex items-center gap-2">
               <Label htmlFor="edit-env-vsphere-api">{t("editEnvironment.advanced.apiLabel")}</Label>
               {draft.api !== "inherit" && <Badge variant="info">{tDomain("vsphere.override")}</Badge>}
@@ -125,7 +128,7 @@ export function VsphereAccessFields({
                 <span>{unavailable}</span>
               </p>
             )}
-          </div>
+          </div>}
 
           {libraryShown ? (
             <div className="space-y-1.5">
