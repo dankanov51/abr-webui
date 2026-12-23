@@ -2,9 +2,9 @@
 // Copyright © 2026 Norvitex OÜ (AltaStor.com)
 
 /**
- * Register a hypervisor environment — VMware vSphere (a vCenter or an ESXi
- * host on its own), a Hyper-V host or failover cluster, or a Proxmox VE
- * cluster — as an inventory the orchestrator can discover and back up.
+ * Register a hypervisor environment — VMware vCenter, a standalone ESXi
+ * host, a Hyper-V host or failover cluster, or a Proxmox VE cluster — as an
+ * inventory the orchestrator can discover and back up.
  *
  * This POSTs `/api/v1/inventories` and triggers discovery (matching
  * `abr inventory add --type`). A Proxmox VE cluster is added with root@pam's
@@ -73,9 +73,10 @@ interface TypeOption {
   usernamePlaceholder: string;
 }
 
-/* One VMware entry for a vCenter and an ESXi host alike: both register as
- * `vsphere`, and the appliance itself tells which one answers at the address
- * (see `inventoryTypeOf` in api.http). */
+/* A vCenter and a standalone ESXi host are listed apart so that each is found
+ * under its own name. Both register as `vsphere`, and the appliance itself
+ * tells which one answers at the address (see `inventoryTypeOf` in api.http),
+ * so either entry works for either. */
 const TYPE_OPTIONS: TypeOption[] = [
   {
     value: "vcenter",
@@ -85,6 +86,15 @@ const TYPE_OPTIONS: TypeOption[] = [
     namePlaceholder: "lab-vcenter",
     addressPlaceholder: "vcenter.corp.local",
     usernamePlaceholder: "administrator@vsphere.local",
+  },
+  {
+    value: "esxi-standalone",
+    get label() { return i18n.t("inventory:addEnvironment.type.esxiStandalone.label"); },
+    defaultPort: 443,
+    get hint() { return i18n.t("inventory:addEnvironment.type.esxiStandalone.hint"); },
+    namePlaceholder: "lab-esxi",
+    addressPlaceholder: "esxi01.corp.local",
+    usernamePlaceholder: "root",
   },
   {
     value: "hyperv",

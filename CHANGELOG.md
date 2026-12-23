@@ -5,6 +5,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 ## Unreleased
 
 ### Changed
+- Add environment and the setup wizard list "VMware vCenter" and "VMware ESXi (standalone)" apart again, instead of one
+  "VMware vSphere" entry that hid the ESXi host. Both still register the same way.
 - Adding an SMB / CIFS share needs only its path and an account: the appliance mounts the share itself, and again after
   a restart. The folder is asked for only with "Already mounted on this appliance" on, for a share mounted by hand.
 - The console is branded SYS-PROTECT: logo, favicon, sign-in animation, page title, texts in every language and the

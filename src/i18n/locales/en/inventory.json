@@ -392,8 +392,12 @@
     "platformLabel": "Platform",
     "type": {
       "vcenter": {
-        "label": "VMware vSphere",
-        "hint": "A vCenter Server, or an ESXi host on its own: SYS-PROTECT finds out which one answers at the address."
+        "label": "VMware vCenter",
+        "hint": "A vCenter Server that manages one or more ESXi hosts."
+      },
+      "esxiStandalone": {
+        "label": "VMware ESXi (standalone)",
+        "hint": "A single ESXi host without a vCenter, added by its own address and its root account. A host that a vCenter manages is added through that vCenter."
       },
       "hyperv": {
         "label": "Microsoft Hyper-V",
