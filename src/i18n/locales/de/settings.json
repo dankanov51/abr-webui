@@ -546,7 +546,7 @@
     "links": {
       "documentation": {
         "label": "Dokumentation",
-        "blurb": "Installation & Voraussetzungen"
+        "blurb": "Installation, Backup und Wiederherstellung"
       },
       "github": {
         "label": "GitHub",

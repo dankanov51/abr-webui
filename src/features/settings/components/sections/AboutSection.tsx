@@ -47,7 +47,7 @@ function formatUptime(seconds: number): string {
 
 // The licenses file is written by the build (thirdPartyNotices.ts), so the dev server has none.
 const LINKS: { label: string; href: string; blurb: string }[] = [
-  { get label() { return i18n.t("settings:about.links.documentation.label"); }, href: "https://github.com/syslink-it-systems/abr-core/blob/main/doc/Installation.md", get blurb() { return i18n.t("settings:about.links.documentation.blurb"); } },
+  { get label() { return i18n.t("settings:about.links.documentation.label"); }, href: "https://github.com/syslink-it-systems/abr-core/blob/main/doc/de/README.md", get blurb() { return i18n.t("settings:about.links.documentation.blurb"); } },
   { get label() { return i18n.t("settings:about.links.github.label"); }, href: "https://github.com/syslink-it-systems/abr-core", get blurb() { return i18n.t("settings:about.links.github.blurb"); } },
   { get label() { return i18n.t("settings:about.links.support.label"); }, href: "mailto:support@syslink.at", get blurb() { return i18n.t("settings:about.links.support.blurb"); } },
   { get label() { return i18n.t("settings:about.links.licenses.label"); }, href: "/THIRD-PARTY-NOTICES.txt", get blurb() { return i18n.t("settings:about.links.licenses.blurb"); } },
