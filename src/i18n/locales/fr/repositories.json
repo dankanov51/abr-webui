@@ -498,8 +498,13 @@
     "passwordUnchanged": "Inchangé",
     "passwordRequired": "Saisissez le mot de passe du compte.",
     "accountHint": "L’appliance ouvre le partage avec ce compte, et les hôtes aussi, sauf si un compte d’hôte est indiqué ci-dessous. Le partage doit écrire en tant qu’utilisateur sous lequel tourne l’appliance (force user de Samba). Sans compte, seuls les jobs VMware peuvent utiliser le partage.",
-    "accountHintMounted": "L’appliance monte le partage avec ce compte, et les hôtes l’ouvrent aussi avec lui, sauf si un compte d’hôte est indiqué ci-dessous. Il lui faut un accès en écriture. Le serveur doit proposer SMB 3.1.1 avec chiffrement.",
+    "accountHintMounted": "L’appliance monte le partage avec ce compte, et les hôtes l’ouvrent aussi avec lui, sauf si un compte d’hôte est indiqué ci-dessous. Il lui faut un accès en écriture. Le serveur doit proposer SMB 3 avec chiffrement, sauf si SMB2 est coché ci-dessous.",
     "accountRequired": "Saisissez le compte avec lequel l’appliance monte le partage.",
+    "smb2": {
+      "label": "SMB2",
+      "hint": "Seulement pour un ancien NAS ou serveur de fichiers sans SMB 3. Désactivé, le partage est ouvert avec SMB 3, chiffré.",
+      "warning": "SMB 2 n’est pas chiffré : les sauvegardes peuvent être lues sur le réseau. À n’utiliser que dans un réseau interne de confiance, et seulement si l’appareil ne prend pas en charge SMB 3."
+    },
     "host": {
       "label": "Compte d’hôte",
       "hint": "Verrouille chaque session de sauvegarde contre les hôtes dès que sa sauvegarde est écrite. Les hôtes Hyper-V et les nœuds Proxmox VE ne reçoivent alors que ce compte, qui garde la Lecture sur les sauvegardes terminées, tandis que le compte du référentiel reste sur cette appliance. Donnez-lui l’autorisation de partage Modifier et Lecture et exécution sur le dossier.",

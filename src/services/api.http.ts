@@ -1363,6 +1363,7 @@ function mapRepository(r: Dict): Repository {
             share: str(r.share),
             username: strOrNull(r.username),
             hostUsername: strOrNull(r.host_username),
+            smb2: str(r.smb_version) === "2",
           }
         : null,
     mountedByAppliance: str(r.type) === "smb" && asDict(r.metadata).managed_mount === true,
@@ -3451,6 +3452,7 @@ export interface RepositoryPatch {
 function shareWireFields(share: RepositoryShareInput): Dict {
   const fields: Dict = { server: share.server, share: share.share, username: share.username ?? "" };
   if (share.password) fields.password = share.password;
+  if (share.smb2 !== undefined) fields.smb_version = share.smb2 ? "2" : "3";
   return fields;
 }
 

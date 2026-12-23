@@ -13,9 +13,11 @@ export interface ShareDraft {
   /** The host account; empty for none. */
   hostUsername: string;
   hostPassword: string;
+  /** SMB 2 instead of SMB 3, for an old server; not encrypted. */
+  smb2: boolean;
 }
 
-export const EMPTY_SHARE_DRAFT: ShareDraft = { unc: "", username: "", password: "", hostUsername: "", hostPassword: "" };
+export const EMPTY_SHARE_DRAFT: ShareDraft = { unc: "", username: "", password: "", hostUsername: "", hostPassword: "", smb2: false };
 
 /** \\server\share[\folder] (or with forward slashes) as its server and the
  *  rest; null when it is not a UNC path with at least a share in it. */
@@ -92,6 +94,7 @@ export function shareToDraft(share: RepositoryShare | null | undefined): ShareDr
         password: "",
         hostUsername: share.hostUsername ?? "",
         hostPassword: "",
+        smb2: share.smb2 === true,
       }
     : EMPTY_SHARE_DRAFT;
 }
@@ -103,6 +106,7 @@ export function draftToShare(draft: ShareDraft): RepositoryShareInput | null {
   return {
     ...parsed,
     username: draft.username.trim() || null,
+    smb2: draft.smb2,
     ...(draft.password && { password: draft.password }),
   };
 }
@@ -167,6 +171,7 @@ export function shareDraftChanged(draft: ShareDraft, saved: RepositoryShare | nu
     next.server !== saved.server ||
     next.share !== saved.share ||
     next.username !== saved.username ||
+    next.smb2 !== (saved.smb2 === true) ||
     Boolean(next.password)
   );
 }

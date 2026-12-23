@@ -1570,6 +1570,9 @@ export interface RepositoryShare {
    *  appliance. With it, each backup session is locked against the hosts once
    *  its backup is written. Null or absent when there is none. */
   hostUsername?: string | null;
+  /** Opened with SMB 2, unencrypted, for a server too old for SMB 3
+   *  (`smb_version` "2"). */
+  smb2?: boolean;
 }
 
 /** A share as it is written: the password only travels this way, and an

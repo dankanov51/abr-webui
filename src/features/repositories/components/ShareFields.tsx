@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
 import { cn } from "@/lib/utils";
 import type { RepositoryShare } from "@/types";
 import { shareDraftProblem, type ShareDraft } from "./share";
@@ -132,6 +133,22 @@ export function ShareFields({
             t("share.accountHint")
           )}
         </p>
+      </div>
+
+      <div className="flex items-start gap-2">
+        <Checkbox
+          id={`${idPrefix}-share-smb2`}
+          className="mt-0.5"
+          checked={draft.smb2}
+          disabled={disabled}
+          onCheckedChange={(checked) => onChange({ ...draft, smb2: checked === true })}
+        />
+        <div className="min-w-0">
+          <Label htmlFor={`${idPrefix}-share-smb2`}>{t("share.smb2.label")}</Label>
+          <p className={cn("mt-1 text-[11px] leading-relaxed", draft.smb2 ? "text-warning-text" : "text-muted-foreground")}>
+            {draft.smb2 ? t("share.smb2.warning") : t("share.smb2.hint")}
+          </p>
+        </div>
       </div>
 
       <div className="space-y-3 border-t border-border pt-3" data-testid="share-host-account">

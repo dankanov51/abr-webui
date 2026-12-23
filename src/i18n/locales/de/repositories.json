@@ -498,8 +498,13 @@
     "passwordUnchanged": "Unverändert",
     "passwordRequired": "Geben Sie das Passwort des Kontos ein.",
     "accountHint": "Die Appliance öffnet die Freigabe mit diesem Konto, die Hosts ebenfalls, sofern unten kein Host-Konto angegeben ist. Die Freigabe muss als der Benutzer schreiben, unter dem die Appliance läuft (Sambas force user). Ohne Konto können nur VMware-Jobs die Freigabe nutzen.",
-    "accountHintMounted": "Die Appliance hängt die Freigabe mit diesem Konto ein, und die Hosts öffnen sie ebenfalls damit, sofern unten kein Host-Konto angegeben ist. Es braucht Schreibrechte. Der Server muss SMB 3.1.1 mit Verschlüsselung anbieten.",
+    "accountHintMounted": "Die Appliance hängt die Freigabe mit diesem Konto ein, und die Hosts öffnen sie ebenfalls damit, sofern unten kein Host-Konto angegeben ist. Es braucht Schreibrechte. Der Server muss SMB 3 mit Verschlüsselung anbieten, sofern unten nicht SMB2 angekreuzt ist.",
     "accountRequired": "Geben Sie das Konto ein, mit dem die Appliance die Freigabe einhängt.",
+    "smb2": {
+      "label": "SMB2",
+      "hint": "Nur für ein altes NAS oder einen Dateiserver ohne SMB 3. Ausgeschaltet wird die Freigabe mit SMB 3 geöffnet, verschlüsselt.",
+      "warning": "SMB 2 ist nicht verschlüsselt: Die Sicherungen lassen sich im Netzwerk mitlesen. Nur in einem vertrauenswürdigen internen Netz verwenden, und nur wenn das Gerät kein SMB 3 kann."
+    },
     "host": {
       "label": "Host-Konto",
       "hint": "Sperrt jede Sicherungssitzung gegen die Hosts, sobald ihre Sicherung geschrieben ist. Hyper-V-Hosts und Proxmox-VE-Knoten erhalten dann nur dieses Konto, das auf fertigen Sicherungen nur Lesen behält, während das Repository-Konto auf dieser Appliance bleibt. Geben Sie ihm die Freigabeberechtigung Ändern und Lesen, Ausführen auf dem Ordner.",
