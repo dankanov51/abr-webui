@@ -581,6 +581,8 @@ export interface JobLastRun {
   failed: number;
   stopped: number;
   running: number;
+  /** When the appliance tries the first failed VM again; null when it does not. */
+  retryAt?: string | null;
   /** Its VMs, and its Windows machines. */
   vms: JobLastRunVm[];
   /** The run covered Windows machines too, so what it counts are not only VMs. */

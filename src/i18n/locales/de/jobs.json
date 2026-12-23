@@ -1356,5 +1356,8 @@
       "editTitle": "Group Backup bearbeiten",
       "description": "Ein Backup-Plan für mehrere Geräte: Weisen Sie VMs und Windows-Geräte aus dem Inventar zu, jetzt oder später. Sie teilen sich Zeitplan, Repository und Backup-Modus."
     }
+  },
+  "runResult": {
+    "retryAt": "Nächster Versuch: {{when}}"
   }
 }

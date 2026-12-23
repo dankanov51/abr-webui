@@ -1208,6 +1208,7 @@
     "warning": "{{count}} of {{vms}} with warnings",
     "running": "{{done}} of {{vms}} done",
     "title": "Last run: {{summary}}",
+    "retryAt": "Next attempt: {{when}}",
     "vmResult": {
       "failed": "Failed",
       "stopped": "Stopped",

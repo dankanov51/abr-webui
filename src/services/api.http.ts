@@ -1045,6 +1045,7 @@ function mapLastRun(raw: unknown): JobLastRun | null {
     failed: num(run.failed),
     stopped: num(run.stopped),
     running: num(run.running),
+    retryAt: strOrNull(run.retry_at),
     vms: (Array.isArray(run.vms) ? run.vms : []).map((item) => {
       const vm = asDict(item);
       const vmResult = str(vm.result) as JobRunResult;

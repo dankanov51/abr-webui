@@ -221,6 +221,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   an Offline one's were.
 
 ### Fixed
+- A failed run that the appliance will try again shows as failed, with the time of the next attempt, on the job's page
+  and in the job list, instead of as running. Needs abr-core with `retry_at` in `last_run`.
 - A VM that is no longer in the inventory, deleted or with its environment removed, can be restored again: the restore
   wizard lists it as "Source removed" and restores it to a new location, in a connected environment of the platform it
   was backed up from, and Restore in a job's backups opens the wizard for it instead of being disabled. Original

@@ -1356,5 +1356,8 @@
       "editTitle": "Modifier la sauvegarde de groupe",
       "description": "Un plan de sauvegarde pour plusieurs machines : attribuez des VM et des machines Windows de l’inventaire, maintenant ou plus tard. Elles partagent la planification, le dépôt et le mode de sauvegarde."
     }
+  },
+  "runResult": {
+    "retryAt": "Prochaine tentative : {{when}}"
   }
 }
