@@ -1933,6 +1933,7 @@ export function createSimDriver(handle: WorldHandle): WorldDriver {
                 share: input.share.share,
                 username: input.share.username,
                 hostUsername: input.hostAccount?.username ?? null,
+                smb2: input.share.smb2,
               }
             : input.type === "local"
               ? simShare()

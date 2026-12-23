@@ -498,8 +498,13 @@
     "passwordUnchanged": "Unchanged",
     "passwordRequired": "Enter the account's password.",
     "accountHint": "This appliance opens the share with this account, and so do the hosts unless a host account is given below. The share must write as the user the appliance runs as (Samba's force user). Without an account, only VMware jobs can use the share.",
-    "accountHintMounted": "The appliance mounts the share with this account, and the hosts open it with it too unless a host account is given below. It needs write access. The server must offer SMB 3.1.1 with encryption.",
+    "accountHintMounted": "The appliance mounts the share with this account, and the hosts open it with it too unless a host account is given below. It needs write access. The server must offer SMB 3 with encryption, unless SMB2 is ticked below.",
     "accountRequired": "Enter the account the appliance mounts the share with.",
+    "smb2": {
+      "label": "SMB2",
+      "hint": "Only for an old NAS or file server without SMB 3. Left off, the share is opened with SMB 3, encrypted.",
+      "warning": "SMB 2 is not encrypted: the backups can be read on the network. Use it only in a trusted internal network, and only when the device cannot do SMB 3."
+    },
     "host": {
       "label": "Host account",
       "hint": "Locks each backup session against the hosts once its backup is written. Hyper-V hosts and Proxmox VE nodes then get only this account, which keeps Read on finished backups, while the repository account stays on this appliance. Give it share permission Change and Read & execute on the folder.",

@@ -14,6 +14,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
   the nodes keep their names (the Proxmox VE role AltaStorBackup, paths, packages).
 
 ### Added
+- SMB2 checkbox for an SMB / CIFS share, when adding and editing it: for an old NAS without SMB 3, with a warning that
+  SMB 2 is not encrypted. SMB 3 stays the default. Needs abr-core with `smb_version`.
 - Group Backup (Backup → Add Group Backup): one backup job for several devices, VMs of one environment and Windows
   machines with the agent, on one schedule, in one repository and backup mode. Any backup job can take Windows machines,
   with their folders, exclusions and backups to keep. The job's page lists each machine with its last backup. Needs
