@@ -14,6 +14,7 @@ All notable changes to the AltaStor WebUI are documented in this file.
   the nodes keep their names (the Proxmox VE role AltaStorBackup, paths, packages).
 - Settings → About links to the documentation and source of SYS-PROTECT instead of AltaStor's, and to the
   licenses of the third-party software in the console. The support address replaces AltaStor's community.
+- Settings → About → Documentation opens the German guide for administrators in abr-core (`doc/de`).
 
 ### Fixed
 - Settings → About named SYS-PROTECT instead of AltaStor as the software it is based on.
