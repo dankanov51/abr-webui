@@ -29,12 +29,10 @@ interface HypervisorsStepProps {
 }
 
 /**
- * The platforms this appliance backs up: VMware, Hyper-V and Proxmox VE. One
- * VMware entry for a vCenter and an ESXi host alike: both register as
- * `vsphere`, and the appliance tells which one answers. `HYPERVISOR_LABEL`
- * still covers all four types, since it also labels environments that exist.
+ * The platforms this appliance backs up: VMware (a vCenter or a standalone
+ * ESXi host), Hyper-V and Proxmox VE.
  */
-const TYPES: EnvironmentType[] = ["vcenter", "hyperv", "proxmox"];
+const TYPES: EnvironmentType[] = ["vcenter", "esxi-standalone", "hyperv", "proxmox"];
 
 export function HypervisorsStep({ rows, onChange }: HypervisorsStepProps) {
   const { t } = useTranslation("setup");

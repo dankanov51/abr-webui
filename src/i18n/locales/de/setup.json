@@ -19,8 +19,8 @@
     "apply": "Anwenden"
   },
   "hypervisorTypes": {
-    "vcenter": "VMware vSphere",
-    "esxi-standalone": "ESXi (eigenständig)",
+    "vcenter": "VMware vCenter",
+    "esxi-standalone": "VMware ESXi (Standalone)",
     "hyperv": "Microsoft Hyper-V",
     "proxmox": "Proxmox VE"
   },
