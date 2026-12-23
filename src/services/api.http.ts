@@ -451,10 +451,10 @@ function powerStateOf(v: string): PowerState {
 }
 
 /** Orchestrator inventory `type` → console EnvironmentType / Hypervisor. */
-function envTypeOf(t: string): { type: EnvironmentType; hypervisor: Hypervisor } {
+function envTypeOf(t: string, viaSsh: boolean): { type: EnvironmentType; hypervisor: Hypervisor } {
   switch (t) {
     case "vsphere":
-      return { type: "vcenter", hypervisor: "vmware" };
+      return { type: viaSsh ? "esxi-ssh" : "vcenter", hypervisor: "vmware" };
     case "hyper-v":
       return { type: "hyperv", hypervisor: "hyperv" };
     case "proxmox-ve":
@@ -525,7 +525,7 @@ function friendlyError(msg: string): string {
 /* ====================================================================== */
 
 function mapEnvironment(inv: Dict): Environment {
-  const { type, hypervisor } = envTypeOf(str(inv.type));
+  const { type, hypervisor } = envTypeOf(str(inv.type), inv.via_ssh === true);
   const conn = asDict(inv.connection);
   const discovery = asDict(inv.discovery);
   return {
@@ -533,9 +533,10 @@ function mapEnvironment(inv: Dict): Environment {
     name: str(inv.name) || str(inv.address) || "Environment",
     type,
     hypervisor,
-    version: str(inv.version) || (type === "vcenter" ? "vSphere" : ""),
+    version: str(inv.version) || (type === "vcenter" ? "vSphere" : type === "esxi-ssh" ? "ESXi (SSH)" : ""),
     endpoint: str(inv.endpoint) || str(inv.address) || str(conn.endpoint) || str(conn.address),
     port: conn.port === undefined || conn.port === null ? undefined : num(conn.port),
+    ...(type === "esxi-ssh" ? { sshPort: num(conn.ssh_port) || 22 } : {}),
     protocol: conn.protocol === "https" || conn.protocol === "http" ? conn.protocol : undefined,
     insecure: Boolean(conn.insecure),
     connected: str(inv.status) === "available",
@@ -2022,6 +2023,9 @@ function inventoryTypeOf(t: EnvironmentType): string {
       return "hyper-v";
     case "proxmox":
       return "proxmox-ve";
+    case "esxi-ssh":
+      // Kept as vSphere with `via_ssh`, which `envTypeOf` reads back.
+      return "esxi-ssh";
     default:
       // vcenter + esxi-standalone both register as vSphere; the backend probes
       // whether it's a vCenter or a standalone host.
@@ -2040,6 +2044,7 @@ export async function createEnvironment(input: CreateEnvironmentInput): Promise<
   };
   if (input.token) body.token = input.token;
   if (input.port) body.port = input.port;
+  if (input.sshPort) body.ssh_port = input.sshPort;
   if (input.protocol) body.protocol = input.protocol;
   return mapEnvironment(asDict(await request<Dict>("/inventories", { method: "POST", body: JSON.stringify(body) })));
 }
@@ -2049,6 +2054,7 @@ export interface EnvironmentPatch {
   /** Host / management address (vCenter, ESXi, or Hyper-V host). */
   endpoint?: string;
   port?: number;
+  sshPort?: number;
   protocol?: WinrmProtocol;
   username?: string;
   password?: string;
@@ -2065,6 +2071,7 @@ export async function patchEnvironment(id: string, patch: EnvironmentPatch): Pro
   if (patch.name !== undefined) body.name = patch.name;
   if (patch.endpoint !== undefined) body.address = patch.endpoint;
   if (patch.port !== undefined) body.port = patch.port;
+  if (patch.sshPort !== undefined) body.ssh_port = patch.sshPort;
   if (patch.protocol !== undefined) body.protocol = patch.protocol;
   if (patch.username !== undefined) body.username = patch.username;
   if (patch.password !== undefined) body.password = patch.password;

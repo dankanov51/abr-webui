@@ -391,6 +391,10 @@
         "label": "VMware ESXi (Standalone)",
         "hint": "Ein einzelner ESXi-Host ohne vCenter, über seine eigene Adresse und sein root-Konto. Ein Host, den ein vCenter verwaltet, wird über dieses vCenter hinzugefügt."
       },
+      "esxiSsh": {
+        "label": "VMware Standalone - SSH",
+        "hint": "Ein einzelner ESXi-Host ohne vCenter und ohne Lizenz (kostenloses ESXi). Seine Schnittstelle erlaubt nur Lesen, deshalb legt SYS-PROTECT Snapshots und wiederhergestellte VMs über SSH an."
+      },
       "hyperv": {
         "label": "Microsoft Hyper-V",
         "hint": "Ein Hyper-V-Host oder ein beliebiger Knoten bzw. der Name eines Failoverclusters. SYS-PROTECT benötigt WinRM über HTTPS (5986), oder HTTP (5985), wenn Sie es wählen, und SMB (445) zu jedem Knoten sowie ein Konto, das auf jedem ein lokaler Administrator ist."
@@ -408,6 +412,12 @@
     "addressLabel": "Adresse",
     "addressInvalid": "Geben Sie einen gültigen FQDN oder eine IP-Adresse ein — ohne Protokoll, Pfad oder Leerzeichen.",
     "portLabel": "Port",
+    "sshPortLabel": "SSH-Port",
+    "esxiSsh": {
+      "service": "SSH muss auf dem Host laufen und mit ihm starten: im ESXi Host Client unter Verwalten > Dienste den Dienst TSM-SSH. Verwendet wird dasselbe Konto, am besten root.",
+      "incremental": "Inkrementelle Backups brauchen Changed Block Tracking. SYS-PROTECT schaltet es ein, wenn eine VM beim Backup einmal ausgeschaltet ist und keine Snapshots hat. Bis dahin wird jedes Mal die ganze VM gelesen.",
+      "restore": "Eine Wiederherstellung legt eine neue VM an. Vorhandene VMs ersetzen und Replikate sind auf diesem Host nicht möglich."
+    },
     "usernameLabel": "Benutzername",
     "passwordLabel": "Passwort",
     "skipTlsLabel": "TLS-Überprüfung überspringen",

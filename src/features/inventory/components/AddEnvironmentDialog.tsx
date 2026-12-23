@@ -62,6 +62,11 @@ import { AgentDownloadDialog } from "./WindowsAgents";
 export const PVE_API_PORT = 8006;
 export const PVE_ROOT_USER = "root@pam";
 
+export const DEFAULT_SSH_PORT = 22;
+
+/** A port as typed: empty stands for the default one. */
+const portOk = (value: string) => value.trim() === "" || (Number.isInteger(Number(value)) && Number(value) >= 1 && Number(value) <= 65535);
+
 interface TypeOption {
   value: EnvironmentType;
   label: string;
@@ -76,7 +81,9 @@ interface TypeOption {
 /* A vCenter and a standalone ESXi host are listed apart so that each is found
  * under its own name. Both register as `vsphere`, and the appliance itself
  * tells which one answers at the address (see `inventoryTypeOf` in api.http),
- * so either entry works for either. */
+ * so either entry works for either. An ESXi host without a licence has an entry
+ * of its own: its API only reads, so the appliance makes its snapshots and
+ * restored VMs over SSH. */
 const TYPE_OPTIONS: TypeOption[] = [
   {
     value: "vcenter",
@@ -93,6 +100,15 @@ const TYPE_OPTIONS: TypeOption[] = [
     defaultPort: 443,
     get hint() { return i18n.t("inventory:addEnvironment.type.esxiStandalone.hint"); },
     namePlaceholder: "lab-esxi",
+    addressPlaceholder: "esxi01.corp.local",
+    usernamePlaceholder: "root",
+  },
+  {
+    value: "esxi-ssh",
+    get label() { return i18n.t("inventory:addEnvironment.type.esxiSsh.label"); },
+    defaultPort: 443,
+    get hint() { return i18n.t("inventory:addEnvironment.type.esxiSsh.hint"); },
+    namePlaceholder: "lab-esxi-free",
     addressPlaceholder: "esxi01.corp.local",
     usernamePlaceholder: "root",
   },
@@ -143,6 +159,7 @@ interface FormState {
   name: string;
   endpoint: string;
   port: string;
+  sshPort: string;
   protocol: WinrmProtocol;
   username: string;
   password: string;
@@ -154,6 +171,7 @@ const emptyForm = (): FormState => ({
   name: "",
   endpoint: "",
   port: "443",
+  sshPort: String(DEFAULT_SSH_PORT),
   protocol: DEFAULT_WINRM_PROTOCOL,
   username: "",
   password: "",
@@ -227,10 +245,11 @@ export function AddEnvironmentDialog({
 
   const isHyperV = form.type === "hyperv";
   const isPve = form.type === "proxmox";
+  const isEsxiSsh = form.type === "esxi-ssh";
   const defaultPort = isHyperV ? WINRM_PORTS[form.protocol] : option.defaultPort;
 
-  const portNum = Number(form.port);
-  const portValid = form.port.trim() === "" || (Number.isInteger(portNum) && portNum >= 1 && portNum <= 65535);
+  const sshPortValid = !isEsxiSsh || portOk(form.sshPort);
+  const portValid = portOk(form.port) && sshPortValid;
   const endpointTrimmed = form.endpoint.trim();
   const endpointValid = endpointTrimmed === "" || isValidEnvironmentAddress(endpointTrimmed);
   const authValid = form.username.trim() !== "" && form.password !== "";
@@ -302,6 +321,7 @@ export function AddEnvironmentDialog({
         type: form.type,
         endpoint,
         port: form.port.trim() ? Number(form.port) : undefined,
+        sshPort: isEsxiSsh && form.sshPort.trim() ? Number(form.sshPort) : undefined,
         protocol: isHyperV ? form.protocol : undefined,
         username: form.username.trim(),
         password: form.password,
@@ -387,7 +407,7 @@ export function AddEnvironmentDialog({
                 {nameErrorKey && <p className="text-xs text-danger">{tCommon(nameErrorKey)}</p>}
               </div>
 
-              <div className={cn("grid gap-3", isHyperV ? "sm:grid-cols-[1fr_6.5rem_6rem]" : "sm:grid-cols-[1fr_7rem]")}>
+              <div className={cn("grid gap-3", isHyperV || isEsxiSsh ? "sm:grid-cols-[1fr_6.5rem_6rem]" : "sm:grid-cols-[1fr_7rem]")}>
                 <div className="space-y-1.5">
                   <Label htmlFor="env-endpoint">{t("addEnvironment.addressLabel")}</Label>
                   <Input
@@ -415,9 +435,24 @@ export function AddEnvironmentDialog({
                     value={form.port}
                     onChange={(e) => set("port", e.target.value)}
                     placeholder={String(defaultPort)}
-                    aria-invalid={!portValid}
+                    aria-invalid={!portOk(form.port)}
                   />
                 </div>
+                {isEsxiSsh && (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="env-ssh-port">{t("addEnvironment.sshPortLabel")}</Label>
+                    <Input
+                      id="env-ssh-port"
+                      type="number"
+                      min={1}
+                      max={65535}
+                      value={form.sshPort}
+                      onChange={(e) => set("sshPort", e.target.value)}
+                      placeholder={String(DEFAULT_SSH_PORT)}
+                      aria-invalid={!sshPortValid}
+                    />
+                  </div>
+                )}
               </div>
               {isHyperV && <WinrmProtocolNote protocol={form.protocol} />}
 
@@ -448,6 +483,7 @@ export function AddEnvironmentDialog({
               </div>
 
               {isPve && <PveSetupNote />}
+              {isEsxiSsh && <EsxiSshNote />}
 
               {!(isHyperV && form.protocol === "http") && !isPve && (
                 <label className="flex items-center justify-between gap-3 border border-border bg-muted/20 px-3 py-2 text-sm">
@@ -530,6 +566,18 @@ export function AddEnvironmentDialog({
       </Dialog>
       <AgentDownloadDialog open={downloadOpen} onOpenChange={setDownloadOpen} />
     </>
+  );
+}
+
+/** What an ESXi host without a licence needs, and what works on it. */
+function EsxiSshNote() {
+  const { t } = useTranslation("inventory");
+  return (
+    <ul className="list-inside list-disc space-y-0.5 border-l-2 border-primary/40 pl-3 text-xs text-muted-foreground">
+      <li>{t("addEnvironment.esxiSsh.service")}</li>
+      <li>{t("addEnvironment.esxiSsh.incremental")}</li>
+      <li>{t("addEnvironment.esxiSsh.restore")}</li>
+    </ul>
   );
 }
 

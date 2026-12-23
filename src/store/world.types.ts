@@ -140,6 +140,8 @@ export interface EnvironmentEdit {
   name?: string;
   endpoint?: string;
   port?: number;
+  /** VMware Standalone - SSH only. */
+  sshPort?: number;
   protocol?: WinrmProtocol;
   username?: string;
   password?: string;

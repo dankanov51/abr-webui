@@ -20,6 +20,9 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - The built console comes with the licenses of the npm packages and fonts in it, `THIRD-PARTY-NOTICES.txt`.
 
 ### Added
+- Add environment and the setup wizard list "VMware Standalone - SSH", an ESXi host without a licence, beside "VMware
+  ESXi (standalone)". It takes the SSH port and says what the host needs and what works there. Needs abr-core with the
+  inventory type `esxi-ssh`.
 - SMB2 checkbox for an SMB / CIFS share, when adding and editing it: for an old NAS without SMB 3, with a warning that
   SMB 2 is not encrypted. SMB 3 stays the default. Needs abr-core with `smb_version`.
 - Group Backup (Backup → Add Group Backup): one backup job for several devices, VMs of one environment and Windows

@@ -128,6 +128,9 @@ export const HYPERVISOR_LABEL: Record<EnvironmentType, string> = {
   get "esxi-standalone"() {
     return i18n.t("setup:hypervisorTypes.esxi-standalone");
   },
+  get "esxi-ssh"() {
+    return i18n.t("setup:hypervisorTypes.esxi-ssh");
+  },
   get hyperv() {
     return i18n.t("setup:hypervisorTypes.hyperv");
   },

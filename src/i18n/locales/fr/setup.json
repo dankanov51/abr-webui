@@ -21,6 +21,7 @@
   "hypervisorTypes": {
     "vcenter": "VMware vCenter",
     "esxi-standalone": "VMware ESXi (autonome)",
+    "esxi-ssh": "VMware Standalone - SSH",
     "hyperv": "Microsoft Hyper-V",
     "proxmox": "Proxmox VE"
   },

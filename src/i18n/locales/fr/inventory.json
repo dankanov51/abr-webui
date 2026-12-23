@@ -391,6 +391,10 @@
         "label": "VMware ESXi (autonome)",
         "hint": "Un hôte ESXi unique sans vCenter, avec sa propre adresse et son compte root. Un hôte géré par un vCenter s’ajoute via ce vCenter."
       },
+      "esxiSsh": {
+        "label": "VMware Standalone - SSH",
+        "hint": "Un hôte ESXi unique sans vCenter et sans licence (ESXi gratuit). Son API est en lecture seule : SYS-PROTECT crée donc les instantanés et les VM restaurées via SSH."
+      },
       "hyperv": {
         "label": "Microsoft Hyper-V",
         "hint": "Un hôte Hyper-V, ou n’importe quel nœud ou le nom d’un cluster de basculement. SYS-PROTECT a besoin de WinRM en HTTPS (5986), ou en HTTP (5985) si vous le choisissez, et de SMB (445) vers chaque nœud, et d’un compte administrateur local sur chacun."
@@ -408,6 +412,12 @@
     "addressLabel": "Adresse",
     "addressInvalid": "Saisissez un FQDN ou une adresse IP valide — sans protocole, chemin ni espaces.",
     "portLabel": "Port",
+    "sshPortLabel": "Port SSH",
+    "esxiSsh": {
+      "service": "SSH doit être actif sur l’hôte et démarrer avec lui : le service TSM-SSH, dans ESXi Host Client sous Gérer > Services. Le même compte est utilisé, de préférence root.",
+      "incremental": "Les sauvegardes incrémentielles nécessitent Changed Block Tracking. SYS-PROTECT l’active lorsqu’une VM est éteinte et sans instantané pendant une sauvegarde. D’ici là, la VM entière est lue à chaque fois.",
+      "restore": "Une restauration crée une nouvelle VM. Remplacer une VM existante et les réplicas ne sont pas possibles sur cet hôte."
+    },
     "usernameLabel": "Nom d’utilisateur",
     "passwordLabel": "Mot de passe",
     "skipTlsLabel": "Ignorer la vérification TLS",
