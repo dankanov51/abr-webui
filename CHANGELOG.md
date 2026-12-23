@@ -17,6 +17,8 @@ All notable changes to the AltaStor WebUI are documented in this file.
 - Settings → About → Documentation opens the German guide for administrators in abr-core (`doc/de`).
 
 ### Fixed
+- A backup of a VMware VM that is powered off is shown as "VM powered off" and no longer as crash-consistent with a
+  warning: nothing runs in such a VM, so its disks are consistent.
 - Settings → About named SYS-PROTECT instead of AltaStor as the software it is based on.
 - The built console comes with the licenses of the npm packages and fonts in it, `THIRD-PARTY-NOTICES.txt`.
 

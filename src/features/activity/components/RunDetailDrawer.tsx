@@ -21,7 +21,7 @@ import { LiveThroughput } from "@/components/LiveThroughput";
 import { PipelineStages } from "@/components/PipelineStages";
 import { CountUp } from "@/components/CountUp";
 import { Metric } from "@/components/Metric";
-import { ConsistencyBadge, useConsistencyExplanation } from "@/components/ConsistencyBadge";
+import { ConsistencyBadge, useConsistencyExplanation, VM_NOT_RUNNING } from "@/components/ConsistencyBadge";
 import { LogViewer } from "@/components/LogViewer";
 import { CancelRunButton } from "@/components/CancelRunButton";
 import { EmptyState } from "@/components/EmptyState";
@@ -328,7 +328,7 @@ function RunDetail({ session: s, jobExists, onClose }: { session: Session; jobEx
           </p>
         )}
 
-        {s.consistency === "crash_consistent" && !copyRun && consistencyNote && (
+        {s.consistency === "crash_consistent" && s.consistencyReason !== VM_NOT_RUNNING && !copyRun && consistencyNote && (
           <p className="border border-warning/30 bg-warning/10 px-3 py-2 text-xs text-warning-text">{consistencyNote}</p>
         )}
 
